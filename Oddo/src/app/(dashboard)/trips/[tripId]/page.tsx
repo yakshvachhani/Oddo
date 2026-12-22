@@ -27,6 +27,8 @@ import {
   Receipt,
   Sparkles,
   Layers,
+  Users,
+  ImagePlus,
 } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { TRIP_STATUS_COLORS, TRIP_STATUS_LABELS } from '@/types'
@@ -37,8 +39,13 @@ import { BudgetBreakdown } from '@/components/budget/BudgetBreakdown'
 import { BudgetItemForm } from '@/components/budget/BudgetItemForm'
 import { TripCalendar } from '@/components/calendar/TripCalendar'
 import { TimelineView } from '@/components/calendar/TimelineView'
+import { TripMembersPanel } from '@/components/trips/TripMembersPanel'
+import { ImageUpload } from '@/components/ui/ImageUpload'
 import { useBudget } from '@/hooks/useBudget'
 import { useItinerary } from '@/hooks/useItinerary'
+import { useTripWeather } from '@/hooks/useWeather'
+import { useAuth } from '@/hooks/useAuth'
+import { uploadTripCoverFile, removeTripCoverImage } from '@/lib/api/uploads'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
@@ -84,6 +91,12 @@ function TripDetailContent() {
 
   // Itinerary Hook for Calendar / Overview
   const { days, isLoading: isItineraryLoading } = useItinerary(tripId)
+  const { weatherByDayId } = useTripWeather(tripId)
+  const { user: currentUser } = useAuth()
+
+  // Collaboration & Cover Image modals (Features 7 & 8)
+  const [isMembersModalOpen, setIsMembersModalOpen] = useState(false)
+  const [isCoverModalOpen, setIsCoverModalOpen] = useState(false)
 
   // Add Standalone Budget Expense modal
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false)
@@ -192,6 +205,24 @@ function TripDetailContent() {
             <Button
               variant="secondary"
               size="sm"
+              onClick={() => setIsCoverModalOpen(true)}
+              className="h-8 text-xs font-semibold px-3"
+            >
+              <ImagePlus className="h-3.5 w-3.5 text-primary-600" />
+              <span className="hidden sm:inline">Cover</span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsMembersModalOpen(true)}
+              className="h-8 text-xs font-semibold px-3"
+            >
+              <Users className="h-3.5 w-3.5 text-primary-600" />
+              <span className="hidden sm:inline">Collaborators</span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleOpenShare}
               className="h-8 text-xs font-semibold px-3"
             >
@@ -205,6 +236,18 @@ function TripDetailContent() {
       {/* Hero Header Card */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-primary-950 to-slate-900 text-white p-6 sm:p-8 lg:p-10 shadow-xl">
+          {/* Uploaded Trip Cover Image Background (Feature 8) */}
+          {trip.coverImageUrl && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={trip.coverImageUrl}
+                alt={trip.title}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/65 to-slate-950/55" />
+            </>
+          )}
           {/* Subtle background glow */}
           <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary-500/20 blur-3xl pointer-events-none" />
 
@@ -375,6 +418,7 @@ function TripDetailContent() {
               startDate={trip.startDate}
               endDate={trip.endDate}
               currency={trip.currency}
+              weatherByDayId={weatherByDayId}
               onSelectDay={(dayNum) => {
                 setCalendarSelectedDay(dayNum)
                 const el = document.getElementById(`timeline-day-${dayNum}`)
@@ -389,6 +433,7 @@ function TripDetailContent() {
               <TimelineView
                 days={days}
                 currency={trip.currency}
+                weatherByDayId={weatherByDayId}
                 selectedDayNumber={calendarSelectedDay}
               />
             </div>
@@ -489,6 +534,36 @@ function TripDetailContent() {
             </div>
           )}
         </div>
+      </Modal>
+      {/* Collaborators Modal (Feature 7) */}
+      <TripMembersPanel
+        tripId={trip.id}
+        isOpen={isMembersModalOpen}
+        onClose={() => setIsMembersModalOpen(false)}
+        currentUserId={currentUser?.id}
+      />
+
+      {/* Trip Cover Upload Modal (Feature 8) */}
+      <Modal
+        isOpen={isCoverModalOpen}
+        onClose={() => setIsCoverModalOpen(false)}
+        title="Trip Cover Image"
+        description="Upload a banner image stored securely in Supabase Storage."
+        size="md"
+      >
+        <ImageUpload
+          shape="banner"
+          label="Upload Cover Image"
+          currentUrl={trip.coverImageUrl}
+          onUpload={async (file) => {
+            await uploadTripCoverFile(trip.id, file)
+            await mutateTrip()
+          }}
+          onRemove={async () => {
+            await removeTripCoverImage(trip.id)
+            await mutateTrip()
+          }}
+        />
       </Modal>
     </div>
   )

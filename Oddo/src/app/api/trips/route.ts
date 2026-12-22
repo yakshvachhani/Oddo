@@ -55,7 +55,10 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const cursor = searchParams.get('cursor') ?? undefined
 
   const where = {
-    userId,
+    OR: [
+      { userId },
+      { members: { some: { userId } } },
+    ],
     ...(status ? { status } : {}),
   }
 

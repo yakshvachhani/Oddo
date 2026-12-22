@@ -8,7 +8,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import {
-  requireAuth,
+  requireTripAccess,
   requireTripOwnership,
   withErrorHandler,
   apiSuccess,
@@ -37,10 +37,9 @@ function serializeTrip(trip: {
 
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    const { userId } = await requireAuth(request)
+    await requireTripAccess(request, params.tripId, 'VIEWER')
     const trip = await prisma.trip.findUnique({ where: { id: params.tripId } })
     if (!trip) throw new ApiError(404, 'Trip not found.')
-    if (trip.userId !== userId) throw new ApiError(403, 'Access denied.')
     return apiSuccess(serializeTrip(trip))
   }
 )

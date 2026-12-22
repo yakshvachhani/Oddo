@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import type { ItineraryDay, ItineraryItem, CreateItineraryItemRequest, UpdateItineraryItemRequest } from '@/types'
 import { useItinerary } from '@/hooks/useItinerary'
+import { useTripWeather } from '@/hooks/useWeather'
 import { DayCard } from './DayCard'
 import { AddItemModal } from './AddItemModal'
 import { Button } from '@/components/ui/Button'
@@ -46,6 +47,8 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
     updateDay,
     reorderItems,
   } = useItinerary(tripId)
+
+  const { weatherByDayId } = useTripWeather(tripId)
 
   // Expand / Collapse state per dayId
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({})
@@ -127,6 +130,12 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
   // Reorder activities handler
   const handleReorderActivities = async (dayId: string, reordered: ItineraryItem[]) => {
     await reorderItems(dayId, reordered)
+  }
+
+  // Quick-add from Smart Suggestions
+  const handleQuickAddSuggestion = async (dayId: string, itemData: CreateItineraryItemRequest) => {
+    await addItem(dayId, itemData)
+    showToast('Suggested activity added to itinerary')
   }
 
   // Update day handler (e.g. city or notes)
@@ -309,6 +318,8 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
               onDeleteActivity={handleDeleteActivity}
               onReorderActivities={handleReorderActivities}
               onUpdateDay={handleUpdateDay}
+              onQuickAddSuggestion={handleQuickAddSuggestion}
+              weather={weatherByDayId[day.id]}
             />
           ))
         )}

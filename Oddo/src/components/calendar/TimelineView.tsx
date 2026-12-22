@@ -17,7 +17,9 @@ import {
   Search,
 } from 'lucide-react'
 import type { ItineraryDay, ActivityCategory } from '@/types'
+import type { DayWeather } from '@/types/weather'
 import { Badge } from '@/components/ui/Badge'
+import { WeatherBadge } from '@/components/weather/WeatherBadge'
 import { formatLongDate, formatDisplayDate, formatTimeRange, formatDuration } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
 import { CATEGORY_ICONS, CATEGORY_BG_GRADIENTS } from '@/components/itinerary/ItineraryItemCard'
@@ -25,6 +27,7 @@ import { CATEGORY_ICONS, CATEGORY_BG_GRADIENTS } from '@/components/itinerary/It
 interface TimelineViewProps {
   days: ItineraryDay[]
   currency?: string
+  weatherByDayId?: Record<string, DayWeather>
   selectedDayNumber?: number | null
 }
 
@@ -39,7 +42,7 @@ const CATEGORIES: ActivityCategory[] = [
   'OTHER',
 ]
 
-export function TimelineView({ days, currency = 'USD', selectedDayNumber }: TimelineViewProps) {
+export function TimelineView({ days, currency = 'USD', weatherByDayId, selectedDayNumber }: TimelineViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
 
   return (
@@ -113,13 +116,14 @@ export function TimelineView({ days, currency = 'USD', selectedDayNumber }: Time
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {day.city && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 bg-primary-50 px-2.5 py-1 rounded-full border border-primary-200/60">
                       <MapPin className="h-3 w-3 text-primary-600" />
                       {day.city.name}, {day.city.country}
                     </span>
                   )}
+                  <WeatherBadge weather={weatherByDayId?.[day.id]} />
                   <span className="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
                     {filteredItems.length} activities
                   </span>

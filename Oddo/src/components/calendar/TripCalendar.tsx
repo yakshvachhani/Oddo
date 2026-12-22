@@ -31,7 +31,9 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { ItineraryDay } from '@/types'
+import type { DayWeather } from '@/types/weather'
 import { Button } from '@/components/ui/Button'
+import { WeatherBadge } from '@/components/weather/WeatherBadge'
 import { formatAmount } from '@/lib/utils/budget'
 
 interface TripCalendarProps {
@@ -39,6 +41,7 @@ interface TripCalendarProps {
   startDate: string
   endDate: string
   currency?: string
+  weatherByDayId?: Record<string, DayWeather>
   onSelectDay?: (dayNumber: number) => void
 }
 
@@ -47,6 +50,7 @@ export function TripCalendar({
   startDate,
   endDate,
   currency = 'USD',
+  weatherByDayId,
   onSelectDay,
 }: TripCalendarProps) {
   const initialDate = isValid(parseISO(startDate)) ? parseISO(startDate) : new Date()
@@ -212,6 +216,13 @@ export function TripCalendar({
                       </span>
                     )}
                   </div>
+
+                  {/* Weather forecast pill (Feature 9) */}
+                  {weatherByDayId?.[itineraryDay.id] && (
+                    <div className="hidden sm:block">
+                      <WeatherBadge weather={weatherByDayId[itineraryDay.id]} compact />
+                    </div>
+                  )}
                 </div>
               )}
 

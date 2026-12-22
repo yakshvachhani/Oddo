@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import type { UserProfile } from '@/types'
+import type { TripMemberRole } from '@/types/collaboration'
 
 // ─── Custom Error Classes ─────────────────────────────────────
 
@@ -117,6 +118,64 @@ export async function requireTripOwnership(
   }
 
   return { userId }
+}
+
+const ROLE_RANK: Record<TripMemberRole, number> = {
+  VIEWER: 1,
+  EDITOR: 2,
+  OWNER: 3,
+}
+
+/**
+ * Verifies that the authenticated user can access a trip with at least
+ * the required role (VIEWER | EDITOR | OWNER).
+ *
+ * Canonical owner (`Trip.userId === userId`) always has OWNER access.
+ * Collaborators are checked via `TripMember`.
+ */
+export async function requireTripAccess(
+  request: NextRequest,
+  tripId: string,
+  minRole: TripMemberRole = 'VIEWER'
+): Promise<{ userId: string; role: TripMemberRole }> {
+  const { userId } = await requireAuth(request)
+
+  const trip = await prisma.trip.findUnique({
+    where: { id: tripId },
+    select: {
+      userId: true,
+      members: {
+        where: { userId },
+        select: { role: true },
+        take: 1,
+      },
+    },
+  })
+
+  if (!trip) {
+    throw new ApiError(404, 'Trip not found.')
+  }
+
+  if (trip.userId === userId) {
+    return { userId, role: 'OWNER' }
+  }
+
+  const membership = trip.members[0]
+  if (!membership) {
+    throw new ApiError(403, 'You do not have permission to access this trip.')
+  }
+
+  const memberRole = (membership.role as TripMemberRole) || 'VIEWER'
+  if ((ROLE_RANK[memberRole] ?? 0) < ROLE_RANK[minRole]) {
+    throw new ApiError(
+      403,
+      minRole === 'OWNER'
+        ? 'Only the trip owner can perform this action.'
+        : 'You need editor access to modify this trip.'
+    )
+  }
+
+  return { userId, role: memberRole }
 }
 
 /**

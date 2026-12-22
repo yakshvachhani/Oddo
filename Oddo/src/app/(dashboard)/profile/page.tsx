@@ -28,13 +28,15 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
+import { ImageUpload } from '@/components/ui/ImageUpload'
+import { uploadAvatarFile } from '@/lib/api/uploads'
 import type { SupportedCurrency } from '@/types'
 
 const CURRENCIES: SupportedCurrency[] = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD']
 
 export default function ProfilePage() {
   const { user, logout } = useAuth()
-  const { profile, isLoading: isLoadingProfile, update, deleteUserAccount } = useProfile()
+  const { profile, isLoading: isLoadingProfile, update, deleteUserAccount, mutate: mutateProfile } = useProfile()
   const {
     savedDestinations,
     isLoading: isLoadingSaved,
@@ -115,16 +117,41 @@ export default function ProfilePage() {
 
       {/* Profile Form Card */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
-          <div className="h-16 w-16 rounded-full bg-primary-600 text-white font-black text-2xl flex items-center justify-center shadow-md">
-            {fullName ? fullName.charAt(0).toUpperCase() : user?.email?.charAt(0).toUpperCase() || 'U'}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 rounded-full bg-primary-600 text-white font-black text-2xl flex items-center justify-center shadow-md overflow-hidden shrink-0">
+              {avatarUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={avatarUrl}
+                  alt={fullName || 'Avatar'}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                fullName ? fullName.charAt(0).toUpperCase() : user?.email?.charAt(0).toUpperCase() || 'U'
+              )}
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {fullName || 'GlobeTrotter Member'}
+              </h2>
+              <p className="text-xs text-slate-500">{user?.email}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              {fullName || 'GlobeTrotter Member'}
-            </h2>
-            <p className="text-xs text-slate-500">{user?.email}</p>
-          </div>
+
+          <ImageUpload
+            shape="circle"
+            label="Upload Avatar"
+            hint="JPEG, PNG, WebP, or GIF (max 5 MB)"
+            currentUrl={avatarUrl || null}
+            onUpload={async (file) => {
+              const result = await uploadAvatarFile(file)
+              setAvatarUrl(result.url)
+              setSaveSuccess(true)
+              await mutateProfile()
+              setTimeout(() => setSaveSuccess(false), 3000)
+            }}
+          />
         </div>
 
         <form onSubmit={handleSaveProfile} className="space-y-4">

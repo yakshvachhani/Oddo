@@ -15,6 +15,7 @@ import type { ApiResponse, Trip } from '@/types'
 import { TripCalendar } from '@/components/calendar/TripCalendar'
 import { TimelineView } from '@/components/calendar/TimelineView'
 import { useItinerary } from '@/hooks/useItinerary'
+import { useTripWeather } from '@/hooks/useWeather'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 
@@ -37,6 +38,7 @@ export default function TripCalendarPage() {
   )
 
   const { days, isLoading: isItineraryLoading } = useItinerary(tripId)
+  const { weatherByDayId } = useTripWeather(tripId)
   const [selectedDayNumber, setSelectedDayNumber] = useState<number | null>(null)
 
   if (isLoading || isItineraryLoading) {
@@ -88,6 +90,7 @@ export default function TripCalendarPage() {
         startDate={trip.startDate}
         endDate={trip.endDate}
         currency={trip.currency}
+        weatherByDayId={weatherByDayId}
         onSelectDay={(dayNum) => {
           setSelectedDayNumber(dayNum)
           const el = document.getElementById(`timeline-day-${dayNum}`)
@@ -103,6 +106,7 @@ export default function TripCalendarPage() {
         <TimelineView
           days={days}
           currency={trip.currency}
+          weatherByDayId={weatherByDayId}
           selectedDayNumber={selectedDayNumber}
         />
       </div>

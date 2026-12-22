@@ -31,6 +31,8 @@ model User {
 
   trips             Trip[]
   savedDestinations SavedDestination[]
+  tripMemberships   TripMember[]
+  sentTripInvites   TripInvite[]      @relation("InvitedByUser")
 
   @@map("users")
 }
@@ -100,6 +102,8 @@ model Trip {
   itineraryDays ItineraryDay[]
   budgetItems   BudgetItem[]
   tripShares    TripShare[]
+  members       TripMember[]
+  invites       TripInvite[]
 
   @@map("trips")
 }
@@ -200,4 +204,45 @@ model SavedDestination {
 
   @@unique([userId, cityId])
   @@map("saved_destinations")
+}
+
+// ─── TripMember (Feature 7: Collaboration) ───────────────────
+// Allows co-members to collaborate on a trip while preserving
+// Trip.userId as the canonical owner.
+model TripMember {
+  id       String   @id @default(uuid())
+  tripId   String   @map("trip_id")
+  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId   String   @map("user_id")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     String   @default("EDITOR")
+  // TripMemberRole: OWNER | EDITOR | VIEWER
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  @@unique([tripId, userId])
+  @@index([userId])
+  @@map("trip_members")
+}
+
+// ─── TripInvite (Feature 7: Collaboration) ───────────────────
+// Tokenized invite/accept flow for adding co-members to a trip.
+model TripInvite {
+  id          String    @id @default(uuid())
+  tripId      String    @map("trip_id")
+  trip        Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  email       String
+  invitedById String    @map("invited_by_id")
+  invitedBy   User      @relation("InvitedByUser", fields: [invitedById], references: [id], onDelete: Cascade)
+  token       String    @unique
+  role        String    @default("EDITOR")
+  // Allowed invite roles: EDITOR | VIEWER
+  status      String    @default("PENDING")
+  // TripInviteStatus: PENDING | ACCEPTED | DECLINED | REVOKED
+  expiresAt   DateTime  @map("expires_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  acceptedAt  DateTime? @map("accepted_at")
+
+  @@index([tripId, status])
+  @@index([email, status])
+  @@map("trip_invites")
 }

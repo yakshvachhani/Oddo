@@ -18,10 +18,13 @@ import {
   X,
   Sparkles,
 } from 'lucide-react'
-import type { ItineraryDay, ItineraryItem, City } from '@/types'
+import type { ItineraryDay, ItineraryItem, City, CreateItineraryItemRequest } from '@/types'
+import type { DayWeather } from '@/types/weather'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { ItineraryItemCard } from './ItineraryItemCard'
+import { SuggestedActivities } from './SuggestedActivities'
+import { WeatherBadge } from '@/components/weather/WeatherBadge'
 import { formatDisplayDate, formatLongDate } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
 
@@ -35,6 +38,8 @@ interface DayCardProps {
   onDeleteActivity: (dayId: string, itemId: string) => Promise<void>
   onReorderActivities: (dayId: string, reordered: ItineraryItem[]) => Promise<void>
   onUpdateDay: (dayId: string, updates: { cityId?: string | null; notes?: string | null }) => Promise<void>
+  onQuickAddSuggestion?: (dayId: string, item: CreateItineraryItemRequest) => Promise<void>
+  weather?: DayWeather | null
   readOnly?: boolean
 }
 
@@ -48,6 +53,8 @@ export function DayCard({
   onDeleteActivity,
   onReorderActivities,
   onUpdateDay,
+  onQuickAddSuggestion,
+  weather,
   readOnly = false,
 }: DayCardProps) {
   const [isCityModalOpen, setIsCityModalOpen] = useState(false)
@@ -166,8 +173,8 @@ export function DayCard({
               </span>
             </div>
 
-            {/* City Tag */}
-            <div className="mt-1 flex items-center gap-2">
+            {/* City Tag & Weather */}
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               {day.city ? (
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-200/60">
                   <MapPin className="h-3 w-3 text-primary-600" />
@@ -181,6 +188,7 @@ export function DayCard({
                   </span>
                 )
               )}
+              <WeatherBadge weather={weather} />
             </div>
           </div>
         </div>
@@ -348,6 +356,18 @@ export function DayCard({
               </div>
             )}
           </div>
+
+          {/* Smart Activity Suggestions (Feature 6) */}
+          {!readOnly && day.city && onQuickAddSuggestion && (
+            <SuggestedActivities
+              tripId={day.tripId}
+              dayId={day.id}
+              cityName={day.city.name}
+              currency={currency}
+              isDayEmpty={day.items.length === 0}
+              onQuickAdd={(payload) => onQuickAddSuggestion(day.id, payload)}
+            />
+          )}
         </div>
       )}
 

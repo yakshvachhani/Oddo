@@ -6,7 +6,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import {
-  requireTripOwnership,
+  requireTripAccess,
   withErrorHandler,
   apiSuccess,
 } from '@/lib/auth/helpers'
@@ -14,7 +14,7 @@ import type { ItineraryDay, ItineraryItem, City } from '@/types'
 
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'VIEWER')
 
     const days = await prisma.itineraryDay.findMany({
       where: { tripId: params.tripId },
