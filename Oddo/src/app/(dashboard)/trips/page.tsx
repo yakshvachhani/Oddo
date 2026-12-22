@@ -29,7 +29,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
-import type { TripStatus } from '@/types'
+import { TRIP_STATUS_LABELS, type TripStatus } from '@/types'
 
 const STATUS_FILTERS: Array<{ label: string; value: TripStatus | 'ALL' }> = [
   { label: 'All Trips', value: 'ALL' },
@@ -172,7 +172,7 @@ export default function MyTripsPage() {
               >
                 <div className="p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tripStatus={trip.status}>{trip.status}</Badge>
+                    <Badge tripStatus={trip.status}>{TRIP_STATUS_LABELS[trip.status] ?? trip.status}</Badge>
                     <span className="text-xs font-semibold text-slate-400">
                       {duration} Days
                     </span>

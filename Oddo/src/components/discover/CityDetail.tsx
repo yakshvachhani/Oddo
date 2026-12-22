@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   MapPin,
@@ -9,14 +10,25 @@ import {
   Plus,
   ChevronRight,
   Sparkles,
-  Layers,
   ArrowLeft,
 } from 'lucide-react'
 import type { City, Activity } from '@/types'
 import { ActivitySearch } from './ActivitySearch'
 import { AddToTripModal } from './AddToTripModal'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
+import { Spinner } from '@/components/ui/Spinner'
+
+const CityMap = dynamic(
+  () => import('./CityMap').then((mod) => mod.CityMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[260px] rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center">
+        <Spinner size="md" label="Loading city map..." />
+      </div>
+    ),
+  }
+)
 
 export interface CityDetailProps {
   city: City
@@ -132,6 +144,21 @@ export function CityDetail({
           </div>
         </div>
       </div>
+
+      {/* Interactive Location Map */}
+      {city.latitude !== null && city.longitude !== null && (
+        <div className="space-y-2">
+          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <MapPin className="h-4 w-4 text-primary-600" />
+            <span>Location Map</span>
+          </h2>
+          <CityMap
+            cities={[city]}
+            heightClassName="h-[260px]"
+            singleCityZoom={10}
+          />
+        </div>
+      )}
 
       {/* Activities Section */}
       <div className="space-y-6">

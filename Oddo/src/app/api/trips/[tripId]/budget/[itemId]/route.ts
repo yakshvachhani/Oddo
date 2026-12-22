@@ -59,13 +59,23 @@ export const PATCH = withErrorHandler(
       throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
     }
 
-    const { paidAt, ...rest } = result.data
+    const { paidAt, isPaid, ...rest } = result.data
+
+    let resolvedPaidAt: Date | null | undefined = undefined
+    if (isPaid === false) {
+      resolvedPaidAt = null
+    } else if (paidAt !== undefined) {
+      resolvedPaidAt = paidAt ? new Date(paidAt) : null
+    } else if (isPaid === true) {
+      resolvedPaidAt = item.paidAt ?? new Date()
+    }
 
     const updated = await prisma.budgetItem.update({
       where: { id: params.itemId },
       data: {
         ...rest,
-        ...(paidAt !== undefined ? { paidAt: paidAt ? new Date(paidAt) : null } : {}),
+        ...(isPaid !== undefined ? { isPaid } : {}),
+        ...(resolvedPaidAt !== undefined ? { paidAt: resolvedPaidAt } : {}),
       },
     })
 

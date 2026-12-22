@@ -18,7 +18,7 @@ import {
   Layers,
   Menu,
   X,
-  Sparkles,
+  ShieldCheck,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useProfile } from '@/hooks/useProfile'
@@ -36,13 +36,14 @@ export function Navbar() {
     { href: '/trips', label: 'My Trips', icon: Layers },
     { href: '/discover', label: 'Discover', icon: MapPin },
     { href: '/profile', label: 'Profile', icon: User },
+    ...(profile?.isAdmin ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : []),
   ]
 
   const displayName = profile?.fullName || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Traveler'
   const avatarLetter = displayName.charAt(0).toUpperCase()
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <div className="flex items-center gap-6">

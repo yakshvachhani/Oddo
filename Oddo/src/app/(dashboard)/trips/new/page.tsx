@@ -189,10 +189,12 @@ export default function CreateTripPage() {
               onChange={(e) => setStatus(e.target.value as TripStatus)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
-              <option value="DRAFT">Draft</option>
-              <option value="PLANNED">Planned</option>
-              <option value="ONGOING">Ongoing</option>
+              <option value="DRAFT">Draft (stays draft until planned)</option>
+              <option value="PLANNED">Planned (auto-updates to Ongoing / Completed from dates)</option>
             </select>
+            <p className="text-xs text-slate-500">
+              Non-draft trips automatically reflect Planned, Ongoing, or Completed based on your start and end dates. You can cancel a trip manually anytime.
+            </p>
           </div>
         </div>
 

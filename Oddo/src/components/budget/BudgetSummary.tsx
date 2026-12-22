@@ -16,7 +16,12 @@ import {
   PieChart,
 } from 'lucide-react'
 import type { BudgetSummary as BudgetSummaryType } from '@/types'
-import { formatAmount, budgetUtilisationPercent } from '@/lib/utils/budget'
+import {
+  formatAmount,
+  budgetUtilisationPercent,
+  budgetRawUtilisationPercent,
+  isBudgetOverspent,
+} from '@/lib/utils/budget'
 
 interface BudgetSummaryProps {
   summary: BudgetSummaryType | null
@@ -33,8 +38,10 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
   const totalPaidNum = parseFloat(summary.totalPaid || '0')
   const remainingNum = summary.remaining !== null ? parseFloat(summary.remaining) : null
 
-  const isOverBudget = remainingNum !== null && remainingNum < 0
+  const isOverBudget = isBudgetOverspent(summary.remaining)
   const utilPercent = budgetUtilisationPercent(summary.totalEstimated, summary.totalBudget)
+  const rawUtilPercent = budgetRawUtilisationPercent(summary.totalEstimated, summary.totalBudget)
+  const unpaidNum = Math.max(totalEstimatedNum - totalPaidNum, 0)
 
   // Average daily expense
   const averageDaily = daysCount > 0 ? (totalEstimatedNum / daysCount).toFixed(2) : '0.00'
@@ -51,14 +58,29 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
     <div className="space-y-4">
       {/* Over-Budget Alert */}
       {isOverBudget && (
-        <div className="rounded-2xl border border-red-200 bg-red-50/90 p-4 text-red-800 flex items-start gap-3 shadow-sm animate-pulse">
-          <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-          <div className="text-xs">
-            <h4 className="font-bold text-sm text-red-900">Budget Limit Exceeded</h4>
-            <p className="mt-0.5">
+        <div
+          role="alert"
+          className="rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-red-900 flex items-start gap-3 shadow-sm"
+        >
+          <div className="h-9 w-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <div className="text-xs sm:text-sm space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="font-extrabold text-red-900">Overspend Alert: Budget Limit Exceeded</h4>
+              {rawUtilPercent !== null && (
+                <span className="inline-flex items-center rounded-full bg-red-600 text-white text-[11px] font-bold px-2 py-0.5">
+                  {rawUtilPercent.toFixed(0)}% of budget
+                </span>
+              )}
+            </div>
+            <p className="text-red-800">
               Your estimated expenses exceed your allocated trip budget by{' '}
-              <span className="font-bold">{formatAmount(Math.abs(remainingNum!), curr)}</span>.
-              Review your scheduled activities or increase your trip budget limit.
+              <span className="font-black underline decoration-red-400">
+                {formatAmount(Math.abs(remainingNum!), curr)}
+              </span>
+              . Remaining balance: <span className="font-bold">{formatAmount(remainingNum!, curr)}</span>.
+              Review your scheduled expenses or increase your trip budget limit.
             </p>
           </div>
         </div>
@@ -161,7 +183,10 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
                 Budget Utilisation
               </span>
               <span className={isOverBudget ? 'text-red-600 font-bold' : 'text-slate-900'}>
-                {utilPercent?.toFixed(1)}% used
+                {rawUtilPercent?.toFixed(1)}% used
+                {isOverBudget && rawUtilPercent !== null && (
+                  <span className="ml-1">({(rawUtilPercent - 100).toFixed(1)}% over)</span>
+                )}
               </span>
             </div>
 
@@ -181,6 +206,11 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
             <Calendar className="h-4 w-4 text-slate-400" />
             <span>Average Daily Spend:</span>
             <span className="font-bold text-slate-900">{formatAmount(averageDaily, curr)} / day</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span>Unpaid Balance:</span>
+            <span className="font-bold text-slate-900">{formatAmount(unpaidNum, curr)}</span>
           </div>
 
           <div className="flex items-center gap-2">

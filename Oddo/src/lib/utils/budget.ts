@@ -66,15 +66,41 @@ export function computeBudgetSummary(
 /**
  * Formats a numeric amount with the given currency symbol.
  * e.g. formatAmount(15.5, "USD") → "$15.50"
+ *      formatAmount(-25, "USD")  → "-$25.00"
  */
 export function formatAmount(amount: number | string, currency: string): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount
+  if (Number.isNaN(num)) return `${currency} 0.00`
   const symbols: Record<string, string> = {
     USD: '$', EUR: '€', GBP: '£', INR: '₹',
     JPY: '¥', AUD: 'A$', CAD: 'C$',
   }
   const symbol = symbols[currency] ?? currency + ' '
-  return `${symbol}${num.toFixed(2)}`
+  const sign = num < 0 ? '-' : ''
+  return `${sign}${symbol}${Math.abs(num).toFixed(2)}`
+}
+
+/**
+ * Returns true when remaining budget is strictly negative (overspent).
+ */
+export function isBudgetOverspent(remaining: string | null): boolean {
+  if (remaining === null) return false
+  const val = parseFloat(remaining)
+  return !Number.isNaN(val) && val < 0
+}
+
+/**
+ * Computes raw (uncapped) budget utilisation percentage.
+ * Returns null if totalBudget is not set or <= 0.
+ */
+export function budgetRawUtilisationPercent(
+  totalEstimated: string,
+  totalBudget: string | null
+): number | null {
+  if (!totalBudget) return null
+  const budget = parseFloat(totalBudget)
+  if (Number.isNaN(budget) || budget <= 0) return null
+  return (parseFloat(totalEstimated) / budget) * 100
 }
 
 /**
@@ -85,8 +111,7 @@ export function budgetUtilisationPercent(
   totalEstimated: string,
   totalBudget: string | null
 ): number | null {
-  if (!totalBudget) return null
-  const budget = parseFloat(totalBudget)
-  if (budget <= 0) return null
-  return Math.min((parseFloat(totalEstimated) / budget) * 100, 100)
+  const raw = budgetRawUtilisationPercent(totalEstimated, totalBudget)
+  if (raw === null) return null
+  return Math.min(raw, 100)
 }

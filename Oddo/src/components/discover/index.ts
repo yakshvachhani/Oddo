@@ -1,4 +1,5 @@
 export * from './CityCard'
+export * from './CityMap'
 export * from './CitySearch'
 export * from './CityDetail'
 export * from './ActivityCard'

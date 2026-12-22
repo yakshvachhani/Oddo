@@ -22,14 +22,17 @@ import {
   Plane,
   Layers,
   ArrowRight,
-  ExternalLink,
   ShieldCheck,
+  Printer,
 } from 'lucide-react'
 import type { ApiResponse, PublicTripView } from '@/types'
+import { TRIP_STATUS_COLORS, TRIP_STATUS_LABELS } from '@/types'
 import { ItineraryView } from '@/components/itinerary/ItineraryView'
+import { PrintableItinerary } from '@/components/itinerary/PrintableItinerary'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
-import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
+import { computeTripStatus, formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
+import { printTripItinerary } from '@/lib/utils/print'
 
 const fetchPublicTrip = async (url: string) => {
   const res = await fetch(url)
@@ -110,13 +113,22 @@ export default function PublicSharePage() {
   }
 
   const { trip, days } = data
+  const effectiveStatus = computeTripStatus(trip.startDate, trip.endDate, trip.status)
+  const displayTrip = { ...trip, status: effectiveStatus }
   const duration = tripDurationDays(trip.startDate, trip.endDate)
   const distinctCities = Array.from(
     new Set(days.filter((d) => d.city?.name).map((d) => `${d.city?.name}, ${d.city?.country}`))
   )
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <>
+      <PrintableItinerary
+        trip={displayTrip}
+        days={days}
+        includePrivateNotes={false}
+      />
+
+      <div className="min-h-screen bg-slate-50 text-slate-900 print:hidden">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -125,7 +137,16 @@ export default function PublicSharePage() {
             <span>GlobeTrotter</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => printTripItinerary(trip.title)}
+              className="text-xs font-semibold px-3 h-8"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export PDF</span>
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -163,6 +184,9 @@ export default function PublicSharePage() {
             <span className="bg-primary-500/20 text-primary-300 border border-primary-500/30 text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-md">
               <ShieldCheck className="h-3.5 w-3.5 text-primary-400" />
               Shared Public Itinerary
+            </span>
+            <span className={`text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${TRIP_STATUS_COLORS[effectiveStatus]}`}>
+              {TRIP_STATUS_LABELS[effectiveStatus]}
             </span>
             <span className="bg-white/10 text-white/90 text-xs font-semibold px-3 py-1 rounded-full border border-white/10">
               {duration} Days Trip
@@ -222,6 +246,15 @@ export default function PublicSharePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => printTripItinerary(trip.title)}
+              className="text-xs font-semibold h-8 px-3"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Print / PDF</span>
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -294,6 +327,7 @@ export default function PublicSharePage() {
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
         <p>© 2025 GlobeTrotter — Empowering Personalized Travel Planning</p>
       </footer>
-    </div>
+      </div>
+    </>
   )
 }

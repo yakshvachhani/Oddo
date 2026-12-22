@@ -13,6 +13,7 @@ import {
   isBefore,
   isSameDay,
 } from 'date-fns'
+import type { TripStatus } from '@/types'
 
 /**
  * Formats a date string "YYYY-MM-DD" to "Mar 1, 2025" display format.
@@ -104,26 +105,27 @@ export function formatDuration(minutes: number | null): string {
 }
 
 /**
- * Computes the computed TripStatus based on current date vs trip dates.
- * Overrides DB-stored status for display purposes.
+ * Derives the effective TripStatus based on today's calendar date vs trip dates.
+ * - CANCELLED is always manual and never overwritten automatically.
+ * - DRAFT stays DRAFT until finalized/planned.
+ * - PLANNED / ONGOING / COMPLETED are derived strictly from startDate and endDate.
  */
 export function computeTripStatus(
   startDate: string,
   endDate: string,
-  storedStatus: string
-): string {
-  if (storedStatus === 'CANCELLED' || storedStatus === 'DRAFT') {
-    return storedStatus
-  }
-  const now = new Date()
-  const start = parseISO(startDate)
-  const end = parseISO(endDate)
+  storedStatus: string,
+  referenceDate: Date = new Date()
+): TripStatus {
+  if (storedStatus === 'CANCELLED') return 'CANCELLED'
+  if (storedStatus === 'DRAFT') return 'DRAFT'
 
-  if (isAfter(now, end)) return 'COMPLETED'
-  if (isSameDay(now, start) || (isAfter(now, start) && isBefore(now, end))) {
-    return 'ONGOING'
-  }
-  return storedStatus
+  const today = format(referenceDate, 'yyyy-MM-dd')
+  const start = startDate.slice(0, 10)
+  const end = endDate.slice(0, 10)
+
+  if (today > end) return 'COMPLETED'
+  if (today >= start && today <= end) return 'ONGOING'
+  return 'PLANNED'
 }
 
 export { isAfter, isBefore, isSameDay, parseISO, isValid, format, addDays }

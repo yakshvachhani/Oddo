@@ -1,25 +1,37 @@
 'use client'
 
 import * as React from 'react'
+import dynamic from 'next/dynamic'
 import {
   Search,
   Filter,
   X,
-  MapPin,
   Globe,
   SlidersHorizontal,
   Compass,
-  Sparkles,
+  LayoutGrid,
+  Map as MapIcon,
 } from 'lucide-react'
 import type { City } from '@/types'
 import { useCities } from '@/hooks/useCities'
 import { CityCard } from './CityCard'
 import { AddToTripModal } from './AddToTripModal'
-import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
+
+const CityMap = dynamic(
+  () => import('./CityMap').then((mod) => mod.CityMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[520px] rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center">
+        <Spinner size="lg" label="Loading interactive map..." />
+      </div>
+    ),
+  }
+)
 
 // Curated popular country quick-filters
 const POPULAR_COUNTRIES = [
@@ -53,6 +65,7 @@ export function CitySearch({
   const [debouncedQuery, setDebouncedQuery] = React.useState(initialQuery)
   const [selectedCountry, setSelectedCountry] = React.useState(initialCountry)
   const [sortBy, setSortBy] = React.useState<'name' | 'country'>('name')
+  const [viewMode, setViewMode] = React.useState<'list' | 'map'>('list')
 
   // Modal state for Add to Trip
   const [modalCity, setModalCity] = React.useState<City | null>(null)
@@ -190,7 +203,7 @@ export function CitySearch({
         </div>
 
         {/* Status bar */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-800">
               {isLoading ? 'Searching...' : `${sortedCities.length} ${sortedCities.length === 1 ? 'city' : 'cities'} found`}
@@ -198,17 +211,46 @@ export function CitySearch({
             {hasActiveFilters && (
               <span className="text-slate-400">• Filtering active</span>
             )}
+            {hasActiveFilters && (
+              <button
+                onClick={handleClearFilters}
+                className="ml-2 text-primary-600 hover:text-primary-800 font-semibold inline-flex items-center gap-1"
+              >
+                <X className="h-3 w-3" />
+                Clear all filters
+              </button>
+            )}
           </div>
 
-          {hasActiveFilters && (
+          {/* List / Map View Toggle */}
+          <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/70">
             <button
-              onClick={handleClearFilters}
-              className="text-primary-600 hover:text-primary-800 font-semibold inline-flex items-center gap-1"
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-pressed={viewMode === 'list'}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                viewMode === 'list'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              <X className="h-3 w-3" />
-              Clear all filters
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span>List</span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => setViewMode('map')}
+              aria-pressed={viewMode === 'map'}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                viewMode === 'map'
+                  ? 'bg-white text-primary-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <MapIcon className="h-3.5 w-3.5" />
+              <span>Map</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -235,6 +277,14 @@ export function CitySearch({
               </Button>
             ) : undefined
           }
+        />
+      ) : viewMode === 'map' ? (
+        /* Interactive Map View */
+        <CityMap
+          cities={sortedCities}
+          onAddToTrip={handleOpenAddModal}
+          onSelectCity={onSelectCity}
+          heightClassName="h-[520px]"
         />
       ) : (
         /* Results Grid */

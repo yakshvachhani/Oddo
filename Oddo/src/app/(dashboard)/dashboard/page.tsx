@@ -32,6 +32,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Spinner } from '@/components/ui/Spinner'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
+import { TRIP_STATUS_LABELS } from '@/types'
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -175,7 +176,7 @@ export default function DashboardPage() {
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <Badge tripStatus={trip.status}>{trip.status}</Badge>
+                        <Badge tripStatus={trip.status}>{TRIP_STATUS_LABELS[trip.status] ?? trip.status}</Badge>
                         <span className="text-xs font-semibold text-slate-400">
                           {duration} Days
                         </span>

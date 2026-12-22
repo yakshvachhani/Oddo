@@ -75,6 +75,8 @@ export const POST = withErrorHandler(
       select: { currency: true },
     })
 
+    const isPaid = result.data.isPaid ?? false
+
     const item = await prisma.budgetItem.create({
       data: {
         tripId: params.tripId,
@@ -82,7 +84,8 @@ export const POST = withErrorHandler(
         label: result.data.label,
         amount: result.data.amount,
         currency: result.data.currency ?? trip?.currency ?? 'USD',
-        isPaid: result.data.isPaid ?? false,
+        isPaid,
+        paidAt: isPaid ? new Date() : null,
       },
     })
 

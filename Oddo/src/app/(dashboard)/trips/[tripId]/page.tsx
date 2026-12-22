@@ -25,13 +25,18 @@ import {
   SlidersHorizontal,
   CalendarDays,
   Receipt,
-  Sparkles,
   Layers,
+  Printer,
+  AlertTriangle,
+  Ban,
+  RotateCcw,
+  CheckCircle2,
 } from 'lucide-react'
-import type { ApiResponse, Trip } from '@/types'
+import type { ApiResponse, Trip, TripStatus } from '@/types'
 import { TRIP_STATUS_COLORS, TRIP_STATUS_LABELS } from '@/types'
 import { ItineraryBuilder } from '@/components/itinerary/ItineraryBuilder'
 import { ItineraryView } from '@/components/itinerary/ItineraryView'
+import { PrintableItinerary } from '@/components/itinerary/PrintableItinerary'
 import { BudgetSummary } from '@/components/budget/BudgetSummary'
 import { BudgetBreakdown } from '@/components/budget/BudgetBreakdown'
 import { BudgetItemForm } from '@/components/budget/BudgetItemForm'
@@ -44,7 +49,8 @@ import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
-import { formatAmount } from '@/lib/utils/budget'
+import { formatAmount, isBudgetOverspent } from '@/lib/utils/budget'
+import { printTripItinerary } from '@/lib/utils/print'
 
 const fetchTrip = async (url: string) => {
   const res = await fetch(url)
@@ -79,8 +85,36 @@ function TripDetailContent() {
     isLoading: isBudgetLoading,
     addBudgetItem,
     togglePaidStatus,
+    togglingItemId,
+    actionError: budgetActionError,
     mutate: mutateBudget,
   } = useBudget(tripId)
+
+  // Manual Trip Status update (e.g. Draft -> Planned, Cancel, Restore)
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
+  const [statusError, setStatusError] = useState<string | null>(null)
+
+  const handleStatusChange = async (nextStatus: TripStatus) => {
+    if (!tripId) return
+    setIsUpdatingStatus(true)
+    setStatusError(null)
+    try {
+      const res = await fetch(`/api/trips/${tripId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      })
+      const json: ApiResponse<Trip> = await res.json()
+      if (!res.ok || json.error || !json.data) {
+        throw new Error(json.error || 'Failed to update trip status')
+      }
+      await mutateTrip(json.data, false)
+    } catch (err: unknown) {
+      setStatusError(err instanceof Error ? err.message : 'Failed to update trip status')
+    } finally {
+      setIsUpdatingStatus(false)
+    }
+  }
 
   // Itinerary Hook for Calendar / Overview
   const { days, isLoading: isItineraryLoading } = useItinerary(tripId)
@@ -174,12 +208,21 @@ function TripDetailContent() {
   const durationDays = tripDurationDays(trip.startDate, trip.endDate)
   const statusColor = TRIP_STATUS_COLORS[trip.status] || 'bg-slate-100 text-slate-700'
   const statusLabel = TRIP_STATUS_LABELS[trip.status] || trip.status
+  const isOverBudget = budgetSummary ? isBudgetOverspent(budgetSummary.remaining) : false
 
   return (
-    <div className="min-h-screen pb-20">
+    <>
+      <PrintableItinerary
+        trip={trip}
+        days={days}
+        budgetSummary={budgetSummary}
+        includePrivateNotes
+      />
+
+      <div className="min-h-screen pb-20 print:hidden">
       {/* Top Breadcrumb & Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="flex items-center justify-between gap-4 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4">
           <Link
             href="/trips"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
@@ -188,7 +231,51 @@ function TripDetailContent() {
             <span>My Trips</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {trip.status === 'DRAFT' && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleStatusChange('PLANNED')}
+                isLoading={isUpdatingStatus}
+                className="h-8 text-xs font-semibold px-3 text-blue-700 border-blue-200 hover:bg-blue-50"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Mark Planned</span>
+              </Button>
+            )}
+            {trip.status === 'CANCELLED' ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleStatusChange('PLANNED')}
+                isLoading={isUpdatingStatus}
+                className="h-8 text-xs font-semibold px-3 text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Restore Trip</span>
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleStatusChange('CANCELLED')}
+                isLoading={isUpdatingStatus}
+                className="h-8 text-xs font-semibold px-3 text-red-600 border-red-200 hover:bg-red-50"
+              >
+                <Ban className="h-3.5 w-3.5" />
+                <span>Cancel Trip</span>
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => printTripItinerary(trip.title)}
+              className="h-8 text-xs font-semibold px-3"
+            >
+              <Printer className="h-3.5 w-3.5 text-slate-600" />
+              <span>Export PDF / Print</span>
+            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -200,6 +287,11 @@ function TripDetailContent() {
             </Button>
           </div>
         </div>
+        {statusError && (
+          <div role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+            {statusError}
+          </div>
+        )}
       </div>
 
       {/* Hero Header Card */}
@@ -305,7 +397,14 @@ function TripDetailContent() {
             <Receipt className="h-4 w-4" />
             <span>Budget & Expenses</span>
             {budgetSummary && (
-              <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 ${
+                  isOverBudget
+                    ? 'bg-red-100 text-red-700'
+                    : 'bg-emerald-50 text-emerald-700'
+                }`}
+              >
+                {isOverBudget && <AlertTriangle className="h-3 w-3" />}
                 {formatAmount(budgetSummary.totalEstimated, trip.currency)}
               </span>
             )}
@@ -362,6 +461,8 @@ function TripDetailContent() {
                 currency={trip.currency}
                 onOpenAddExpenseModal={() => setIsAddExpenseModalOpen(true)}
                 onTogglePaidStatus={togglePaidStatus}
+                togglingItemId={togglingItemId}
+                actionError={budgetActionError}
               />
             )}
           </div>
@@ -490,7 +591,8 @@ function TripDetailContent() {
           )}
         </div>
       </Modal>
-    </div>
+      </div>
+    </>
   )
 }
 

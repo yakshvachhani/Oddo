@@ -16,15 +16,14 @@ import {
   Plus,
   Check,
   Search,
-  Filter,
-  ArrowUpDown,
   Tag,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react'
 import type { BudgetCategory, BudgetItem, BudgetSummary as BudgetSummaryType } from '@/types'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
-import { formatAmount } from '@/lib/utils/budget'
-import { ALL_BUDGET_CATEGORIES } from '@/lib/utils/budget'
+import { formatAmount, ALL_BUDGET_CATEGORIES } from '@/lib/utils/budget'
+import { formatDisplayDate } from '@/lib/utils/date'
 
 export const BUDGET_CATEGORY_ICONS: Record<BudgetCategory, React.ComponentType<{ className?: string }>> = {
   ACCOMMODATION: Hotel,
@@ -49,6 +48,8 @@ interface BudgetBreakdownProps {
   currency?: string
   onOpenAddExpenseModal: () => void
   onTogglePaidStatus?: (item: BudgetItem) => Promise<void>
+  togglingItemId?: string | null
+  actionError?: string | null
 }
 
 export function BudgetBreakdown({
@@ -56,6 +57,8 @@ export function BudgetBreakdown({
   currency = 'USD',
   onOpenAddExpenseModal,
   onTogglePaidStatus,
+  togglingItemId = null,
+  actionError = null,
 }: BudgetBreakdownProps) {
   const curr = summary.currency || currency
   const totalEstimated = parseFloat(summary.totalEstimated || '0')
@@ -180,6 +183,17 @@ export function BudgetBreakdown({
           </div>
         </div>
 
+        {/* Action Error Banner */}
+        {actionError && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          >
+            <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+            <span>{actionError}</span>
+          </div>
+        )}
+
         {/* Expenses List */}
         {filteredItems.length === 0 ? (
           <div className="py-12 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 space-y-2">
@@ -245,28 +259,43 @@ export function BudgetBreakdown({
 
                       {/* Paid / Unpaid Toggle */}
                       <td className="py-3 px-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => onTogglePaidStatus?.(item)}
-                          className={`
-                            inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all
-                            ${
-                              item.isPaid
-                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        <div className="inline-flex flex-col items-center gap-1">
+                          <button
+                            type="button"
+                            aria-pressed={item.isPaid}
+                            disabled={togglingItemId === item.id}
+                            onClick={() => onTogglePaidStatus?.(item)}
+                            className={`
+                              inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all disabled:opacity-60 disabled:cursor-wait
+                              ${
+                                item.isPaid
+                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                              }
+                            `}
+                            title={
+                              item.isPaid && item.paidAt
+                                ? `Paid on ${formatDisplayDate(item.paidAt.slice(0, 10))} — click to mark unpaid`
+                                : 'Click to mark as paid'
                             }
-                          `}
-                          title="Click to toggle paid/unpaid status"
-                        >
-                          {item.isPaid ? (
-                            <>
-                              <Check className="h-3 w-3 text-emerald-700" />
-                              <span>Paid</span>
-                            </>
-                          ) : (
-                            <span>Unpaid</span>
+                          >
+                            {togglingItemId === item.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : item.isPaid ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-700" />
+                                <span>Paid</span>
+                              </>
+                            ) : (
+                              <span>Mark Paid</span>
+                            )}
+                          </button>
+                          {item.isPaid && item.paidAt && (
+                            <span className="text-[10px] text-slate-400">
+                              {formatDisplayDate(item.paidAt.slice(0, 10))}
+                            </span>
                           )}
-                        </button>
+                        </div>
                       </td>
                     </tr>
                   )

@@ -265,6 +265,55 @@ export type UpdateProfileRequest = {
   avatarUrl?: string
 }
 
+// ─── Admin Analytics ──────────────────────────────────────────
+
+export type AdminPopularCity = {
+  id: string
+  name: string
+  country: string
+  countryCode: string
+  tripDayCount: number
+  savedCount: number
+}
+
+export type AdminPopularActivity = {
+  id: string
+  name: string
+  cityName: string
+  country: string
+  category: ActivityCategory
+  rating: string | null
+  usageCount: number
+}
+
+export type AdminRecentTrip = {
+  id: string
+  title: string
+  status: TripStatus
+  ownerName: string | null
+  ownerEmail: string
+  startDate: string
+  endDate: string
+  createdAt: string
+}
+
+export type AdminAnalytics = {
+  totals: {
+    users: number
+    trips: number
+    cities: number
+    activities: number
+    itineraryItems: number
+    budgetItems: number
+    activeShares: number
+  }
+  tripsByStatus: Record<TripStatus, number>
+  popularCities: AdminPopularCity[]
+  popularActivities: AdminPopularActivity[]
+  recentTrips: AdminRecentTrip[]
+  generatedAt: string
+}
+
 // ─── UI State Types ───────────────────────────────────────────
 
 export type LoadingState = 'idle' | 'loading' | 'success' | 'error'

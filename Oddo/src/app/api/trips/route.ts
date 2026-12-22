@@ -13,8 +13,16 @@ import {
   ApiError,
 } from '@/lib/auth/helpers'
 import { createTripSchema } from '@/lib/validation/trip.schema'
-import { dayNumberToDate, tripDurationDays } from '@/lib/utils/date'
-import type { Trip } from '@/types'
+import { computeTripStatus, dayNumberToDate, tripDurationDays } from '@/lib/utils/date'
+import type { Trip, TripStatus } from '@/types'
+
+const VALID_TRIP_STATUSES: TripStatus[] = [
+  'DRAFT',
+  'PLANNED',
+  'ONGOING',
+  'COMPLETED',
+  'CANCELLED',
+]
 
 function serializeTrip(trip: {
   id: string
@@ -30,15 +38,18 @@ function serializeTrip(trip: {
   createdAt: Date
   updatedAt: Date
 }): Trip {
+  const startDate = trip.startDate.toISOString().split('T')[0]
+  const endDate = trip.endDate.toISOString().split('T')[0]
+
   return {
     id: trip.id,
     userId: trip.userId,
     title: trip.title,
     description: trip.description,
     coverImageUrl: trip.coverImageUrl,
-    status: trip.status as Trip['status'],
-    startDate: trip.startDate.toISOString().split('T')[0],
-    endDate: trip.endDate.toISOString().split('T')[0],
+    status: computeTripStatus(startDate, endDate, trip.status),
+    startDate,
+    endDate,
     totalBudget: trip.totalBudget ? trip.totalBudget.toString() : null,
     currency: trip.currency,
     createdAt: trip.createdAt.toISOString(),
@@ -50,14 +61,42 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
 
   const { searchParams } = new URL(request.url)
-  const status = searchParams.get('status') ?? undefined
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 50)
+  const rawStatus = searchParams.get('status')
+  const limit = Math.min(Math.max(parseInt(searchParams.get('limit') ?? '20', 10) || 20, 1), 50)
   const cursor = searchParams.get('cursor') ?? undefined
 
-  const where = {
-    userId,
-    ...(status ? { status } : {}),
+  if (rawStatus) {
+    if (!VALID_TRIP_STATUSES.includes(rawStatus as TripStatus)) {
+      throw new ApiError(400, 'Invalid trip status filter.')
+    }
+
+    // Filter after deriving auto-status so ONGOING / COMPLETED / PLANNED stay accurate
+    const allTrips = await prisma.trip.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+    })
+
+    const matchingTrips = allTrips
+      .map(serializeTrip)
+      .filter((trip) => trip.status === rawStatus)
+
+    const startIndex = cursor
+      ? Math.max(matchingTrips.findIndex((trip) => trip.id === cursor) + 1, 0)
+      : 0
+
+    const paged = matchingTrips.slice(startIndex, startIndex + limit + 1)
+    const hasMore = paged.length > limit
+    const items = hasMore ? paged.slice(0, limit) : paged
+    const nextCursor = hasMore ? items[items.length - 1].id : null
+
+    return apiSuccess({
+      trips: items,
+      nextCursor,
+      total: matchingTrips.length,
+    })
   }
+
+  const where = { userId }
 
   const [trips, total] = await Promise.all([
     prisma.trip.findMany({
@@ -92,6 +131,8 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   const { title, description, startDate, endDate, totalBudget, currency, status } =
     result.data
 
+  const derivedStatus = computeTripStatus(startDate, endDate, status ?? 'DRAFT')
+
   // Create the trip AND auto-generate itinerary days in a transaction
   const durationDays = tripDurationDays(startDate, endDate)
 
@@ -105,7 +146,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
         endDate: new Date(endDate),
         totalBudget: totalBudget ?? null,
         currency: currency ?? 'USD',
-        status: status ?? 'DRAFT',
+        status: derivedStatus,
       },
     })
 

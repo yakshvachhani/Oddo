@@ -44,6 +44,8 @@ export default function TripBudgetPage() {
     isLoading: isBudgetLoading,
     addBudgetItem,
     togglePaidStatus,
+    togglingItemId,
+    actionError,
     mutate: mutateBudget,
   } = useBudget(tripId)
 
@@ -114,6 +116,8 @@ export default function TripBudgetPage() {
           currency={trip.currency}
           onOpenAddExpenseModal={() => setIsAddExpenseModalOpen(true)}
           onTogglePaidStatus={togglePaidStatus}
+          togglingItemId={togglingItemId}
+          actionError={actionError}
         />
       )}
 
