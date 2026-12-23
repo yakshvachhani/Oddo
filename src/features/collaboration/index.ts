@@ -1,0 +1,1 @@
+export { CollaborationAndJournal } from './CollaborationAndJournal';

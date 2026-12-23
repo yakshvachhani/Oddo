@@ -1,0 +1,1 @@
+export { BookingsAndDocsHub } from './BookingsAndDocsHub';
