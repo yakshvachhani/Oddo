@@ -153,3 +153,47 @@ The project is designed to keep the frontend modular and API integration central
 - Use feature branches for development.
 - Test the application locally before pushing changes.
 - Avoid committing `.env.local`, secrets, or generated build files.
+
+---
+
+## 🧪 Running Tests
+
+From inside the app folder (`Oddo/Oddo`):
+
+```bash
+cd Oddo
+```
+
+### Unit & API Smoke Tests (Vitest)
+
+Covers smart activity suggestions, weather forecast helper/caching, storage upload validation, collaborative invite/accept flow, and the core **trip → itinerary → budget → share** API smoke flow (using mocked Prisma/Auth so no live secrets are required):
+
+```bash
+# Run once
+npm test
+
+# Watch mode
+npm run test:watch
+
+# Coverage report
+npm run test:coverage
+```
+
+### End-to-End Smoke Tests (Playwright)
+
+```bash
+# First time only: install Chromium browser
+npx playwright install chromium
+
+# Run E2E smoke tests (starts Next.js dev server automatically)
+npm run test:e2e
+
+# Or point at an already-running server
+PLAYWRIGHT_BASE_URL=http://localhost:3000 npm run test:e2e
+```
+
+---
+
+## ☁️ Supabase Storage Buckets (Avatars & Trip Covers)
+
+See `Oddo/docs/STORAGE_SETUP.md` for the SQL snippet to create and secure the `avatars` and `trip-covers` buckets with RLS policies.
