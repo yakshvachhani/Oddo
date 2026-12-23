@@ -1,0 +1,102 @@
+// ============================================================
+// PATCH  /api/.../items/[itemId] — Update itinerary item
+// DELETE /api/.../items/[itemId] — Delete itinerary item
+// Owner: Yaksh
+// ============================================================
+
+import { NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import {
+  requireTripOwnership,
+  withErrorHandler,
+  apiSuccess,
+  ApiError,
+} from '@/lib/auth/helpers'
+import { updateItineraryItemSchema } from '@/lib/validation/itinerary.schema'
+
+export const PATCH = withErrorHandler(
+  async (
+    request: NextRequest,
+    { params }: { params: { tripId: string; dayId: string; itemId: string } }
+  ) => {
+    await requireTripOwnership(request, params.tripId)
+
+    const item = await prisma.itineraryItem.findFirst({
+      where: { id: params.itemId, dayId: params.dayId },
+    })
+    if (!item) throw new ApiError(404, 'Itinerary item not found.')
+
+    const body = await request.json()
+    const result = updateItineraryItemSchema.safeParse(body)
+    if (!result.success) {
+      throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
+    }
+
+    const { estimatedCost, ...rest } = result.data
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const updatedItem = await tx.itineraryItem.update({
+        where: { id: params.itemId },
+        data: {
+          ...rest,
+          ...(estimatedCost !== undefined ? { estimatedCost } : {}),
+        },
+        include: { activity: { select: { id: true, name: true, rating: true } } },
+      })
+
+      // Sync linked BudgetItem if cost changed
+      if (estimatedCost !== undefined) {
+        const linkedBudget = await tx.budgetItem.findFirst({
+          where: { itineraryItemId: params.itemId },
+        })
+        if (linkedBudget && estimatedCost && estimatedCost > 0) {
+          await tx.budgetItem.update({
+            where: { id: linkedBudget.id },
+            data: {
+              amount: estimatedCost,
+              label: rest.title ?? updatedItem.title,
+            },
+          })
+        } else if (!estimatedCost && linkedBudget) {
+          await tx.budgetItem.delete({ where: { id: linkedBudget.id } })
+        }
+      }
+
+      return updatedItem
+    })
+
+    return apiSuccess({
+      id: updated.id, dayId: updated.dayId,
+      activityId: updated.activityId,
+      activity: updated.activity
+        ? { id: updated.activity.id, name: updated.activity.name,
+            rating: updated.activity.rating?.toString() ?? null }
+        : null,
+      title: updated.title, description: updated.description,
+      category: updated.category,
+      startTime: updated.startTime, endTime: updated.endTime,
+      durationMinutes: updated.durationMinutes,
+      estimatedCost: updated.estimatedCost?.toString() ?? null,
+      currency: updated.currency,
+      sortOrder: updated.sortOrder, notes: updated.notes,
+    })
+  }
+)
+
+export const DELETE = withErrorHandler(
+  async (
+    request: NextRequest,
+    { params }: { params: { tripId: string; dayId: string; itemId: string } }
+  ) => {
+    await requireTripOwnership(request, params.tripId)
+
+    const item = await prisma.itineraryItem.findFirst({
+      where: { id: params.itemId, dayId: params.dayId },
+    })
+    if (!item) throw new ApiError(404, 'Itinerary item not found.')
+
+    // BR-09: Deleting item deletes linked BudgetItem (cascade via Prisma)
+    await prisma.itineraryItem.delete({ where: { id: params.itemId } })
+    return apiSuccess(null)
+  }
+)
