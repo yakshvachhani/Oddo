@@ -5,6 +5,7 @@ import { Trip } from '@/types/trip';
 import { BudgetDashboard } from '@/features/budget';
 import { BookingsAndDocsHub } from '@/features/bookings';
 import { CollaborationAndJournal } from '@/features/collaboration';
+import TripPlannerPage from '../../Oddo/src/pages/TripPlannerPage';
 
 const SAMPLE_TRIP: Trip = {
   id: 'trip-1',
@@ -33,17 +34,35 @@ const SAMPLE_TRIP: Trip = {
   updatedAt: new Date().toISOString(),
 };
 
-type TabKey = 'budget' | 'bookings' | 'collaboration';
+type TabKey = 'planner' | 'budget' | 'bookings' | 'collaboration';
 
 export default function TripFinanceAndDocsPage({
   trip = SAMPLE_TRIP,
 }: {
   trip?: Trip;
 }) {
-  const [activeTab, setActiveTab] = useState<TabKey>('budget');
+  const [activeTab, setActiveTab] = useState<TabKey>('planner');
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <nav className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <span className="text-base font-bold text-slate-900">GlobeTrotter</span>
+        <div className="flex flex-wrap items-center gap-3 text-sm font-medium">
+          <a href="/dashboard" className="text-slate-600 hover:text-slate-900">
+            Dashboard
+          </a>
+          <a href="/trips" className="text-slate-600 hover:text-slate-900">
+            My Trips
+          </a>
+          <a
+            href="/login"
+            className="rounded-lg bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-800"
+          >
+            Login / Account
+          </a>
+        </div>
+      </nav>
+
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900">{trip.title}</h1>
         <p className="text-sm text-slate-500">
@@ -51,7 +70,18 @@ export default function TripFinanceAndDocsPage({
         </p>
       </header>
 
-      <div className="mb-6 flex gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('planner')}
+          className={`rounded-lg px-4 py-2 text-sm font-medium ${
+            activeTab === 'planner'
+              ? 'bg-slate-900 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }`}
+        >
+          Itinerary, Maps & AI
+        </button>
         <button
           type="button"
           onClick={() => setActiveTab('budget')}
@@ -86,6 +116,8 @@ export default function TripFinanceAndDocsPage({
           Collaboration & Journal
         </button>
       </div>
+
+      {activeTab === 'planner' && <TripPlannerPage />}
 
       {activeTab === 'budget' && (
         <BudgetDashboard
