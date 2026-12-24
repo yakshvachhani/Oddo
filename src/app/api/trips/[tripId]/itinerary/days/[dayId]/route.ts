@@ -13,6 +13,7 @@ import {
   ApiError,
 } from '@/lib/auth/helpers'
 import { updateItineraryDaySchema } from '@/lib/validation/itinerary.schema'
+import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
 
 export const PATCH = withErrorHandler(
   async (
@@ -64,7 +65,11 @@ export const DELETE = withErrorHandler(
     })
     if (!day) throw new ApiError(404, 'Itinerary day not found.')
 
-    await prisma.itineraryDay.delete({ where: { id: params.dayId } })
+    // Remove the day's items with their linked budget rows, then the day
+    await prisma.$transaction(async (tx) => {
+      await deleteItemsWithBudget(tx, { dayId: params.dayId })
+      await tx.itineraryDay.delete({ where: { id: params.dayId } })
+    })
     return apiSuccess(null)
   }
 )

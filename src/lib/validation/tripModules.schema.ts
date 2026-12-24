@@ -5,6 +5,13 @@
 
 import { z } from 'zod'
 
+/** http(s) URLs only — these render as links/images, so reject javascript: and friends. */
+const httpUrl = (message = 'Must be a valid http(s) URL') =>
+  z
+    .string()
+    .url(message)
+    .refine((value) => /^https?:\/\//i.test(value), message)
+
 // ─── Bookings ────────────────────────────────────────────────
 export const BOOKING_TYPES = ['HOTEL', 'FLIGHT', 'CAR_RENTAL', 'TRAIN', 'ACTIVITY', 'OTHER'] as const
 
@@ -27,7 +34,7 @@ export const DOCUMENT_CATEGORIES = ['PASSPORT', 'VISA', 'TICKET', 'INSURANCE', '
 export const documentSchema = z.object({
   category: z.enum(DOCUMENT_CATEGORIES).default('OTHER'),
   title: z.string().min(1).max(200),
-  fileUrl: z.string().url('File link must be a valid URL'),
+  fileUrl: httpUrl('File link must be a valid http(s) URL'),
   expiryDate: z.string().max(20).optional(),
 })
 
@@ -74,7 +81,7 @@ export const journalEntrySchema = z.object({
   title: z.string().min(1).max(200),
   content: z.string().min(1).max(10_000),
   location: z.string().max(300).optional(),
-  photoUrls: z.array(z.string().url()).max(10).optional().default([]),
+  photoUrls: z.array(httpUrl()).max(10).optional().default([]),
 })
 
 // ─── Members ─────────────────────────────────────────────────
@@ -116,7 +123,7 @@ export const reviewSchema = z.object({
   placeName: z.string().trim().min(1, 'Place name is required.').max(200),
   rating: z.number().int().min(1).max(5, 'Rating must be between 1 and 5.'),
   comment: z.string().trim().min(1, 'Review comment is required.').max(2000),
-  photoUrl: z.string().url().optional().nullable(),
+  photoUrl: httpUrl().optional().nullable(),
 })
 
 // ─── AI planner ──────────────────────────────────────────────

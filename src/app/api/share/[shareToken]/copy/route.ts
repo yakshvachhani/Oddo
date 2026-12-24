@@ -40,13 +40,19 @@ export const POST = withErrorHandler(
       },
     })
 
-    if (!tripShare || !tripShare.isActive) {
+    if (
+      !tripShare ||
+      !tripShare.isActive ||
+      (tripShare.expiresAt && tripShare.expiresAt < new Date())
+    ) {
       throw new ApiError(404, 'This share link is invalid or has expired.')
     }
 
     const sourceTrip = tripShare.trip
 
-    // Clone trip and all days/items into new trip owned by userId
+    // Clone trip and all days/items into new trip owned by userId.
+    // Copy only what the public view shows: notes, costs and the budget
+    // are hidden there, so they must not leak through a copy either.
     const newTrip = await prisma.$transaction(async (tx) => {
       const createdTrip = await tx.trip.create({
         data: {
@@ -57,7 +63,7 @@ export const POST = withErrorHandler(
           status: 'DRAFT',
           startDate: sourceTrip.startDate,
           endDate: sourceTrip.endDate,
-          totalBudget: sourceTrip.totalBudget,
+          totalBudget: null,
           currency: sourceTrip.currency,
         },
       })
@@ -69,7 +75,7 @@ export const POST = withErrorHandler(
             cityId: day.cityId,
             dayNumber: day.dayNumber,
             date: day.date,
-            notes: day.notes,
+            notes: null,
           },
         })
 
@@ -84,10 +90,10 @@ export const POST = withErrorHandler(
               startTime: item.startTime,
               endTime: item.endTime,
               durationMinutes: item.durationMinutes,
-              estimatedCost: item.estimatedCost,
+              estimatedCost: null,
               currency: item.currency,
               sortOrder: item.sortOrder,
-              notes: item.notes,
+              notes: null,
               latitude: item.latitude,
               longitude: item.longitude,
               placeId: item.placeId,

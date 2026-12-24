@@ -13,6 +13,7 @@ import {
   ApiError,
 } from '@/lib/auth/helpers'
 import { updateItineraryItemSchema } from '@/lib/validation/itinerary.schema'
+import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
 
 export const PATCH = withErrorHandler(
   async (
@@ -22,7 +23,8 @@ export const PATCH = withErrorHandler(
     await requireTripOwnership(request, params.tripId)
 
     const item = await prisma.itineraryItem.findFirst({
-      where: { id: params.itemId, dayId: params.dayId },
+      // Scope to the owned trip: the day must belong to params.tripId
+      where: { id: params.itemId, dayId: params.dayId, day: { tripId: params.tripId } },
     })
     if (!item) throw new ApiError(404, 'Itinerary item not found.')
 
@@ -94,12 +96,13 @@ export const DELETE = withErrorHandler(
     await requireTripOwnership(request, params.tripId)
 
     const item = await prisma.itineraryItem.findFirst({
-      where: { id: params.itemId, dayId: params.dayId },
+      // Scope to the owned trip: the day must belong to params.tripId
+      where: { id: params.itemId, dayId: params.dayId, day: { tripId: params.tripId } },
     })
     if (!item) throw new ApiError(404, 'Itinerary item not found.')
 
-    // BR-09: Deleting item deletes linked BudgetItem (cascade via Prisma)
-    await prisma.itineraryItem.delete({ where: { id: params.itemId } })
+    // BR-09: Deleting an item deletes its linked BudgetItem
+    await prisma.$transaction((tx) => deleteItemsWithBudget(tx, { id: params.itemId }))
     return apiSuccess(null)
   }
 )
