@@ -106,35 +106,23 @@ export async function requireUser(
 }
 
 /**
- * Verifies that the authenticated user owns the given trip.
- *
- * Throws ApiError(401) if unauthenticated.
- * Throws ApiError(404) if trip not found.
- * Throws ApiError(403) if user is not the trip owner.
- *
- * Usage:
- *   await requireTripOwnership(request, tripId)
+ * Like requireAuth, but also returns the session's email and whether Supabase
+ * has verified it. Used by invite acceptance. The email comes from the session
+ * (authoritative), not from the app's users table.
  */
-export async function requireTripOwnership(
-  request: NextRequest,
-  tripId: string
-): Promise<{ userId: string }> {
+export async function requireVerifiedIdentity(
+  request: NextRequest
+): Promise<{ userId: string; email: string | null; emailVerified: boolean }> {
   const { userId } = await requireAuth(request)
-
-  const trip = await prisma.trip.findUnique({
-    where: { id: tripId },
-    select: { userId: true },
-  })
-
-  if (!trip) {
-    throw new ApiError(404, 'Trip not found.')
+  const supabase = await createSupabaseServerClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  return {
+    userId,
+    email: user?.email?.toLowerCase() ?? null,
+    emailVerified: Boolean(user?.email_confirmed_at),
   }
-
-  if (trip.userId !== userId) {
-    throw new ApiError(403, 'You do not have permission to access this trip.')
-  }
-
-  return { userId }
 }
 
 /**

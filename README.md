@@ -171,6 +171,24 @@ npm run db:seed             # seed cities & activities
 
 `3_rate_limits` adds the per-user counters behind `/api/ai/assistant` (10 / 10 min) and photo uploads (20 / hour). Limits are in `src/lib/rateLimit.ts`; exceeding one returns `429` with `Retry-After`. It is **not yet applied to Supabase**; until `db:migrate:deploy` runs there, those two routes will fail.
 
+`4_trip_member_access` turns trip members into real collaborators (status, linked user, hashed invite token). **Not applied to Supabase yet.** Existing list-only members become `PENDING` with no access until the owner sends an invite link and they accept it.
+
+### Trip roles & invites
+
+All `/api/trips/[tripId]/*` routes, trip photos and `/api/ai/assistant` (when given a `tripId`) go through one helper, `requireTripAccess(request, tripId, 'view' | 'edit' | 'owner')` in `src/lib/auth/tripAccess.ts`.
+
+| Role | Can |
+|---|---|
+| Owner | everything: delete the trip, manage members and roles, public share link |
+| Editor | view and change trip content (itinerary, budget, expenses, bookings, packing, journal, photos, AI planner) |
+| Viewer | read only (booking confirmation codes are hidden); may keep their own notes and documents |
+
+Non-members, pending invitees and removed members get `404`; members below the required level get `403`. Notes and documents stay private to their author.
+
+Invites need no email service: the owner gets a one-time copyable link (`/invite/<token>`, valid 14 days, only its SHA-256 hash is stored). It is accepted by a logged-in account whose **verified** email matches the invite. Removing someone or leaving ends access immediately but keeps their expense splits, journal entries and photos, and their name on past expenses.
+
+Trip photos stay in the private `trip-photos` bucket. After the access check, the server signs (and, for the uploader or owner, deletes) with the server-only `SUPABASE_SERVICE_ROLE_KEY` (never `NEXT_PUBLIC_`). Without that key, members only get previews of their own photos.
+
 ---
 
 ## 🧪 Running Tests

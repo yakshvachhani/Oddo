@@ -6,8 +6,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import {
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
   ApiError,
@@ -20,7 +20,7 @@ export const PATCH = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; dayId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const body = await request.json()
     const result = updateItineraryDaySchema.safeParse(body)
@@ -58,7 +58,7 @@ export const DELETE = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; dayId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const day = await prisma.itineraryDay.findFirst({
       where: { id: params.dayId, tripId: params.tripId },

@@ -5,6 +5,7 @@
 // ============================================================
 
 import { ApiError } from '@/lib/auth/helpers'
+import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import type { PlacePhoto } from '@/types'
 
 export const TRIP_PHOTOS_BUCKET = 'trip-photos'
@@ -13,6 +14,7 @@ export const SIGNED_URL_TTL_SECONDS = 300
 type StorageClient = {
   storage: {
     from: (bucket: string) => {
+      remove?: (paths: string[]) => Promise<{ data: unknown; error: { message: string } | null }>
       createSignedUrls: (
         paths: string[],
         expiresIn: number
@@ -21,10 +23,26 @@ type StorageClient = {
   }
 }
 
-type PhotoRow = { id: string; tripId: string | null; placeName: string; storagePath: string; createdAt: Date }
+/**
+ * Storage client for signing/deleting trip photos. Call ONLY after the caller's
+ * access to the trip was verified (requireTripAccess). Uses the server-only
+ * service-role client so members can see each other's photos while the bucket
+ * stays private; falls back to the caller's own session (which storage RLS
+ * limits to their own folder) when the key isn't configured.
+ */
+export function tripPhotoStorage<T extends StorageClient>(userClient: T): { client: StorageClient; elevated: boolean } {
+  const admin = createSupabaseAdminClient()
+  return admin ? { client: admin as unknown as StorageClient, elevated: true } : { client: userClient, elevated: false }
+}
+
+type PhotoRow = { id: string; userId: string; tripId: string | null; placeName: string; storagePath: string; createdAt: Date }
 
 /** Attach fresh signed URLs to photo rows (one storage round-trip). */
-export async function withSignedUrls(supabase: StorageClient, rows: PhotoRow[]): Promise<PlacePhoto[]> {
+export async function withSignedUrls(
+  supabase: StorageClient,
+  rows: PhotoRow[],
+  viewerId?: string
+): Promise<PlacePhoto[]> {
   if (rows.length === 0) return []
   const { data, error } = await supabase.storage
     .from(TRIP_PHOTOS_BUCKET)
@@ -38,6 +56,7 @@ export async function withSignedUrls(supabase: StorageClient, rows: PhotoRow[]):
     return {
       id: r.id,
       tripId: r.tripId,
+      uploadedByMe: r.userId === viewerId,
       placeName: r.placeName,
       url: signed && !signed.error ? signed.signedUrl : null,
       urlExpiresAt: expiresAt,

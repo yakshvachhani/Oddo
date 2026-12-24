@@ -12,11 +12,17 @@ import { Trash2 } from 'lucide-react';
 import type { TripJournalEntry, TripRosterMember } from '@/types';
 import { apiClient } from '@/lib/api/client';
 import { Spinner } from '@/components/ui/Spinner';
+import { useAuth } from '@/hooks/useAuth';
+import { PlacePhotoUpload } from '@/features/places/components/PlacePhotoUpload';
 
 interface CollaborationAndJournalProps {
   tripId: string;
   /** Number of itinerary days, used to bound the journal's day picker */
   daysCount: number;
+  /** The caller's role on this trip; controls which actions are shown */
+  role?: 'OWNER' | 'EDITOR' | 'VIEWER';
+  /** Called after the caller leaves the trip */
+  onLeft?: () => void;
 }
 
 type EditableRole = 'EDITOR' | 'VIEWER';
@@ -24,7 +30,15 @@ type EditableRole = 'EDITOR' | 'VIEWER';
 export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = ({
   tripId,
   daysCount,
+  role = 'OWNER',
+  onLeft,
 }) => {
+  const isOwner = role === 'OWNER';
+  const canEdit = role !== 'VIEWER';
+  const { user } = useAuth();
+  // One-time copyable invite link (shown after inviting / regenerating)
+  const [inviteLink, setInviteLink] = useState<{ url: string; name: string; expiresAt: string } | null>(null);
+  const [copied, setCopied] = useState(false);
   const membersUrl = `/api/trips/${tripId}/members`;
   const journalUrl = `/api/trips/${tripId}/journal`;
 
@@ -75,7 +89,10 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
     e.preventDefault();
     if (!inviteEmail.trim()) return;
     run(async () => {
-      await updateRoster(membersUrl, {
+      const result = await apiClient<{
+        members: TripRosterMember[];
+        invite: { path: string; expiresAt: string };
+      }>(membersUrl, {
         method: 'POST',
         body: JSON.stringify({
           email: inviteEmail.trim(),
@@ -83,8 +100,42 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
           role: inviteRole,
         }),
       });
+      await membersQuery.mutate({ members: result.members }, { revalidate: false });
+      showInviteLink(result.invite, inviteName.trim() || inviteEmail.trim());
       setInviteEmail('');
       setInviteName('');
+    });
+  };
+
+  const showInviteLink = (invite: { path: string; expiresAt: string }, name: string) => {
+    setCopied(false);
+    setInviteLink({ url: `${window.location.origin}${invite.path}`, name, expiresAt: invite.expiresAt });
+  };
+
+  const handleNewLink = (m: TripRosterMember) =>
+    run(async () => {
+      const result = await apiClient<{ invite: { path: string; expiresAt: string } }>(
+        `${membersUrl}/${m.id}/invite`,
+        { method: 'POST' }
+      );
+      showInviteLink(result.invite, m.name);
+    });
+
+  const handleCopyLink = async () => {
+    if (!inviteLink) return;
+    try {
+      await navigator.clipboard.writeText(inviteLink.url);
+      setCopied(true);
+    } catch {
+      setError('Could not copy automatically. Select the link and copy it manually.');
+    }
+  };
+
+  const handleLeave = () => {
+    if (!window.confirm('Leave this trip? You will lose access to it.')) return;
+    run(async () => {
+      await apiClient(`${membersUrl}/me`, { method: 'DELETE' });
+      onLeft?.();
     });
   };
 
@@ -94,7 +145,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
     );
 
   const handleRemoveMember = (m: TripRosterMember) => {
-    if (!window.confirm(`Remove ${m.name} from this trip?`)) return;
+    if (!window.confirm(`Remove ${m.name} from this trip? They lose access immediately; past expenses keep their name.`)) return;
     run(() => updateRoster(`${membersUrl}/${m.id}`, { method: 'DELETE' }));
   };
 
@@ -140,9 +191,35 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
       <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
         <h3 className="text-base font-semibold text-[#14243A]">Trip Members</h3>
         <p className="mb-3 text-xs text-[#77808C]">
-          Members appear in group expense splits. For a public read-only link, use
-          &ldquo;Share Trip&rdquo; at the top of the page.
+          {isOwner
+            ? 'Invite people with a link (no email is sent). They get access once they accept it while logged in with the invited email address. For a public read-only link, use “Share Trip” at the top of the page.'
+            : `You are ${role === 'EDITOR' ? 'an editor' : 'a viewer'} on this trip.`}
         </p>
+        {inviteLink && (
+          <div className="mb-4 rounded-lg border border-[#C6A66B]/50 bg-[#C6A66B]/10 p-3 text-xs text-[#252A31]">
+            <p className="font-semibold text-[#14243A]">Invite link for {inviteLink.name}</p>
+            <p className="mb-2 text-[#77808C]">
+              Send it to them yourself. It works once, only for the invited email, and expires on{' '}
+              {new Date(inviteLink.expiresAt).toLocaleDateString()}. It won&apos;t be shown again.
+            </p>
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={inviteLink.url}
+                onFocus={(e) => e.currentTarget.select()}
+                aria-label="Invite link"
+                className="min-w-0 flex-1 rounded border border-[#EAE5DA] bg-white px-2 py-1"
+              />
+              <button type="button" onClick={handleCopyLink} className="rounded bg-[#14243A] px-3 py-1 font-medium text-white">
+                {copied ? 'Copied' : 'Copy link'}
+              </button>
+              <button type="button" onClick={() => setInviteLink(null)} className="rounded border border-[#EAE5DA] bg-white px-2 py-1">
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+        {isOwner && (
         <form onSubmit={handleInvite} className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[2fr_1.5fr_auto_auto]">
           <input
             type="email"
@@ -173,9 +250,10 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
             disabled={isSaving}
             className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
           >
-            Add Member
+            Create Invite
           </button>
         </form>
+        )}
         {membersQuery.isLoading ? (
           <Spinner size="sm" label="Loading members..." />
         ) : (
@@ -195,37 +273,74 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                   </span>
                 ) : (
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <select
-                      value={m.role}
-                      onChange={(e) => handleRoleChange(m, e.target.value as EditableRole)}
-                      disabled={isSaving}
-                      aria-label={`Role for ${m.name}`}
-                      className="rounded border border-[#EAE5DA] bg-white px-2 py-1 text-xs"
-                    >
-                      <option value="EDITOR">Editor</option>
-                      <option value="VIEWER">Viewer</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveMember(m)}
-                      aria-label={`Remove ${m.name}`}
-                      className="p-1 text-[#77808C] hover:text-red-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {m.status === 'PENDING' && (
+                      <span className="rounded bg-[#C6A66B]/20 px-2 py-1 text-xs font-medium text-[#8A6D2F]">
+                        Pending
+                      </span>
+                    )}
+                    {isOwner ? (
+                      <>
+                        <select
+                          value={m.role}
+                          onChange={(e) => handleRoleChange(m, e.target.value as EditableRole)}
+                          disabled={isSaving}
+                          aria-label={`Role for ${m.name}`}
+                          className="rounded border border-[#EAE5DA] bg-white px-2 py-1 text-xs"
+                        >
+                          <option value="EDITOR">Editor</option>
+                          <option value="VIEWER">Viewer</option>
+                        </select>
+                        {m.status === 'PENDING' && (
+                          <button
+                            type="button"
+                            onClick={() => handleNewLink(m)}
+                            disabled={isSaving}
+                            className="rounded border border-[#EAE5DA] bg-white px-2 py-1 text-xs"
+                          >
+                            New invite link
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMember(m)}
+                          aria-label={`Remove ${m.name}`}
+                          className="p-1 text-[#77808C] hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="rounded bg-[#EAE5DA] px-2 py-1 text-xs">
+                        {m.role === 'EDITOR' ? 'Editor' : 'Viewer'}
+                      </span>
+                    )}
                   </div>
                 )}
               </li>
             ))}
           </ul>
         )}
+        {!isOwner && (
+          <button
+            type="button"
+            onClick={handleLeave}
+            disabled={isSaving}
+            className="mt-3 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+          >
+            Leave this trip
+          </button>
+        )}
       </div>
+
+      {/* Trip photos: every member can view; editors and the owner can upload */}
+      <PlacePhotoUpload tripId={tripId} canUpload={canEdit} isOwner={isOwner} />
 
       {/* Travel Journal & Shared Photo Book */}
       <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-base font-semibold text-[#14243A]">
           Travel Journal & Photo Book
         </h3>
+        {canEdit && (
         <form onSubmit={handleAddJournal} className="mb-6 space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <select
@@ -280,6 +395,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
             Post Journal Entry
           </button>
         </form>
+        )}
 
         {journalQuery.isLoading ? (
           <Spinner size="sm" label="Loading journal..." />
@@ -297,14 +413,14 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                     <span className="text-xs text-[#77808C]">
                       {new Date(entry.createdAt).toLocaleDateString()}
                     </span>
-                    <button
+                    {canEdit && (isOwner || entry.userId === user?.id) && (<button
                       type="button"
                       onClick={() => handleDeleteEntry(entry)}
                       aria-label={`Delete ${entry.title}`}
                       className="p-1 text-[#77808C] hover:text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    </button>)}
                   </div>
                 </div>
                 {entry.location && <p className="text-xs text-[#77808C]">{entry.location}</p>}

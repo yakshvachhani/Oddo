@@ -134,6 +134,8 @@ export const aiPlannerRequestSchema = z.object({
   travelStyle: z.enum(['RELAXED', 'CULTURAL', 'ADVENTURE', 'FOODIE']),
   groupType: z.enum(['SOLO', 'COUPLE', 'FAMILY', 'FRIENDS']),
   currency: z.string().length(3).optional(),
+  /** When planning for an existing trip: caller must be its owner or an editor */
+  tripId: z.string().uuid().optional(),
   /** Free-form extra wishes ("vegetarian", "avoid museums"...) */
   notes: z.string().max(1000).optional(),
 })

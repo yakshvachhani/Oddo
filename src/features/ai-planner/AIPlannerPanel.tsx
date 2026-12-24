@@ -26,6 +26,8 @@ import { apiClient } from '@/lib/api/client'
 interface AIPlannerPanelProps {
   defaultDestinations: string[]
   defaultDurationDays?: number
+  /** When planning for an existing trip, sent so the server checks edit rights */
+  tripId?: string
   /** Resolves to a user-facing summary, e.g. "Added 9 activities". */
   onApplyPlan: (plan: AIPlannerResponse, mode: 'APPEND' | 'REPLACE') => Promise<string | void> | void
   onAddSingleActivity: (dayNumber: number, activity: AISuggestedActivity) => Promise<void> | void
@@ -38,6 +40,7 @@ const GROUP_TYPES: GroupType[] = ['SOLO', 'COUPLE', 'FAMILY', 'FRIENDS']
 export function AIPlannerPanel({
   defaultDestinations,
   defaultDurationDays = 3,
+  tripId,
   onApplyPlan,
   onAddSingleActivity,
 }: AIPlannerPanelProps) {
@@ -83,6 +86,7 @@ export function AIPlannerPanel({
           travelStyle,
           groupType,
           notes: wishes.trim() || undefined,
+          tripId: tripId || undefined,
         }),
       })
       setPlan(generated)

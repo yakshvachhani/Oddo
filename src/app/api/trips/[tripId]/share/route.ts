@@ -6,8 +6,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import {
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
 } from '@/lib/auth/helpers'
@@ -15,7 +15,7 @@ import { generateShareToken, buildShareUrl } from '@/lib/utils/share'
 
 export const POST = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'owner')
 
     // BR-09: Deactivate any existing active tokens
     await prisma.tripShare.updateMany({
@@ -47,7 +47,7 @@ export const POST = withErrorHandler(
 
 export const DELETE = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'owner')
 
     await prisma.tripShare.updateMany({
       where: { tripId: params.tripId, isActive: true },

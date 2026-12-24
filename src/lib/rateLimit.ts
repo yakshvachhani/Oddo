@@ -33,6 +33,20 @@ export const PHOTO_UPLOAD_LIMIT: RateLimitRule = {
   label: 'photo uploads',
 }
 
+export const INVITE_CREATE_LIMIT: RateLimitRule = {
+  name: 'invite-create',
+  limit: 30,
+  windowSeconds: 60 * 60,
+  label: 'invite links',
+}
+
+export const INVITE_RESPONSE_LIMIT: RateLimitRule = {
+  name: 'invite-respond',
+  limit: 30,
+  windowSeconds: 10 * 60,
+  label: 'invite lookups',
+}
+
 export function formatWait(seconds: number): string {
   if (seconds < 60) return `${seconds} second${seconds === 1 ? '' : 's'}`
   const minutes = Math.ceil(seconds / 60)

@@ -33,6 +33,8 @@ interface PackingChecklistProps {
   onSaveTemplate: (name: string, description?: string) => void
   onApplyTemplate: (templateId: string) => void
   onDeleteTemplate: (templateId: string) => void
+  /** Viewers: list is visible but can't be changed */
+  readOnly?: boolean
 }
 
 export function PackingChecklist({
@@ -44,6 +46,7 @@ export function PackingChecklist({
   onSaveTemplate,
   onApplyTemplate,
   onDeleteTemplate,
+  readOnly = false,
 }: PackingChecklistProps) {
   const [label, setLabel] = useState('')
   const [category, setCategory] = useState<PackingCategory>('CLOTHING')
@@ -90,6 +93,7 @@ export function PackingChecklist({
       </div>
 
       {/* Add Item Form */}
+      {!readOnly && (
       <form
         onSubmit={handleAdd}
         className="rounded-2xl border border-[#EAE5DA] bg-white p-4 flex flex-col sm:flex-row gap-2.5 shadow-xs"
@@ -129,6 +133,7 @@ export function PackingChecklist({
           Add
         </button>
       </form>
+      )}
 
       {/* Categorized Checklists */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -168,6 +173,7 @@ export function PackingChecklist({
                       <button
                         type="button"
                         onClick={() => onToggleItem(item.id)}
+                        disabled={readOnly}
                         className="flex items-center gap-2 text-left flex-1 min-w-0"
                       >
                         {item.packed ? (
@@ -189,14 +195,14 @@ export function PackingChecklist({
                         )}
                       </button>
 
-                      <button
+                      {!readOnly && (<button
                         type="button"
                         onClick={() => onRemoveItem(item.id)}
                         aria-label={`Remove ${item.label}`}
                         className="p-1 text-slate-300 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      </button>)}
                     </li>
                   ))}
                 </ul>
@@ -207,6 +213,7 @@ export function PackingChecklist({
       </div>
 
       {/* Reusable Templates Panel */}
+      {!readOnly && (
       <div className="rounded-2xl border border-[#EAE5DA] bg-[#F8F6F1]/70 p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -271,6 +278,7 @@ export function PackingChecklist({
           ))}
         </div>
       </div>
+      )}
     </div>
   )
 }

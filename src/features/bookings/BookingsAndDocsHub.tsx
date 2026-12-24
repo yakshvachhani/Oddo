@@ -21,6 +21,8 @@ import { Spinner } from '@/components/ui/Spinner';
 
 interface BookingsAndDocsHubProps {
   trip: Pick<Trip, 'id' | 'title'>;
+  /** Viewers: no add/edit/delete of reservations (and the API hides confirmation codes from them) */
+  readOnly?: boolean;
 }
 
 const OFFLINE_CACHE_KEY_PREFIX = 'trip_offline_cache_';
@@ -46,7 +48,7 @@ const DOCUMENT_LABELS: Record<DocumentCategory, string> = {
 /** "2027-06-01T09:30" for <input type="datetime-local"> */
 const toLocalInput = (value: string) => value.slice(0, 16);
 
-export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip }) => {
+export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, readOnly = false }) => {
   const bookingsUrl = `/api/trips/${trip.id}/bookings`;
   const documentsUrl = `/api/trips/${trip.id}/documents`;
 
@@ -249,6 +251,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip }) 
         </div>
       )}
 
+      {!readOnly && (
+      <>
       {/* Email / Text Confirmation Parser */}
       <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
         <h3 className="mb-2 text-sm font-semibold text-[#14243A]">
@@ -349,6 +353,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip }) 
           )}
         </div>
       </form>
+      </>
+      )}
 
       {/* Bookings & Documents Lists */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -372,6 +378,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip }) 
                       <span className="rounded bg-[#EAE5DA] px-2 py-0.5 text-xs uppercase">
                         {BOOKING_TYPE_LABELS[b.type] ?? b.type}
                       </span>
+                      {!readOnly && (<>
                       <button
                         type="button"
                         onClick={() => startEditing(b)}
@@ -388,6 +395,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip }) 
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
+                      </>)}
                     </div>
                   </div>
                   <p className="mt-1 text-xs text-[#77808C]">

@@ -8,8 +8,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import {
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
   ApiError,
@@ -36,7 +36,7 @@ function serializeBudgetItem(item: {
 
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    const { userId } = await requireTripOwnership(request, params.tripId)
+    const { userId } = await requireTripAccess(request, params.tripId, 'view')
 
     const trip = await prisma.trip.findUnique({
       where: { id: params.tripId },
@@ -62,7 +62,7 @@ export const GET = withErrorHandler(
 
 export const POST = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const body = await request.json()
     const result = createBudgetItemSchema.safeParse(body)

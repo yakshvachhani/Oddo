@@ -12,6 +12,7 @@ import {
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { accessibleTripsWhere, type TripRole } from '@/lib/auth/tripAccess'
 import { createTripSchema } from '@/lib/validation/trip.schema'
 import { dayNumberToDate, tripDurationDays } from '@/lib/utils/date'
 import type { Trip } from '@/types'
@@ -29,8 +30,9 @@ function serializeTrip(trip: {
   currency: string
   createdAt: Date
   updatedAt: Date
-}): Trip {
+}, myRole?: TripRole): Trip {
   return {
+    ...(myRole ? { myRole } : {}),
     id: trip.id,
     userId: trip.userId,
     title: trip.title,
@@ -54,8 +56,9 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const limit = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 50)
   const cursor = searchParams.get('cursor') ?? undefined
 
+  // Trips I own plus trips where I'm an accepted member
   const where = {
-    userId,
+    ...accessibleTripsWhere(userId),
     ...(status ? { status } : {}),
   }
 
@@ -65,6 +68,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       orderBy: { createdAt: 'desc' },
+      include: { members: { where: { userId, status: 'ACCEPTED' }, select: { role: true }, take: 1 } },
     }),
     prisma.trip.count({ where }),
   ])
@@ -74,7 +78,9 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const nextCursor = hasMore ? items[items.length - 1].id : null
 
   return apiSuccess({
-    trips: items.map(serializeTrip),
+    trips: items.map((t) =>
+      serializeTrip(t, t.userId === userId ? 'OWNER' : t.members[0]?.role === 'EDITOR' ? 'EDITOR' : 'VIEWER')
+    ),
     nextCursor,
     total,
   })
@@ -121,5 +127,5 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
     return newTrip
   })
 
-  return apiSuccess(serializeTrip(trip), 201)
+  return apiSuccess(serializeTrip(trip, 'OWNER'), 201)
 })

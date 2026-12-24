@@ -116,7 +116,7 @@ describe('/api/photos/upload rate limit', () => {
   })
 
   it('does not count a request rejected for lack of trip access', async () => {
-    expect((await upload(b.tripId)).status).toBe(403)
+    expect((await upload(b.tripId)).status).toBe(404)
     expect(await prisma.rateLimit.count()).toBe(0)
   })
 })

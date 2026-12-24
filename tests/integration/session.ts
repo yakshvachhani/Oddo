@@ -1,6 +1,6 @@
 // The "logged-in user" seen by the stubbed Supabase client.
 
-export type TestSession = { id: string; email: string } | null
+export type TestSession = { id: string; email: string; emailVerified?: boolean } | null
 
 let current: TestSession = null
 
@@ -20,3 +20,10 @@ export const ownsPath = (path: string) => {
   const session = getSession()
   return Boolean(session && path.split('/')[0] === session.id)
 }
+
+/** Whether the server-only service-role key is "configured" in the test run. */
+let adminEnabled = true
+export const setAdminEnabled = (on: boolean) => {
+  adminEnabled = on
+}
+export const isAdminEnabled = () => adminEnabled

@@ -8,11 +8,11 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import {
   requireAuth,
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { enforceRateLimit, PHOTO_UPLOAD_LIMIT } from '@/lib/rateLimit'
 import { TRIP_PHOTOS_BUCKET, withSignedUrls } from '@/lib/storage/tripPhotos'
@@ -27,7 +27,7 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   const tripId = (formData.get('tripId') as string | null)?.trim() || null
 
   const { userId } = tripId
-    ? await requireTripOwnership(request, tripId)
+    ? await requireTripAccess(request, tripId, 'edit')
     : await requireAuth(request)
 
   await enforceRateLimit(userId, PHOTO_UPLOAD_LIMIT)
@@ -61,6 +61,6 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
     data: { userId, tripId, placeName, storagePath },
   })
 
-  const [signed] = await withSignedUrls(supabase, [photo])
+  const [signed] = await withSignedUrls(supabase, [photo], userId) // the uploader signs their own file
   return apiSuccess(signed, 201)
 })

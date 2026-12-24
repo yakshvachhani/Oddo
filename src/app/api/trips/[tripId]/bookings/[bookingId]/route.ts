@@ -5,7 +5,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireTripOwnership, withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
+import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { updateBookingSchema } from '@/lib/validation/tripModules.schema'
 
@@ -20,7 +21,7 @@ async function findBooking({ params }: Params) {
 }
 
 export const PATCH = withErrorHandler(async (request: NextRequest, ctx: Params) => {
-  await requireTripOwnership(request, ctx.params.tripId)
+  await requireTripAccess(request, ctx.params.tripId, 'edit')
   await findBooking(ctx)
   const data = await parseBody(request, updateBookingSchema)
 
@@ -33,7 +34,7 @@ export const PATCH = withErrorHandler(async (request: NextRequest, ctx: Params) 
 })
 
 export const DELETE = withErrorHandler(async (request: NextRequest, ctx: Params) => {
-  await requireTripOwnership(request, ctx.params.tripId)
+  await requireTripAccess(request, ctx.params.tripId, 'edit')
   await findBooking(ctx)
 
   await prisma.booking.delete({ where: { id: ctx.params.bookingId } })

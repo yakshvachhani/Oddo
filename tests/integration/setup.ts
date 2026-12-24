@@ -3,7 +3,7 @@
 
 import { vi, afterAll } from 'vitest'
 import { assertSafeTestDatabaseUrl } from './safety'
-import { getSession, fakeBucket, ownsPath } from './session'
+import { getSession, fakeBucket, ownsPath, isAdminEnabled } from './session'
 
 assertSafeTestDatabaseUrl(process.env.DATABASE_URL ?? '')
 
@@ -13,7 +13,17 @@ vi.mock('@/lib/supabase/server', () => ({
       getUser: async () => {
         const session = getSession()
         return session
-          ? { data: { user: { id: session.id, email: session.email, user_metadata: {} } }, error: null }
+          ? {
+              data: {
+                user: {
+                  id: session.id,
+                  email: session.email,
+                  email_confirmed_at: session.emailVerified === false ? null : '2026-01-01T00:00:00Z',
+                  user_metadata: {},
+                },
+              },
+              error: null,
+            }
           : { data: { user: null }, error: { message: 'Auth session missing!' } }
       },
     },
@@ -44,6 +54,31 @@ vi.mock('@/lib/supabase/server', () => ({
       },
     },
   }),
+}))
+
+// Service-role client (server-only): sees every object, like the real one. null = key not configured.
+vi.mock('@/lib/supabase/admin', () => ({
+  createSupabaseAdminClient: () =>
+    isAdminEnabled()
+      ? {
+          storage: {
+            from: () => ({
+              createSignedUrls: async (paths: string[], expiresIn: number) => ({
+                data: paths.map((path) =>
+                  fakeBucket.has(path)
+                    ? { path, signedUrl: `https://storage.test/sign/trip-photos/${path}?ttl=${expiresIn}&admin=1`, error: null }
+                    : { path, signedUrl: null, error: 'Object not found' }
+                ),
+                error: null,
+              }),
+              remove: async (paths: string[]) => {
+                paths.forEach((p) => fakeBucket.delete(p))
+                return { data: paths.map((name) => ({ name })), error: null }
+              },
+            }),
+          },
+        }
+      : null,
 }))
 
 afterAll(async () => {

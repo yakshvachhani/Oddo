@@ -9,7 +9,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireTripOwnership, withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
+import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { groupExpenseSchema } from '@/lib/validation/tripModules.schema'
 import { getTripRoster } from '@/lib/trips/roster'
@@ -44,11 +45,12 @@ function serializeExpense(row: ExpenseRow): GroupExpense {
 
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'view')
 
     const [trip, members, rows] = await Promise.all([
       prisma.trip.findUnique({ where: { id: params.tripId }, select: { currency: true } }),
-      getTripRoster(params.tripId),
+      // includeFormer: people who left keep their name on past expenses
+      getTripRoster(params.tripId, { includeFormer: true }),
       prisma.budgetItem.findMany({
         where: { tripId: params.tripId, paidByEmail: { not: null } },
         include: { splits: { orderBy: { createdAt: 'asc' } } },
@@ -67,7 +69,7 @@ export const GET = withErrorHandler(
 
 export const POST = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
     const data = await parseBody(request, groupExpenseSchema)
 
     const [trip, roster] = await Promise.all([

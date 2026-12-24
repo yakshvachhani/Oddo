@@ -4,7 +4,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireTripOwnership, withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
+import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { updateSplitSchema } from '@/lib/validation/tripModules.schema'
 
@@ -13,7 +14,7 @@ export const PATCH = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; splitId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
     const { isSettled } = await parseBody(request, updateSplitSchema)
 
     const { count } = await prisma.expenseSplit.updateMany({

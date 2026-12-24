@@ -10,6 +10,7 @@
 
 import { NextRequest } from 'next/server'
 import { requireAuth, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import { enforceRateLimit, AI_ASSISTANT_LIMIT } from '@/lib/rateLimit'
 import { parseBody } from '@/lib/validation/parseBody'
 import { aiPlannerRequestSchema, aiPlanSchema } from '@/lib/validation/tripModules.schema'
@@ -111,8 +112,10 @@ async function generateWithGemini(
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
-  await enforceRateLimit(userId, AI_ASSISTANT_LIMIT)
   const req = await parseBody(request, aiPlannerRequestSchema)
+  // Planning for a specific trip changes how it's used, so require edit rights on it
+  if (req.tripId) await requireTripAccess(request, req.tripId, 'edit')
+  await enforceRateLimit(userId, AI_ASSISTANT_LIMIT)
 
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {

@@ -106,6 +106,7 @@ export function TripAIPlanner({ tripId, currency }: TripAIPlannerProps) {
 
   return (
     <AIPlannerPanel
+      tripId={tripId}
       defaultDestinations={cityNames}
       defaultDurationDays={Math.max(1, Math.min(14, days.length || 3))}
       onApplyPlan={handleApplyPlan}

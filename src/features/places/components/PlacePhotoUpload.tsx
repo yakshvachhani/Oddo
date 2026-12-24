@@ -10,10 +10,14 @@ import type { PlacePhoto } from '@/types'
 
 interface PlacePhotoUploadProps {
   tripId?: string
+  /** Viewers can see trip photos but not upload (default true) */
+  canUpload?: boolean
+  /** The trip owner may delete anyone's photo */
+  isOwner?: boolean
   onPhotoUploaded?: (photo: PlacePhoto) => void
 }
 
-export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadProps) {
+export function PlacePhotoUpload({ tripId, canUpload = true, isOwner = true, onPhotoUploaded }: PlacePhotoUploadProps) {
   const photosUrl = tripId ? `/api/photos?tripId=${tripId}` : '/api/photos'
   // Signed URLs live ~5 minutes; refresh before they expire
   const { data: photos = [], mutate } = useSWR(photosUrl, (u: string) => apiClient<PlacePhoto[]>(u), {
@@ -123,6 +127,7 @@ export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadPr
         </div>
       )}
 
+      {canUpload && (
       <form onSubmit={handleUpload} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <Input
@@ -174,6 +179,10 @@ export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadPr
           <span>Upload Place Photo</span>
         </Button>
       </form>
+      )}
+      {!canUpload && (
+        <p className="text-xs text-[#77808C]">You have view-only access: you can see this trip&apos;s photos but not add or remove them.</p>
+      )}
 
       {photos.length > 0 && (
         <div className="pt-4 border-t border-[#EAE5DA] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -196,7 +205,7 @@ export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadPr
               )}
               <div className="p-2.5 flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[#14243A] truncate">{photo.placeName}</p>
-                <button
+                {canUpload && (isOwner || photo.uploadedByMe) && (<button
                   type="button"
                   onClick={() => handleDelete(photo)}
                   disabled={deletingId === photo.id}
@@ -204,7 +213,7 @@ export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadPr
                   className="p-1 text-[#77808C] hover:text-red-600 disabled:opacity-50 shrink-0"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                </button>)}
               </div>
             </div>
           ))}

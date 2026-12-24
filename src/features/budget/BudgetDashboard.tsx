@@ -18,6 +18,8 @@ import { buildExpenseSplits, calculateSimplifiedDebts, validateSplitInput } from
 
 interface BudgetDashboardProps {
   tripId: string;
+  /** Viewers can read shared expenses but not log, delete or settle them */
+  readOnly?: boolean;
 }
 
 const CATEGORIES: { value: BudgetCategory; label: string }[] = [
@@ -29,13 +31,16 @@ const CATEGORIES: { value: BudgetCategory; label: string }[] = [
   { value: 'OTHER', label: 'Other' },
 ];
 
-export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
+export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOnly = false }) => {
   const expensesUrl = `/api/trips/${tripId}/expenses`;
   const { mutate: globalMutate } = useSWRConfig();
   const { data, error, isLoading, mutate } = useSWR(expensesUrl, (u: string) =>
     apiClient<GroupExpensesResponse>(u)
   );
+  // `members` includes former members (kept so past expenses still show their names);
+  // only `activeMembers` can be picked for new expenses.
   const members = useMemo(() => data?.members ?? [], [data]);
+  const activeMembers = useMemo(() => members.filter((m) => m.status !== 'REMOVED'), [members]);
   const expenses = useMemo(() => data?.expenses ?? [], [data]);
   const tripCurrency = data?.currency ?? 'USD';
 
@@ -52,11 +57,11 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
   const [isSaving, setIsSaving] = useState(false);
 
   // Default the form once the roster loads (and when members change)
-  const memberKey = members.map((m) => m.email).join('|');
+  const memberKey = activeMembers.map((m) => m.email).join('|');
   useEffect(() => {
     setCurrency(tripCurrency);
-    setPaidBy((prev) => (members.some((m) => m.email === prev) ? prev : members[0]?.email ?? ''));
-    setParticipants(members.map((m) => m.email));
+    setPaidBy((prev) => (activeMembers.some((m) => m.email === prev) ? prev : activeMembers[0]?.email ?? ''));
+    setParticipants(activeMembers.map((m) => m.email));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [memberKey, tripCurrency]);
 
@@ -185,12 +190,12 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
           <div>
             <h2 className="text-lg font-semibold text-[#14243A]">Group Expense Splitting</h2>
             <p className="text-sm text-[#77808C]">
-              {formatCurrency(totalShared, tripCurrency)} shared across {members.length}{' '}
-              {members.length === 1 ? 'person' : 'people'}
+              {formatCurrency(totalShared, tripCurrency)} shared across {activeMembers.length}{' '}
+              {activeMembers.length === 1 ? 'person' : 'people'}
             </p>
           </div>
         </div>
-        {members.length < 2 && (
+        {activeMembers.length < 2 && !readOnly && (
           <p className="text-xs text-[#77808C]">
             Add trip members (Group &amp; Journal tab) to split costs with them.
           </p>
@@ -198,6 +203,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
       </div>
 
       {/* Add Expense Form */}
+      {!readOnly && (
       <form onSubmit={handleAddExpense} className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm space-y-4">
         <h3 className="text-base font-semibold text-[#14243A]">Log Shared Expense</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -252,7 +258,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
             aria-label="Paid by"
             className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           >
-            {members.map((m) => (
+            {activeMembers.map((m) => (
               <option key={m.email} value={m.email}>
                 Paid by: {m.name}
               </option>
@@ -282,7 +288,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
             ))}
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {members.map((m) => {
+            {activeMembers.map((m) => {
               const included = participants.includes(m.email);
               const preview =
                 splitType === 'equal' && included && convertedAmount > 0
@@ -328,12 +334,13 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
         {formError && <p className="text-xs text-red-600">{formError}</p>}
         <button
           type="submit"
-          disabled={isSaving || members.length === 0}
+          disabled={isSaving || activeMembers.length === 0}
           className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
         >
           {isSaving ? 'Saving...' : 'Add Shared Expense'}
         </button>
       </form>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Simplified debts */}
@@ -384,14 +391,14 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
                       <span className="font-semibold text-[#14243A]">
                         {formatCurrency(Number(exp.amount), exp.currency)}
                       </span>
-                      <button
+                      {!readOnly && (<button
                         type="button"
                         onClick={() => handleDelete(exp)}
                         aria-label={`Delete ${exp.label}`}
                         className="p-1 text-[#77808C] hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      </button>)}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -402,6 +409,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId }) => {
                           key={s.id}
                           type="button"
                           onClick={() => toggleSettled(s.id, !s.isSettled)}
+                          disabled={readOnly}
                           title={s.isSettled ? 'Mark as unsettled' : 'Mark as settled'}
                           className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${
                             s.isSettled

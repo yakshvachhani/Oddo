@@ -46,7 +46,10 @@ export async function seedTrip(tag: string) {
     data: { tripId: trip.id, itineraryItemId: item.id, category: 'ACTIVITY', label: item.title, amount: 25 },
   })
   const booking = await prisma.booking.create({
-    data: { tripId: trip.id, type: 'HOTEL', title: `Booking ${tag}`, startDateTime: '2027-06-01T15:00' },
+    data: {
+      tripId: trip.id, type: 'HOTEL', title: `Booking ${tag}`, startDateTime: '2027-06-01T15:00',
+      confirmationNumber: `CONF-${tag}`,
+    },
   })
   const document = await prisma.travelDocument.create({
     data: { tripId: trip.id, userId: user.id, title: `Doc ${tag}`, fileUrl: 'https://example.com/doc.pdf' },
@@ -102,7 +105,42 @@ export async function seedTrip(tag: string) {
     splitId: friendSplit.id,
     photoId: photo.id,
     photoPath,
+    friendEmail,
   }
+}
+
+export type Persona = 'owner' | 'editor' | 'viewer' | 'pending' | 'removed' | 'outsider'
+export type TestSessionData = { id: string; email: string; emailVerified?: boolean }
+
+/**
+ * One logged-in account per role on the trip:
+ *   owner    the trip owner
+ *   editor   accepted EDITOR          viewer   accepted VIEWER
+ *   pending  invited (EDITOR) but never accepted: also the legacy list-only member
+ *   removed  was an accepted EDITOR, then removed
+ *   outsider has an account, no relation to the trip
+ */
+export async function seedPersonas(t: TripFixture): Promise<Record<Persona, TestSessionData>> {
+  const mk = async (name: string, email = `${name}-${t.tripId.slice(0, 6)}@example.test`) => {
+    const u = await prisma.user.create({ data: { email, fullName: name } })
+    return { id: u.id, email }
+  }
+  const editor = await mk('editor')
+  const viewer = await mk('viewer')
+  const removed = await mk('removed')
+  const outsider = await mk('outsider')
+  // The fixture's legacy list-only member (EDITOR, PENDING): give them an account with that email
+  const pending = await mk('pending', t.friendEmail)
+
+  const member = (s: { id: string; email: string }, role: string, status: string, extra = {}) =>
+    prisma.tripMember.create({
+      data: { tripId: t.tripId, email: s.email, name: s.email.split('@')[0], role, status, userId: s.id, ...extra },
+    })
+  await member(editor, 'EDITOR', 'ACCEPTED', { acceptedAt: new Date() })
+  await member(viewer, 'VIEWER', 'ACCEPTED', { acceptedAt: new Date() })
+  await member(removed, 'EDITOR', 'REMOVED', { removedAt: new Date() })
+
+  return { owner: t.session, editor, viewer, pending, removed, outsider }
 }
 
 // ─── Calling route handlers ──────────────────────────────────

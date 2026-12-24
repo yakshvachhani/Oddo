@@ -52,6 +52,7 @@ export async function middleware(request: NextRequest) {
   const isProtectedRoute =
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/trips') ||
+    pathname.startsWith('/invite') ||
     pathname.startsWith('/discover') ||
     pathname.startsWith('/profile') ||
     pathname.startsWith('/admin')

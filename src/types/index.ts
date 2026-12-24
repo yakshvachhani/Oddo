@@ -101,6 +101,8 @@ export type Activity = {
 export type Trip = {
   id: string
   userId: string
+  /** The caller's role on this trip (set by the API) */
+  myRole?: 'OWNER' | 'EDITOR' | 'VIEWER'
   title: string
   description: string | null
   coverImageUrl: string | null
@@ -407,6 +409,8 @@ export type TripRosterMember = {
   email: string
   name: string
   role: TripRosterRole
+  /** PENDING = invited, no access yet · REMOVED = former member (kept for past expenses) */
+  status: 'ACCEPTED' | 'PENDING' | 'REMOVED'
 }
 
 export type GroupExpenseSplit = {
@@ -449,6 +453,8 @@ export type CommunityReview = {
 export type PlacePhoto = {
   id: string
   tripId: string | null
+  /** True when the logged-in user uploaded it */
+  uploadedByMe: boolean
   placeName: string
   /** Short-lived signed URL (private bucket); null if signing failed */
   url: string | null

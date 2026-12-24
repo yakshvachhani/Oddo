@@ -6,8 +6,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import {
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
   ApiError,
@@ -48,7 +48,7 @@ export const GET = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; dayId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'view')
 
     const day = await prisma.itineraryDay.findFirst({
       where: { id: params.dayId, tripId: params.tripId },
@@ -70,7 +70,7 @@ export const POST = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; dayId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const day = await prisma.itineraryDay.findFirst({
       where: { id: params.dayId, tripId: params.tripId },

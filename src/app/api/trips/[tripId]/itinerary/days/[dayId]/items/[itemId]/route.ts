@@ -6,8 +6,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import {
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
   ApiError,
@@ -20,7 +20,7 @@ export const PATCH = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; dayId: string; itemId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const item = await prisma.itineraryItem.findFirst({
       // Scope to the owned trip: the day must belong to params.tripId
@@ -93,7 +93,7 @@ export const DELETE = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; dayId: string; itemId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const item = await prisma.itineraryItem.findFirst({
       // Scope to the owned trip: the day must belong to params.tripId

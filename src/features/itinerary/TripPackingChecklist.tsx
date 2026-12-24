@@ -38,7 +38,7 @@ function storeSavedTemplates(templates: PackingListTemplate[]) {
 const toCategory = (value: string): PackingCategory =>
   (PACKING_CATEGORIES as string[]).includes(value) ? (value as PackingCategory) : 'OTHER'
 
-export function TripPackingChecklist({ tripId }: { tripId: string }) {
+export function TripPackingChecklist({ tripId, readOnly = false }: { tripId: string; readOnly?: boolean }) {
   const url = `/api/trips/${tripId}/packing`
   const { data, error, isLoading, mutate } = useSWR(url, (u: string) =>
     apiClient<{ items: TripPackingItem[] }>(u)
@@ -149,6 +149,7 @@ export function TripPackingChecklist({ tripId }: { tripId: string }) {
         onSaveTemplate={handleSaveTemplate}
         onApplyTemplate={handleApplyTemplate}
         onDeleteTemplate={handleDeleteTemplate}
+        readOnly={readOnly}
       />
     </div>
   )

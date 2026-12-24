@@ -5,13 +5,14 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireTripOwnership, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
+import { withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { noteSchema } from '@/lib/validation/tripModules.schema'
 
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    const { userId } = await requireTripOwnership(request, params.tripId)
+    const { userId } = await requireTripAccess(request, params.tripId, 'view')
 
     const notes = await prisma.travelNote.findMany({
       where: { tripId: params.tripId, userId },
@@ -24,7 +25,7 @@ export const GET = withErrorHandler(
 
 export const POST = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    const { userId } = await requireTripOwnership(request, params.tripId)
+    const { userId } = await requireTripAccess(request, params.tripId, 'view')
     const data = await parseBody(request, noteSchema)
 
     const note = await prisma.travelNote.create({

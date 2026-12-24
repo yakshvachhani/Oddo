@@ -7,14 +7,15 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireTripOwnership, withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
+import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { applyPlanSchema } from '@/lib/validation/itinerary.schema'
 import { createItemWithBudget, deleteItemsWithBudget } from '@/lib/trips/itinerary'
 
 export const POST = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
     const { mode, days } = await parseBody(request, applyPlanSchema)
 
     const trip = await prisma.trip.findUnique({

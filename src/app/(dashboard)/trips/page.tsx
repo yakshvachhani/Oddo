@@ -229,14 +229,20 @@ export default function MyTripsPage() {
                     </Link>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setTripToDelete(trip.id)}
-                    className="text-[#77808C] hover:text-red-600 p-1 rounded-md transition-colors"
-                    title="Delete Trip"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {trip.myRole && trip.myRole !== 'OWNER' ? (
+                    <span className="text-[11px] font-semibold text-[#77808C]">
+                      Shared with you · {trip.myRole === 'EDITOR' ? 'Editor' : 'View only'}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setTripToDelete(trip.id)}
+                      className="text-[#77808C] hover:text-red-600 p-1 rounded-md transition-colors"
+                      title="Delete Trip"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             )

@@ -151,10 +151,22 @@ describe('input hardening', () => {
     expect(res.status).toBe(400)
   })
 
-  it('refuses to remove a member who is part of a shared expense', async () => {
+  it('removing a member who is part of a shared expense keeps the splits and their name', async () => {
     const { DELETE } = await memberRoute()
     const res = await call(DELETE, { method: 'DELETE', params: { tripId: a.tripId, memberId: a.memberId } })
-    expect(res.status).toBe(409)
+    expect(res.status).toBe(200)
+    expect(res.json.data.members.map((m: { email: string }) => m.email)).not.toContain(a.friendEmail)
+
+    // Row kept, marked removed; the split rows are untouched
+    const row = await prisma.tripMember.findUnique({ where: { id: a.memberId } })
+    expect(row).toMatchObject({ status: 'REMOVED', name: 'Friend' })
+    expect(await prisma.expenseSplit.count({ where: { memberEmail: a.friendEmail } })).toBe(1)
+
+    // Past expenses still resolve the former member's name
+    const { GET } = await import('@/app/api/trips/[tripId]/expenses/route')
+    const exp = await call(GET, { method: 'GET', params: { tripId: a.tripId } })
+    const former = exp.json.data.members.find((m: { email: string }) => m.email === a.friendEmail)
+    expect(former).toMatchObject({ name: 'Friend', status: 'REMOVED' })
   })
 })
 
@@ -178,7 +190,7 @@ describe('private trip photos', () => {
   it("rejects uploading into another user's trip", async () => {
     const { POST } = await upload()
     const res = await callForm(POST, { file: jpeg(), placeName: 'x', tripId: b.tripId })
-    expect(res.status).toBe(403)
+    expect(res.status).toBe(404) // non-members can't tell the trip exists
     expect(await prisma.placePhoto.count({ where: { tripId: b.tripId } })).toBe(1)
   })
 
@@ -188,16 +200,17 @@ describe('private trip photos', () => {
     expect(res.status).toBe(400)
   })
 
-  it("lists signed URLs only for the caller's own photos in an owned trip", async () => {
-    // A photo row in Alice's trip that belongs to Bob must not be listed or signed
-    await prisma.placePhoto.create({
-      data: { userId: b.userId, tripId: a.tripId, placeName: 'Bob in Alice trip', storagePath: `${b.userId}/${a.tripId}/x.jpg` },
+  it('lists every uploader\'s photos of the trip to anyone who can view it, signed server-side', async () => {
+    const otherPath = `${b.userId}/${a.tripId}/x.jpg`
+    fakeBucket.set(otherPath, { contentType: 'image/jpeg', bytes: 3 })
+    const other = await prisma.placePhoto.create({
+      data: { userId: b.userId, tripId: a.tripId, placeName: 'Another member', storagePath: otherPath },
     })
     const { GET } = await list()
     const res = await call(GET, { method: 'GET', path: `/api/photos?tripId=${a.tripId}` })
     expect(res.status).toBe(200)
-    expect(res.json.data.map((p: { id: string }) => p.id)).toEqual([a.photoId])
-    expect(res.json.data[0].url).toContain(a.photoPath)
+    expect(res.json.data.map((p: { id: string }) => p.id).sort()).toEqual([a.photoId, other.id].sort())
+    for (const p of res.json.data) expect(p.url).toContain('ttl=300')
   })
 })
 

@@ -92,7 +92,7 @@ export default function TripItineraryPage() {
       {/* Editorial Split-Screen: Itinerary Left, Sticky Map Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7">
-          <ItineraryBuilder tripId={trip.id} currency={trip.currency} />
+          <ItineraryBuilder tripId={trip.id} currency={trip.currency} readOnly={trip.myRole === 'VIEWER'} />
         </div>
         <div className="lg:col-span-5 lg:sticky lg:top-20">
           <div className="rounded-xl border border-[#EAE5DA] bg-white p-3 shadow-luxury space-y-3">

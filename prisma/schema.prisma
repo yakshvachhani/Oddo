@@ -33,6 +33,7 @@ model User {
   savedDestinations SavedDestination[]
   placeReviews      PlaceReview[]
   placePhotos       PlacePhoto[]
+  tripMemberships   TripMember[] @relation("MemberUser")
 
   @@map("users")
 }
@@ -221,16 +222,31 @@ model SavedDestination {
 }
 
 // ─── TripMember (Group Collaboration) ─────────────────────────
+// A member only has access once status = ACCEPTED AND userId is set (the
+// invitee accepted while logged in with a verified, matching email).
+// PENDING = invited (or a legacy list-only entry): no access.
+// REMOVED = removed/left/declined: no access, but the row is kept so past
+// expenses keep the person's name and email.
 model TripMember {
-  id        String   @id @default(uuid())
-  tripId    String   @map("trip_id")
-  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  email     String
-  name      String?
-  role      String   @default("VIEWER") // OWNER | EDITOR | VIEWER
-  createdAt DateTime @default(now()) @map("created_at")
+  id              String    @id @default(uuid())
+  tripId          String    @map("trip_id")
+  trip            Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  email           String
+  name            String?
+  role            String    @default("VIEWER") // EDITOR | VIEWER (the owner is Trip.userId)
+  status          String    @default("PENDING") // PENDING | ACCEPTED | REMOVED
+  userId          String?   @map("user_id")
+  user            User?     @relation("MemberUser", fields: [userId], references: [id], onDelete: SetNull)
+  invitedById     String?   @map("invited_by_id")
+  // SHA-256 of the invite token; the raw token is shown to the owner once
+  inviteTokenHash String?   @unique @map("invite_token_hash")
+  inviteExpiresAt DateTime? @map("invite_expires_at")
+  acceptedAt      DateTime? @map("accepted_at")
+  removedAt       DateTime? @map("removed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
 
   @@unique([tripId, email])
+  @@index([userId, status])
   @@map("trip_members")
 }
 

@@ -5,14 +5,15 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { requireTripOwnership, withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
+import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { updateNoteSchema } from '@/lib/validation/tripModules.schema'
 
 type Params = { params: { tripId: string; noteId: string } }
 
 export const PATCH = withErrorHandler(async (request: NextRequest, { params }: Params) => {
-  const { userId } = await requireTripOwnership(request, params.tripId)
+  const { userId } = await requireTripAccess(request, params.tripId, 'view')
   const data = await parseBody(request, updateNoteSchema)
 
   const existing = await prisma.travelNote.findFirst({
@@ -26,7 +27,7 @@ export const PATCH = withErrorHandler(async (request: NextRequest, { params }: P
 })
 
 export const DELETE = withErrorHandler(async (request: NextRequest, { params }: Params) => {
-  const { userId } = await requireTripOwnership(request, params.tripId)
+  const { userId } = await requireTripAccess(request, params.tripId, 'view')
 
   const { count } = await prisma.travelNote.deleteMany({
     where: { id: params.noteId, tripId: params.tripId, userId },

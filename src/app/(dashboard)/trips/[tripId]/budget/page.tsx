@@ -72,6 +72,8 @@ export default function TripBudgetPage() {
     )
   }
 
+  const canEdit = trip.myRole !== 'VIEWER'
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="flex items-center justify-between">
@@ -97,14 +99,16 @@ export default function TripBudgetPage() {
           </div>
         </div>
 
-        <Button
-          size="sm"
-          onClick={() => setIsAddExpenseModalOpen(true)}
-          className="font-semibold text-xs self-start sm:self-center"
-        >
-          <Plus className="h-4 w-4" />
-          Add Expense
-        </Button>
+        {canEdit && (
+          <Button
+            size="sm"
+            onClick={() => setIsAddExpenseModalOpen(true)}
+            className="font-semibold text-xs self-start sm:self-center"
+          >
+            <Plus className="h-4 w-4" />
+            Add Expense
+          </Button>
+        )}
       </div>
 
       <BudgetSummary summary={summary} currency={trip.currency} daysCount={days.length} />
@@ -115,10 +119,11 @@ export default function TripBudgetPage() {
           currency={trip.currency}
           onOpenAddExpenseModal={() => setIsAddExpenseModalOpen(true)}
           onTogglePaidStatus={togglePaidStatus}
+          readOnly={!canEdit}
         />
       )}
 
-      <BudgetDashboard tripId={trip.id} />
+      <BudgetDashboard tripId={trip.id} readOnly={!canEdit} />
 
       <BudgetItemForm
         isOpen={isAddExpenseModalOpen}

@@ -31,9 +31,11 @@ import { formatAmount } from '@/lib/utils/budget'
 interface ItineraryBuilderProps {
   tripId: string
   currency?: string
+  /** Viewers: no add / edit / delete / reorder controls */
+  readOnly?: boolean
 }
 
-export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderProps) {
+export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }: ItineraryBuilderProps) {
   const {
     days,
     isLoading,
@@ -309,6 +311,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
               onDeleteActivity={handleDeleteActivity}
               onReorderActivities={handleReorderActivities}
               onUpdateDay={handleUpdateDay}
+              readOnly={readOnly}
             />
           ))
         )}

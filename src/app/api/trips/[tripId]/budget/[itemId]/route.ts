@@ -6,8 +6,8 @@
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireTripAccess } from '@/lib/auth/tripAccess'
 import {
-  requireTripOwnership,
   withErrorHandler,
   apiSuccess,
   ApiError,
@@ -46,7 +46,7 @@ export const PATCH = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; itemId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const item = await prisma.budgetItem.findFirst({
       where: { id: params.itemId, tripId: params.tripId },
@@ -78,7 +78,7 @@ export const DELETE = withErrorHandler(
     request: NextRequest,
     { params }: { params: { tripId: string; itemId: string } }
   ) => {
-    await requireTripOwnership(request, params.tripId)
+    await requireTripAccess(request, params.tripId, 'edit')
 
     const item = await prisma.budgetItem.findFirst({
       where: { id: params.itemId, tripId: params.tripId },

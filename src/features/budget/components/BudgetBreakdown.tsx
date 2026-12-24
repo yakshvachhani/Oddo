@@ -48,6 +48,8 @@ interface BudgetBreakdownProps {
   summary: BudgetSummaryType
   currency?: string
   onOpenAddExpenseModal: () => void
+  /** Viewers can't add expenses or change paid status */
+  readOnly?: boolean
   onTogglePaidStatus?: (item: BudgetItem) => Promise<void>
 }
 
@@ -56,6 +58,7 @@ export function BudgetBreakdown({
   currency = 'USD',
   onOpenAddExpenseModal,
   onTogglePaidStatus,
+  readOnly = false,
 }: BudgetBreakdownProps) {
   const curr = summary.currency || currency
   const totalEstimated = parseFloat(summary.totalEstimated || '0')
@@ -169,14 +172,16 @@ export function BudgetBreakdown({
             </select>
 
             {/* Add Expense Button */}
-            <Button
-              size="sm"
-              onClick={onOpenAddExpenseModal}
-              className="h-8 text-xs font-semibold px-3"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Expense
-            </Button>
+            {!readOnly && (
+              <Button
+                size="sm"
+                onClick={onOpenAddExpenseModal}
+                className="h-8 text-xs font-semibold px-3"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Expense
+              </Button>
+            )}
           </div>
         </div>
 
@@ -188,10 +193,12 @@ export function BudgetBreakdown({
             <p className="text-xs text-[#77808C] max-w-xs mx-auto">
               Add activities with estimated costs to your itinerary or add standalone budget expenses (flights, hotel, etc.).
             </p>
-            <Button size="sm" onClick={onOpenAddExpenseModal} className="mt-2 text-xs">
-              <Plus className="h-3.5 w-3.5" />
-              Add Standalone Expense
-            </Button>
+            {!readOnly && (
+              <Button size="sm" onClick={onOpenAddExpenseModal} className="mt-2 text-xs">
+                <Plus className="h-3.5 w-3.5" />
+                Add Standalone Expense
+              </Button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -248,6 +255,7 @@ export function BudgetBreakdown({
                         <button
                           type="button"
                           onClick={() => onTogglePaidStatus?.(item)}
+                          disabled={readOnly}
                           className={`
                             inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all
                             ${

@@ -195,6 +195,11 @@ function TripDetailContent() {
     )
   }
 
+  // What this user may do on this trip (the API enforces it; the UI just hides what won't work)
+  const myRole = trip.myRole ?? 'OWNER'
+  const isOwner = myRole === 'OWNER'
+  const canEdit = myRole !== 'VIEWER'
+
   const durationDays = tripDurationDays(trip.startDate, trip.endDate)
   const statusColor = TRIP_STATUS_COLORS[trip.status] || 'bg-[#F1EDE4] text-[#252A31]'
   const statusLabel = TRIP_STATUS_LABELS[trip.status] || trip.status
@@ -213,15 +218,22 @@ function TripDetailContent() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleOpenShare}
-              className="h-8 text-xs font-semibold px-3"
-            >
-              <Share2 className="h-3.5 w-3.5 text-[#14243A]" />
-              <span>Share Trip</span>
-            </Button>
+            {!isOwner && (
+              <span className="rounded-full bg-[#F1EDE4] px-3 py-1 text-xs font-semibold text-[#14243A]">
+                {myRole === 'EDITOR' ? 'Editor' : 'View only'}
+              </span>
+            )}
+            {isOwner && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleOpenShare}
+                className="h-8 text-xs font-semibold px-3"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[#14243A]" />
+                <span>Share Trip</span>
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -279,15 +291,17 @@ function TripDetailContent() {
             </div>
 
             {/* Quick Actions on Banner */}
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                onClick={handleOpenShare}
-                className="bg-white text-[#14243A] hover:bg-[#F1EDE4] font-bold text-xs sm:text-sm shadow-md"
-              >
-                <Share2 className="h-4 w-4 text-[#14243A]" />
-                Share Itinerary
-              </Button>
-            </div>
+            {isOwner && (
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  onClick={handleOpenShare}
+                  className="bg-white text-[#14243A] hover:bg-[#F1EDE4] font-bold text-xs sm:text-sm shadow-md"
+                >
+                  <Share2 className="h-4 w-4 text-[#14243A]" />
+                  Share Itinerary
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -314,6 +328,7 @@ function TripDetailContent() {
             </span>
           </button>
 
+          {canEdit && (
           <button
             type="button"
             onClick={() => handleTabChange('ai')}
@@ -329,6 +344,7 @@ function TripDetailContent() {
             <Sparkles className="h-4 w-4" />
             <span>AI Planner</span>
           </button>
+          )}
 
           <button
             type="button"
@@ -469,7 +485,7 @@ function TripDetailContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         {/* TAB 1: Itinerary Builder */}
         {activeTab === 'itinerary' && (
-          <ItineraryBuilder tripId={trip.id} currency={trip.currency} />
+          <ItineraryBuilder tripId={trip.id} currency={trip.currency} readOnly={!canEdit} />
         )}
 
         {/* TAB 2: Budget Visualization */}
@@ -482,14 +498,15 @@ function TripDetailContent() {
                 currency={trip.currency}
                 onOpenAddExpenseModal={() => setIsAddExpenseModalOpen(true)}
                 onTogglePaidStatus={togglePaidStatus}
+                readOnly={!canEdit}
               />
             )}
-            <BudgetDashboard tripId={trip.id} />
+            <BudgetDashboard tripId={trip.id} readOnly={!canEdit} />
           </div>
         )}
 
         {/* TAB: AI Planner */}
-        {activeTab === 'ai' && <TripAIPlanner tripId={trip.id} currency={trip.currency} />}
+        {activeTab === 'ai' && canEdit && <TripAIPlanner tripId={trip.id} currency={trip.currency} />}
 
         {/* TAB 3: Calendar & Timeline */}
         {activeTab === 'calendar' && (
@@ -533,17 +550,22 @@ function TripDetailContent() {
         )}
 
         {/* TAB: Bookings */}
-        {activeTab === 'bookings' && <BookingsAndDocsHub trip={trip} />}
+        {activeTab === 'bookings' && <BookingsAndDocsHub trip={trip} readOnly={!canEdit} />}
 
         {/* TAB: Packing */}
-        {activeTab === 'packing' && <TripPackingChecklist tripId={trip.id} />}
+        {activeTab === 'packing' && <TripPackingChecklist tripId={trip.id} readOnly={!canEdit} />}
 
         {/* TAB: Notes */}
         {activeTab === 'notes' && <TripNotesPanel tripId={trip.id} />}
 
         {/* TAB: Group members & journal */}
         {activeTab === 'journal' && (
-          <CollaborationAndJournal tripId={trip.id} daysCount={days.length} />
+          <CollaborationAndJournal
+            tripId={trip.id}
+            daysCount={days.length}
+            role={myRole}
+            onLeft={() => router.push('/trips')}
+          />
         )}
 
         {/* TAB 4: Read-Only Overview */}
