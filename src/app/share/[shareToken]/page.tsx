@@ -160,7 +160,7 @@ export default function PublicSharePage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-[#F8F6F1]0/20 text-primary-300 border border-[#263F5B]/30 text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-md">
+            <span className="bg-[#263F5B]/20 text-primary-300 border border-[#263F5B]/30 text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-md">
               <ShieldCheck className="h-3.5 w-3.5 text-primary-400" />
               Shared Public Itinerary
             </span>

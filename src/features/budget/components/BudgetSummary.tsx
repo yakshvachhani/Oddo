@@ -44,8 +44,8 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
   let progressColor = 'bg-[#14243A]'
   if (utilPercent !== null) {
     if (utilPercent > 90 || isOverBudget) progressColor = 'bg-red-500'
-    else if (utilPercent > 75) progressColor = 'bg-[#C6A66B]/150'
-    else progressColor = 'bg-[#879786]/150'
+    else if (utilPercent > 75) progressColor = 'bg-[#C6A66B]'
+    else progressColor = 'bg-[#879786]'
   }
 
   return (

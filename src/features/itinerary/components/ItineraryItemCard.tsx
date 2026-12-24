@@ -153,7 +153,7 @@ export function ItineraryItemCard({
 
             {/* Notes */}
             {item.notes && (
-              <div className="mt-2.5 flex items-start gap-1.5 text-xs text-[#77808C] bg-[#C6A66B]/15/50 p-2 rounded-lg border border-amber-100/80">
+              <div className="mt-2.5 flex items-start gap-1.5 text-xs text-[#77808C] bg-[#C6A66B]/10 p-2 rounded-lg border border-amber-100/80">
                 <FileText className="h-3.5 w-3.5 text-[#A8894F] shrink-0 mt-0.5" />
                 <span className="italic">{item.notes}</span>
               </div>

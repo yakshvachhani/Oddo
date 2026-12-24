@@ -37,11 +37,11 @@ export const BUDGET_CATEGORY_ICONS: Record<BudgetCategory, React.ComponentType<{
 
 export const BUDGET_CATEGORY_COLORS: Record<BudgetCategory, { bg: string; bar: string; text: string; light: string }> = {
   ACCOMMODATION: { bg: 'bg-indigo-50', bar: 'bg-indigo-500', text: 'text-indigo-700', light: 'bg-indigo-100' },
-  TRANSPORT: { bg: 'bg-[#F8F6F1]', bar: 'bg-[#F8F6F1]0', text: 'text-[#14243A]', light: 'bg-blue-100' },
-  FOOD: { bg: 'bg-[#C6A66B]/15', bar: 'bg-[#C6A66B]/150', text: 'text-amber-700', light: 'bg-amber-100' },
-  ACTIVITY: { bg: 'bg-[#879786]/15', bar: 'bg-[#879786]/150', text: 'text-[#4D5D4C]', light: 'bg-emerald-100' },
+  TRANSPORT: { bg: 'bg-[#F8F6F1]', bar: 'bg-[#263F5B]', text: 'text-[#14243A]', light: 'bg-blue-100' },
+  FOOD: { bg: 'bg-[#C6A66B]/15', bar: 'bg-[#C6A66B]', text: 'text-amber-700', light: 'bg-amber-100' },
+  ACTIVITY: { bg: 'bg-[#879786]/15', bar: 'bg-[#879786]', text: 'text-[#4D5D4C]', light: 'bg-emerald-100' },
   SHOPPING: { bg: 'bg-pink-50', bar: 'bg-pink-500', text: 'text-pink-700', light: 'bg-pink-100' },
-  OTHER: { bg: 'bg-[#F8F6F1]', bar: 'bg-[#F8F6F1]0', text: 'text-[#252A31]', light: 'bg-[#F1EDE4]' },
+  OTHER: { bg: 'bg-[#F8F6F1]', bar: 'bg-[#77808C]', text: 'text-[#252A31]', light: 'bg-[#F1EDE4]' },
 }
 
 interface BudgetBreakdownProps {

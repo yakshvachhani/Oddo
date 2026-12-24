@@ -24,7 +24,7 @@ export default function DiscoverPage() {
       {/* Hero Banner Section */}
       <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-primary-900 via-slate-900 to-indigo-950 text-white p-8 sm:p-12 border border-slate-800 shadow-lg">
         {/* Subtle decorative circles */}
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 rounded-full bg-[#F8F6F1]0/10 blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 rounded-full bg-[#C6A66B]/10 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 -mb-12 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-3xl space-y-4">

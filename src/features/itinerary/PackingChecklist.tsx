@@ -150,7 +150,7 @@ export function PackingChecklist({
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-[#F1EDE4] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#F8F6F1]0 transition-all"
+                    className="h-full rounded-full bg-[#263F5B] transition-all"
                     style={{ width: `${catStats.percent}%` }}
                   />
                 </div>

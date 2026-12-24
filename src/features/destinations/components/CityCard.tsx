@@ -87,7 +87,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
               onClick={handleToggleBookmark}
               className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
                 saved
-                  ? 'bg-[#C6A66B]/150 text-white shadow-xs'
+                  ? 'bg-[#C6A66B] text-white shadow-xs'
                   : 'bg-black/40 text-white hover:bg-black/60 border border-white/20'
               }`}
               title={saved ? 'Remove Bookmark' : 'Bookmark Destination'}

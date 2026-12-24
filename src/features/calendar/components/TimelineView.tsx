@@ -128,7 +128,7 @@ export function TimelineView({ days, currency = 'USD', selectedDayNumber }: Time
 
               {/* Day Notes if any */}
               {day.notes && (
-                <div className="mt-3 p-2.5 bg-[#C6A66B]/15/70 border border-amber-200/60 rounded-xl text-xs text-amber-900 italic">
+                <div className="mt-3 p-2.5 bg-[#C6A66B]/10 border border-amber-200/60 rounded-xl text-xs text-amber-900 italic">
                   💡 {day.notes}
                 </div>
               )}

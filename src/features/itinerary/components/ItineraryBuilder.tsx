@@ -235,7 +235,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
               </p>
             </div>
 
-            <div className="bg-[#879786]/15/60 p-3 rounded-xl border border-emerald-200/60">
+            <div className="bg-[#879786]/10 p-3 rounded-xl border border-emerald-200/60">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Est. Activity Cost</span>
               <p className="text-lg font-bold text-[#4D5D4C] mt-0.5">{formatAmount(totalEstimatedCost, currency)}</p>
             </div>
