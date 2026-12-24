@@ -32,6 +32,7 @@ import {
   Luggage,
   BookOpen,
   Pencil,
+  Printer,
 } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { TRIP_STATUS_COLORS, TRIP_STATUS_LABELS } from '@/types'
@@ -235,6 +236,13 @@ function TripDetailContent() {
                 {myRole === 'EDITOR' ? 'Editor' : 'View only'}
               </span>
             )}
+            <Link
+              href={`/trips/${tripId}/print`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#EAE5DA] bg-white px-3 text-xs font-semibold text-[#14243A] hover:bg-[#F8F6F1]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Print / PDF</span>
+            </Link>
             {canEdit && (
               <Button
                 variant="secondary"
