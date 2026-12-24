@@ -79,6 +79,9 @@ export const PATCH = withErrorHandler(
       estimatedCost: updated.estimatedCost?.toString() ?? null,
       currency: updated.currency,
       sortOrder: updated.sortOrder, notes: updated.notes,
+      latitude: updated.latitude?.toString() ?? null,
+      longitude: updated.longitude?.toString() ?? null,
+      placeId: updated.placeId,
     })
   }
 )

@@ -84,6 +84,9 @@ export const GET = withErrorHandler(
           estimatedCost: null, // hide costs in public view
           currency: item.currency, sortOrder: item.sortOrder,
           notes: null, // hide private notes
+          latitude: item.latitude?.toString() ?? null,
+          longitude: item.longitude?.toString() ?? null,
+          placeId: item.placeId,
         })
       ),
     }))

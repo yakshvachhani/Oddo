@@ -1,56 +1,37 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+// ============================================================
+// GET  /api/trips/[tripId]/packing — List packing items for a trip
+// POST /api/trips/[tripId]/packing — Add one item, or { items: [...] } in bulk
+// ============================================================
 
-const PackingSchema = z.object({
-  name: z.string().min(1).max(150),
-  category: z.string().optional().default('OTHER'),
-  quantity: z.number().int().min(1).optional().default(1),
-});
+import { NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { requireTripOwnership, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
+import { createPackingSchema } from '@/lib/validation/tripModules.schema'
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { tripId: string } }
-) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+export const GET = withErrorHandler(
+  async (request: NextRequest, { params }: { params: { tripId: string } }) => {
+    await requireTripOwnership(request, params.tripId)
 
-  const items = await prisma.packingItem.findMany({
-    where: { tripId: params.tripId, trip: { userId: user.id } },
-  });
-  return NextResponse.json({ items });
-}
+    const items = await prisma.packingItem.findMany({
+      where: { tripId: params.tripId },
+      orderBy: { name: 'asc' },
+    })
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { tripId: string } }
-) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const trip = await prisma.trip.findFirst({
-    where: { id: params.tripId, userId: user.id },
-  });
-  if (!trip) return NextResponse.json({ error: 'Trip not found' }, { status: 404 });
-
-  const body = await req.json();
-  const parsed = PackingSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return apiSuccess({ items })
   }
+)
 
-  const item = await prisma.packingItem.create({
-    data: {
-      tripId: params.tripId,
-      ...parsed.data,
-    },
-  });
-  return NextResponse.json({ item }, { status: 201 });
-}
+export const POST = withErrorHandler(
+  async (request: NextRequest, { params }: { params: { tripId: string } }) => {
+    await requireTripOwnership(request, params.tripId)
+    const data = await parseBody(request, createPackingSchema)
+    const rows = 'items' in data ? data.items : [data]
+
+    const items = await prisma.$transaction(
+      rows.map((row) => prisma.packingItem.create({ data: { tripId: params.tripId, ...row } }))
+    )
+
+    return apiSuccess({ items }, 201)
+  }
+)

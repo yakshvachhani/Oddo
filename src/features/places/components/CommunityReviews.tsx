@@ -6,7 +6,7 @@ import { Star, MapPin, MessageSquare, Send, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
-import type { CommunityReview } from '@/app/api/reviews/route'
+import type { CommunityReview } from '@/types'
 
 const fetcher = async (url: string) => {
   const res = await fetch(url)

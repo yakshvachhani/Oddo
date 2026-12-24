@@ -69,6 +69,9 @@ export const GET = withErrorHandler(
           currency: item.currency,
           sortOrder: item.sortOrder,
           notes: item.notes,
+          latitude: item.latitude?.toString() ?? null,
+          longitude: item.longitude?.toString() ?? null,
+          placeId: item.placeId,
         })
       ),
     }))

@@ -1,54 +1,36 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+// ============================================================
+// GET  /api/trips/[tripId]/notes — List the caller's notes for a trip
+// POST /api/trips/[tripId]/notes — Create a note on a trip
+// ============================================================
 
-const NoteSchema = z.object({
-  title: z.string().min(1).max(200),
-  content: z.string().min(1),
-  folder: z.string().optional().default('General'),
-  isPinned: z.boolean().optional().default(false),
-});
+import { NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { requireTripOwnership, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
+import { noteSchema } from '@/lib/validation/tripModules.schema'
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { tripId: string } }
-) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+export const GET = withErrorHandler(
+  async (request: NextRequest, { params }: { params: { tripId: string } }) => {
+    const { userId } = await requireTripOwnership(request, params.tripId)
 
-  const notes = await prisma.travelNote.findMany({
-    where: { tripId: params.tripId, userId: user.id },
-    orderBy: [{ isPinned: 'desc' }, { updatedAt: 'desc' }],
-  });
-  return NextResponse.json({ notes });
-}
+    const notes = await prisma.travelNote.findMany({
+      where: { tripId: params.tripId, userId },
+      orderBy: [{ isPinned: 'desc' }, { updatedAt: 'desc' }],
+    })
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { tripId: string } }
-) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const body = await req.json();
-  const parsed = NoteSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return apiSuccess({ notes })
   }
+)
 
-  const note = await prisma.travelNote.create({
-    data: {
-      tripId: params.tripId,
-      userId: user.id,
-      ...parsed.data,
-    },
-  });
-  return NextResponse.json({ note }, { status: 201 });
-}
+export const POST = withErrorHandler(
+  async (request: NextRequest, { params }: { params: { tripId: string } }) => {
+    const { userId } = await requireTripOwnership(request, params.tripId)
+    const data = await parseBody(request, noteSchema)
+
+    const note = await prisma.travelNote.create({
+      data: { tripId: params.tripId, userId, ...data },
+    })
+
+    return apiSuccess({ note }, 201)
+  }
+)

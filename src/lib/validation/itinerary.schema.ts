@@ -42,6 +42,9 @@ const baseItineraryItemSchema = z.object({
   currency: z.string().length(3).default('USD'),
   sortOrder: z.number().int().nonnegative().default(0),
   notes: z.string().max(500).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  placeId: z.string().max(255).optional(),
 })
 
 export const createItineraryItemSchema = baseItineraryItemSchema.refine(

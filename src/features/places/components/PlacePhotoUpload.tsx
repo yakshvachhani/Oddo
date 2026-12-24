@@ -1,29 +1,21 @@
 'use client'
 
 import React, { useState, useRef } from 'react'
+import useSWR from 'swr'
 import { Camera, Upload, MapPin, X, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-
-export interface UploadedPlacePhoto {
-  url: string
-  path: string
-  placeName: string
-  uploadedAt: string
-}
+import { apiClient } from '@/lib/api/client'
+import type { PlacePhoto } from '@/types'
 
 interface PlacePhotoUploadProps {
   tripId?: string
-  initialPhotos?: UploadedPlacePhoto[]
-  onPhotoUploaded?: (photo: UploadedPlacePhoto) => void
+  onPhotoUploaded?: (photo: PlacePhoto) => void
 }
 
-export function PlacePhotoUpload({
-  tripId,
-  initialPhotos = [],
-  onPhotoUploaded,
-}: PlacePhotoUploadProps) {
-  const [photos, setPhotos] = useState<UploadedPlacePhoto[]>(initialPhotos)
+export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadProps) {
+  const photosUrl = tripId ? `/api/photos?tripId=${tripId}` : '/api/photos'
+  const { data: photos = [], mutate } = useSWR(photosUrl, (u: string) => apiClient<PlacePhoto[]>(u))
   const [placeName, setPlaceName] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -78,8 +70,8 @@ export function PlacePhotoUpload({
         throw new Error(json.error || 'Upload failed.')
       }
 
-      const uploaded: UploadedPlacePhoto = json.data
-      setPhotos((prev) => [uploaded, ...prev])
+      const uploaded: PlacePhoto = json.data
+      await mutate((prev = []) => [uploaded, ...prev], { revalidate: false })
       onPhotoUploaded?.(uploaded)
       setPlaceName('')
       clearSelection()
@@ -169,7 +161,7 @@ export function PlacePhotoUpload({
         <div className="pt-4 border-t border-[#EAE5DA] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {photos.map((photo) => (
             <div
-              key={photo.path}
+              key={photo.id}
               className="group rounded-xl border border-[#EAE5DA] overflow-hidden bg-[#F8F6F1]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

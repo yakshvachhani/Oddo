@@ -139,6 +139,9 @@ export type ItineraryItem = {
   currency: string
   sortOrder: number
   notes: string | null
+  latitude: string | null   // Decimal as string
+  longitude: string | null
+  placeId: string | null
 }
 
 export type BudgetItem = {
@@ -237,6 +240,9 @@ export type CreateItineraryItemRequest = {
   currency?: string
   sortOrder?: number
   notes?: string
+  latitude?: number
+  longitude?: number
+  placeId?: string
 }
 
 export type UpdateItineraryItemRequest = Partial<CreateItineraryItemRequest>
@@ -328,4 +334,122 @@ export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {
   ACTIVITY: 'Activities',
   SHOPPING: 'Shopping',
   OTHER: 'Other',
+}
+
+// ─── Trip Modules (bookings, docs, notes, packing, journal, group) ──
+
+export type BookingType = 'HOTEL' | 'FLIGHT' | 'CAR_RENTAL' | 'TRAIN' | 'ACTIVITY' | 'OTHER'
+
+export type TripBooking = {
+  id: string
+  tripId: string
+  type: BookingType
+  title: string
+  provider: string | null
+  confirmationNumber: string | null
+  startDateTime: string
+  endDateTime: string | null
+  location: string | null
+  notes: string | null
+  createdAt: string
+}
+
+export type DocumentCategory = 'PASSPORT' | 'VISA' | 'TICKET' | 'INSURANCE' | 'EMERGENCY' | 'OTHER'
+
+export type TripDocument = {
+  id: string
+  tripId: string
+  category: DocumentCategory
+  title: string
+  fileUrl: string
+  expiryDate: string | null
+  createdAt: string
+}
+
+export type TripNote = {
+  id: string
+  tripId: string | null
+  folder: string
+  title: string
+  content: string
+  isPinned: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export type TripPackingItem = {
+  id: string
+  tripId: string
+  category: string
+  name: string
+  quantity: number
+  isPacked: boolean
+}
+
+export type TripJournalEntry = {
+  id: string
+  tripId: string
+  userId: string
+  dayNumber: number
+  title: string
+  content: string
+  location: string | null
+  photoUrls: string[]
+  createdAt: string
+}
+
+export type TripRosterRole = 'OWNER' | 'EDITOR' | 'VIEWER'
+
+/** Trip owner + invited TripMember rows. Email is the stable identity. */
+export type TripRosterMember = {
+  /** TripMember id, or "owner" for the trip owner */
+  id: string
+  email: string
+  name: string
+  role: TripRosterRole
+}
+
+export type GroupExpenseSplit = {
+  id: string
+  memberEmail: string
+  amount: string
+  percentage: string | null
+  isSettled: boolean
+}
+
+export type GroupExpense = {
+  id: string
+  label: string
+  category: BudgetCategory
+  amount: string
+  currency: string
+  paidByEmail: string
+  isPaid: boolean
+  createdAt: string
+  splits: GroupExpenseSplit[]
+}
+
+export type GroupExpensesResponse = {
+  currency: string
+  members: TripRosterMember[]
+  expenses: GroupExpense[]
+}
+
+export type CommunityReview = {
+  id: string
+  userId: string
+  authorName: string
+  placeName: string
+  rating: number
+  comment: string
+  photoUrl: string | null
+  createdAt: string
+}
+
+export type PlacePhoto = {
+  id: string
+  tripId: string | null
+  placeName: string
+  url: string
+  createdAt: string
 }

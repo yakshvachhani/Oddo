@@ -1,17 +1,33 @@
+// ============================================================
+// POST /api/photos/upload — Upload a place photo to Supabase Storage
+// and persist its metadata (PlacePhoto).
+// ============================================================
+
 import { NextRequest } from 'next/server'
-import { requireAuth, withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
+import { prisma } from '@/lib/prisma'
+import {
+  requireAuth,
+  requireTripOwnership,
+  withErrorHandler,
+  apiSuccess,
+  ApiError,
+} from '@/lib/auth/helpers'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import type { PlacePhoto } from '@/types'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
+const BUCKET = 'trip-photos'
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
-  const { userId } = await requireAuth(request)
-
   const formData = await request.formData()
   const file = formData.get('file') as File | null
-  const placeName = (formData.get('placeName') as string | null)?.trim() || 'Visited Place'
-  const tripId = (formData.get('tripId') as string | null)?.trim() || 'general'
+  const placeName = (formData.get('placeName') as string | null)?.trim().slice(0, 200) || 'Visited Place'
+  const tripId = (formData.get('tripId') as string | null)?.trim() || null
+
+  const { userId } = tripId
+    ? await requireTripOwnership(request, tripId)
+    : await requireAuth(request)
 
   if (!file) {
     throw new ApiError(400, 'Please select an image file to upload.')
@@ -26,12 +42,12 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   }
 
   const supabase = await createSupabaseServerClient()
-  const ext = file.name.split('.').pop() || 'jpg'
-  const filePath = `${userId}/${tripId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'jpg'
+  const filePath = `${userId}/${tripId ?? 'general'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
 
   const arrayBuffer = await file.arrayBuffer()
   const { error: uploadError } = await supabase.storage
-    .from('trip-photos')
+    .from(BUCKET)
     .upload(filePath, arrayBuffer, {
       contentType: file.type,
       upsert: false,
@@ -40,21 +56,28 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   if (uploadError) {
     throw new ApiError(
       500,
-      `Storage upload failed: ${uploadError.message}. Ensure the "trip-photos" bucket exists in Supabase Storage.`
+      `Storage upload failed: ${uploadError.message}. Ensure the "${BUCKET}" bucket exists in Supabase Storage.`
     )
   }
 
-  const { data: publicUrlData } = supabase.storage
-    .from('trip-photos')
-    .getPublicUrl(filePath)
+  const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(filePath)
 
-  return apiSuccess(
-    {
-      url: publicUrlData.publicUrl,
-      path: filePath,
+  const photo = await prisma.placePhoto.create({
+    data: {
+      userId,
+      tripId,
       placeName,
-      uploadedAt: new Date().toISOString(),
+      url: publicUrlData.publicUrl,
+      storagePath: filePath,
     },
-    201
-  )
+  })
+
+  const response: PlacePhoto = {
+    id: photo.id,
+    tripId: photo.tripId,
+    placeName: photo.placeName,
+    url: photo.url,
+    createdAt: photo.createdAt.toISOString(),
+  }
+  return apiSuccess(response, 201)
 })

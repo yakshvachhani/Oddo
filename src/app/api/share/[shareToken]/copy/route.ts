@@ -88,6 +88,9 @@ export const POST = withErrorHandler(
               currency: item.currency,
               sortOrder: item.sortOrder,
               notes: item.notes,
+              latitude: item.latitude,
+              longitude: item.longitude,
+              placeId: item.placeId,
             })),
           })
         }
