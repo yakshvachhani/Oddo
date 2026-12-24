@@ -43,3 +43,6 @@ prisma/migrations/dev/
 
 # Testing
 coverage/
+
+# Local integration-test Postgres cluster
+.testdb/
