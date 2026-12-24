@@ -15,6 +15,7 @@ import type { ApiResponse, Trip } from '@/types'
 import { BudgetSummary } from '@/features/budget/components/BudgetSummary'
 import { BudgetBreakdown } from '@/features/budget/components/BudgetBreakdown'
 import { BudgetItemForm } from '@/features/budget/components/BudgetItemForm'
+import { CostEstimatorPanel } from '@/features/budget/components/CostEstimatorPanel'
 import { BudgetDashboard } from '@/features/budget/BudgetDashboard'
 import { TripHubNav } from '@/features/trips/components/TripHubNav'
 import { useBudget } from '@/hooks/useBudget'
@@ -126,6 +127,12 @@ export default function TripBudgetPage() {
           readOnly={!canEdit}
         />
       )}
+
+      <CostEstimatorPanel
+        currency={trip.currency}
+        daysCount={days.length}
+        defaultCity={days.find((d) => d.city)?.city?.name ?? ''}
+      />
 
       <BudgetDashboard tripId={trip.id} readOnly={!canEdit} />
 

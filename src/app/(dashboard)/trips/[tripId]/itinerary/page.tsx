@@ -10,6 +10,7 @@ import { ItineraryBuilder } from '@/features/itinerary/components/ItineraryBuild
 import { TripHubNav } from '@/features/trips/components/TripHubNav'
 import { InteractiveTripMap } from '@/features/maps/InteractiveTripMap'
 import { itineraryFallbackCenter, itineraryToMapActivities } from '@/features/maps/itineraryAdapter'
+import { ImportPlacesPanel } from '@/features/itinerary/components/ImportPlacesPanel'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -30,7 +31,7 @@ export default function TripItineraryPage() {
   const [mapDayId, setMapDayId] = useState<string>('')
 
   // Shares the SWR cache with ItineraryBuilder, so edits there refresh the map
-  const { days } = useItinerary(tripId)
+  const { days, addItem } = useItinerary(tripId)
   const mapActivities = useMemo(() => itineraryToMapActivities(days, mapDayId), [days, mapDayId])
   const fallbackCenter = useMemo(() => itineraryFallbackCenter(days), [days])
   const unpinnedCount = mapActivities.filter((a) => !a.coordinates).length
@@ -91,7 +92,8 @@ export default function TripItineraryPage() {
 
       {/* Editorial Split-Screen: Itinerary Left, Sticky Map Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 space-y-6">
+          {trip.myRole !== 'VIEWER' && <ImportPlacesPanel days={days} addItem={addItem} />}
           <ItineraryBuilder tripId={trip.id} currency={trip.currency} readOnly={trip.myRole === 'VIEWER'} />
         </div>
         <div className="lg:col-span-5 lg:sticky lg:top-20">
