@@ -157,3 +157,24 @@ describe('input hardening', () => {
     expect(res.status).toBe(409)
   })
 })
+
+describe('AI assistant (live)', () => {
+  // Opt-in: makes one real Gemini call when GEMINI_API_KEY is set in the shell.
+  // The route only returns source LIVE_AI after the reply passes aiPlanSchema;
+  // otherwise it falls back to SMART_ENGINE with a notice, which fails this test.
+  it.skipIf(!process.env.GEMINI_API_KEY)(
+    'returns a schema-valid LIVE_AI plan without falling back',
+    async () => {
+      const { POST } = await import('@/app/api/ai/assistant/route')
+      const res = await call(POST, {
+        method: 'POST',
+        body: { destinations: ['Lisbon'], durationDays: 2, budgetTier: 'MODERATE', travelStyle: 'FOODIE', groupType: 'COUPLE' },
+      })
+      expect(res.status).toBe(200)
+      expect(res.json.data.notice).toBeNull()
+      expect(res.json.data.plan.source).toBe('LIVE_AI')
+      expect(res.json.data.plan.days.length).toBeGreaterThan(0)
+    },
+    60_000
+  )
+})
