@@ -204,10 +204,10 @@ export function AddToTripModal({
           <div className="h-16 w-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-4">
             <Check className="h-8 w-8" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900">
+          <h3 className="text-lg font-bold text-[#14243A]">
             Successfully Added!
           </h3>
-          <p className="text-sm text-slate-600 mt-1 max-w-sm">
+          <p className="text-sm text-[#77808C] mt-1 max-w-sm">
             {city
               ? `${city.name} has been set as the destination for the selected day.`
               : `${activity?.name} has been added to your itinerary.`}
@@ -236,29 +236,29 @@ export function AddToTripModal({
 
           {/* Target Item Summary */}
           {(city || activity) && (
-            <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3">
+            <div className="p-3.5 bg-[#F8F6F1] border border-[#EAE5DA] rounded-xl flex items-center gap-3">
               {city && city.imageUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={city.imageUrl}
                   alt={city.name}
-                  className="h-12 w-12 rounded-lg object-cover border border-slate-200"
+                  className="h-12 w-12 rounded-lg object-cover border border-[#EAE5DA]"
                 />
               ) : activity && activity.imageUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={activity.imageUrl}
                   alt={activity.name}
-                  className="h-12 w-12 rounded-lg object-cover border border-slate-200"
+                  className="h-12 w-12 rounded-lg object-cover border border-[#EAE5DA]"
                 />
               ) : (
-                <div className="h-12 w-12 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-primary-100 text-[#263F5B] flex items-center justify-center">
                   <MapPin className="h-6 w-6" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-bold text-slate-900 truncate">
+                  <h4 className="text-sm font-bold text-[#14243A] truncate">
                     {city ? city.name : activity?.name}
                   </h4>
                   {activity && (
@@ -267,7 +267,7 @@ export function AddToTripModal({
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 truncate">
+                <p className="text-xs text-[#77808C] truncate">
                   {city ? `${city.country}` : activity?.description || 'Activity'}
                 </p>
               </div>
@@ -280,10 +280,10 @@ export function AddToTripModal({
               <Spinner size="md" label="Loading your trips..." />
             </div>
           ) : trips.length === 0 ? (
-            <div className="py-8 text-center bg-slate-50 border border-dashed border-slate-200 rounded-xl p-6">
-              <Plane className="h-10 w-10 text-slate-400 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-800">No Trips Created Yet</p>
-              <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+            <div className="py-8 text-center bg-[#F8F6F1] border border-dashed border-[#EAE5DA] rounded-xl p-6">
+              <Plane className="h-10 w-10 text-[#77808C] mx-auto mb-2" />
+              <p className="text-sm font-semibold text-[#252A31]">No Trips Created Yet</p>
+              <p className="text-xs text-[#77808C] mt-1 max-w-xs mx-auto">
                 You need an active trip before adding destinations or activities.
               </p>
               <Link href="/trips/new" className="inline-block mt-4">
@@ -296,13 +296,13 @@ export function AddToTripModal({
           ) : (
             <>
               <div className="space-y-1">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#252A31]">
                   Select Trip *
                 </label>
                 <select
                   value={selectedTripId}
                   onChange={(e) => setSelectedTripId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3.5 py-2.5 text-sm text-[#14243A] focus:ring-2 focus:ring-primary-500 focus:outline-none"
                   required
                 >
                   {trips.map((t) => (
@@ -319,18 +319,18 @@ export function AddToTripModal({
                   <Spinner size="sm" label="Loading itinerary days..." />
                 </div>
               ) : days.length === 0 ? (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                <div className="p-3 bg-[#C6A66B]/15 border border-amber-200 rounded-xl text-xs text-amber-800">
                   No days found in this trip.
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#252A31]">
                     Select Itinerary Day *
                   </label>
                   <select
                     value={selectedDayId}
                     onChange={(e) => setSelectedDayId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3.5 py-2.5 text-sm text-[#14243A] focus:ring-2 focus:ring-primary-500 focus:outline-none"
                     required
                   >
                     {days.map((d) => (
@@ -344,7 +344,7 @@ export function AddToTripModal({
 
               {/* Activity Customization (Only when adding activity) */}
               {activity && (
-                <div className="pt-2 border-t border-slate-100 space-y-3">
+                <div className="pt-2 border-t border-[#EAE5DA] space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Input
                       label="Start Time"
@@ -391,7 +391,7 @@ export function AddToTripModal({
               )}
 
               {/* Modal Footer */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-[#EAE5DA] flex items-center justify-end gap-3">
                 <Button variant="secondary" type="button" onClick={onClose} disabled={isSubmitting}>
                   Cancel
                 </Button>

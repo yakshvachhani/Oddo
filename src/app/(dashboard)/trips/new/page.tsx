@@ -86,7 +86,7 @@ export default function CreateTripPage() {
       {/* Back to Trips link */}
       <Link
         href="/trips"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#77808C] hover:text-[#14243A] transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Back to My Trips</span>
@@ -105,7 +105,7 @@ export default function CreateTripPage() {
       </div>
 
       {/* Create Trip Form */}
-      <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-3xl border border-[#EAE5DA] shadow-xs space-y-6">
         {serverError && (
           <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 flex items-start gap-2.5">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -167,11 +167,11 @@ export default function CreateTripPage() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-700">Currency</label>
+              <label className="text-sm font-medium text-[#252A31]">Currency</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 {CURRENCIES.map((cur) => (
                   <option key={cur} value={cur}>
@@ -183,11 +183,11 @@ export default function CreateTripPage() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-slate-700">Initial Status</label>
+            <label className="text-sm font-medium text-[#252A31]">Initial Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as TripStatus)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="DRAFT">Draft</option>
               <option value="PLANNED">Planned</option>
@@ -197,7 +197,7 @@ export default function CreateTripPage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <div className="pt-4 border-t border-[#EAE5DA] flex items-center justify-end gap-3">
           <Link href="/trips">
             <Button variant="secondary" type="button" disabled={isSubmitting}>
               Cancel

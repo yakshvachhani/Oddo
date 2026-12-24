@@ -117,12 +117,12 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
   return (
     <div className="space-y-6">
       {/* Offline & Export Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EAE5DA] bg-white p-4 shadow-sm">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#14243A]">
             Offline Access & Exports
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#77808C]">
             {offlineSavedAt
               ? `Cached offline at ${offlineSavedAt}`
               : 'Save this trip locally for offline access without internet.'}
@@ -139,14 +139,14 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           <button
             type="button"
             onClick={handleExportIcs}
-            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-[#263F5B] px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
           >
             Export Calendar (.ics)
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[#EAE5DA] bg-white px-3 py-1.5 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1]"
           >
             Print / Save PDF
           </button>
@@ -154,8 +154,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
       </div>
 
       {/* Email / Text Confirmation Parser */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="mb-2 text-sm font-semibold text-slate-900">
+      <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
+        <h3 className="mb-2 text-sm font-semibold text-[#14243A]">
           Quick Import from Confirmation Email / Text
         </h3>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -164,12 +164,12 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
             placeholder="Paste flight or hotel confirmation text (e.g. Confirmation: ABC1234)..."
             value={rawImportText}
             onChange={(e) => setRawImportText(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           />
           <button
             type="button"
             onClick={handleParseConfirmation}
-            className="shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
           >
             Auto-Fill
           </button>
@@ -179,14 +179,14 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
       {/* Add Booking */}
       <form
         onSubmit={handleAddBooking}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm"
       >
-        <h3 className="mb-3 text-base font-semibold text-slate-900">Add Reservation</h3>
+        <h3 className="mb-3 text-base font-semibold text-[#14243A]">Add Reservation</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <select
             value={bType}
             onChange={(e) => setBType(e.target.value as BookingType)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm capitalize"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm capitalize"
           >
             <option value="flight">Flight</option>
             <option value="hotel">Hotel</option>
@@ -200,7 +200,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
             placeholder="Title (e.g. Indigo 6E-204)"
             value={bTitle}
             onChange={(e) => setBTitle(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
             required
           />
           <input
@@ -208,20 +208,20 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
             placeholder="Provider (e.g. Marriott, Delta)"
             value={bProvider}
             onChange={(e) => setBProvider(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           />
           <input
             type="text"
             placeholder="Confirmation / PNR #"
             value={bConfirm}
             onChange={(e) => setBConfirm(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           />
           <input
             type="datetime-local"
             value={bStart}
             onChange={(e) => setBStart(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
             required
           />
           <input
@@ -229,12 +229,12 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
             placeholder="Location / Terminal"
             value={bLocation}
             onChange={(e) => setBLocation(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           />
         </div>
         <button
           type="submit"
-          className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          className="mt-3 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
         >
           Save Booking
         </button>
@@ -242,23 +242,23 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
 
       {/* Bookings & Documents Lists */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-3 text-base font-semibold text-slate-900">
+        <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
+          <h3 className="mb-3 text-base font-semibold text-[#14243A]">
             Reservations ({bookings.length})
           </h3>
           {bookings.length === 0 ? (
-            <p className="text-sm text-slate-500">No bookings added yet.</p>
+            <p className="text-sm text-[#77808C]">No bookings added yet.</p>
           ) : (
             <ul className="space-y-3">
               {bookings.map((b) => (
-                <li key={b.id} className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm">
+                <li key={b.id} className="rounded-lg border border-[#EAE5DA] bg-[#F8F6F1] p-3 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-900">{b.title}</span>
+                    <span className="font-semibold text-[#14243A]">{b.title}</span>
                     <span className="rounded bg-slate-200 px-2 py-0.5 text-xs uppercase">
                       {b.type.replace('_', ' ')}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-[#77808C]">
                     {new Date(b.startDateTime).toLocaleString()}
                     {b.location ? ` • ${b.location}` : ''}
                   </p>
@@ -273,15 +273,15 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-3 text-base font-semibold text-slate-900">
+        <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
+          <h3 className="mb-3 text-base font-semibold text-[#14243A]">
             Travel Documents ({documents.length})
           </h3>
           <form onSubmit={handleAddDocument} className="mb-4 flex flex-wrap gap-2">
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value as DocumentType)}
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm capitalize"
+              className="rounded-lg border border-[#EAE5DA] px-2.5 py-1.5 text-sm capitalize"
             >
               <option value="passport">Passport</option>
               <option value="visa">Visa</option>
@@ -294,28 +294,28 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
               placeholder="Document name"
               value={docTitle}
               onChange={(e) => setDocTitle(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="flex-1 rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm"
               required
             />
             <button
               type="submit"
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white"
             >
               Add
             </button>
           </form>
           {documents.length === 0 ? (
-            <p className="text-sm text-slate-500">No documents uploaded yet.</p>
+            <p className="text-sm text-[#77808C]">No documents uploaded yet.</p>
           ) : (
             <ul className="space-y-2">
               {documents.map((d) => (
                 <li
                   key={d.id}
-                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-lg bg-[#F8F6F1] px-3 py-2 text-sm"
                 >
                   <div>
-                    <p className="font-medium text-slate-900">{d.title}</p>
-                    <p className="text-xs text-slate-500 capitalize">
+                    <p className="font-medium text-[#14243A]">{d.title}</p>
+                    <p className="text-xs text-[#77808C] capitalize">
                       {d.type} • Added {d.uploadedAt}
                     </p>
                   </div>

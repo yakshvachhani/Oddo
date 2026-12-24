@@ -1,11 +1,5 @@
 'use client'
 
-// ============================================================
-// Dashboard Home Page
-// Route: /dashboard
-// Owner: Dhanvi / Yaksh
-// ============================================================
-
 import React from 'react'
 import Link from 'next/link'
 import {
@@ -13,12 +7,9 @@ import {
   Plus,
   Calendar,
   MapPin,
-  TrendingUp,
-  Globe,
   Sparkles,
   ArrowRight,
   Plane,
-  Layers,
   Clock,
   CheckCircle2,
   Bookmark,
@@ -37,11 +28,10 @@ export default function DashboardPage() {
   const { user } = useAuth()
   const { profile } = useProfile()
   const { trips, isLoading: isLoadingTrips } = useTrips()
-  const { savedDestinations, isLoading: isLoadingSaved } = useSavedDestinations()
+  const { savedDestinations } = useSavedDestinations()
 
   const displayName = profile?.fullName || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Traveler'
 
-  // Computed metrics
   const totalTrips = trips.length
   const upcomingTrips = trips.filter((t) => t.status === 'PLANNED' || t.status === 'ONGOING')
   const completedTrips = trips.filter((t) => t.status === 'COMPLETED').length
@@ -50,82 +40,82 @@ export default function DashboardPage() {
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
       {/* Welcome Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-900 via-primary-800 to-indigo-900 text-white p-8 sm:p-10 shadow-lg">
+      <section className="relative overflow-hidden rounded-2xl bg-[#14243A] text-white p-8 sm:p-12 shadow-luxury border border-[#263F5B]">
         <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-primary-200 text-xs font-semibold backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#263F5B] border border-[#C6A66B]/30 text-[#C6A66B] text-xs font-medium tracking-wide">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Welcome back to GlobeTrotter</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-white">
             Ready for your next journey, {displayName}?
           </h1>
 
-          <p className="text-sm sm:text-base text-primary-100/90 leading-relaxed">
-            Plan day-by-day itineraries, track your budget, and discover hidden gems around the world.
+          <p className="text-sm sm:text-base text-[#F8F6F1]/80 leading-relaxed max-w-xl">
+            Curate day-by-day itineraries, oversee your travel budget, and discover remarkable destinations around the world.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <Link href="/trips/new">
-              <Button size="md" className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-md">
-                <Plus className="h-4 w-4 mr-1 text-primary-600" />
+              <Button size="md" variant="accent" className="font-semibold">
+                <Plus className="h-4 w-4" />
                 <span>Start New Trip</span>
               </Button>
             </Link>
             <Link href="/discover">
-              <Button size="md" variant="ghost" className="text-white hover:bg-white/10 font-semibold border border-white/20">
-                <Compass className="h-4 w-4 mr-1.5" />
+              <Button size="md" variant="ghost" className="text-white hover:bg-[#263F5B] font-medium border border-[#F8F6F1]/20">
+                <Compass className="h-4 w-4 text-[#C6A66B]" />
                 <span>Explore Cities</span>
               </Button>
             </Link>
           </div>
         </div>
 
-        {/* Decorative background shape */}
-        <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 opacity-10 pointer-events-none">
-          <Compass className="w-96 h-96 text-white" />
+        {/* Subtle decorative compass watermark */}
+        <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 opacity-[0.06] pointer-events-none">
+          <Compass className="w-80 h-80 text-[#C6A66B]" />
         </div>
       </section>
 
       {/* Quick Stats Grid */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Plane className="h-6 w-6" />
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-[#14243A]/5 text-[#14243A] flex items-center justify-center shrink-0">
+            <Plane className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Trips</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">{totalTrips}</p>
+            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Total Trips</p>
+            <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{totalTrips}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Clock className="h-6 w-6" />
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-[#879786]/15 text-[#6D7D6C] flex items-center justify-center shrink-0">
+            <Clock className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active & Upcoming</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">{upcomingTrips.length}</p>
+            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Active & Upcoming</p>
+            <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{upcomingTrips.length}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="h-6 w-6" />
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-[#263F5B]/10 text-[#263F5B] flex items-center justify-center shrink-0">
+            <CheckCircle2 className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completed</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">{completedTrips}</p>
+            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Completed</p>
+            <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{completedTrips}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Bookmark className="h-6 w-6" />
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center shrink-0">
+            <Bookmark className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Saved Places</p>
-            <p className="text-2xl font-black text-slate-900 mt-0.5">{savedDestinations.length}</p>
+            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Saved Places</p>
+            <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{savedDestinations.length}</p>
           </div>
         </div>
       </section>
@@ -134,10 +124,10 @@ export default function DashboardPage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Your Recent Travel Plans</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Quick access to manage and view itineraries</p>
+            <h2 className="font-serif text-2xl font-semibold text-[#14243A]">Your Recent Travel Plans</h2>
+            <p className="text-xs text-[#77808C] mt-0.5">Quick access to manage and view itineraries</p>
           </div>
-          <Link href="/trips" className="text-xs font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1">
+          <Link href="/trips" className="text-xs font-semibold text-[#263F5B] hover:text-[#14243A] flex items-center gap-1 transition-colors">
             <span>View All Trips</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -148,15 +138,15 @@ export default function DashboardPage() {
             <Spinner size="md" label="Loading your trips..." />
           </div>
         ) : trips.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-xs">
+          <div className="bg-white rounded-xl border border-[#EAE5DA] p-8 text-center space-y-4 shadow-luxury">
             <EmptyState
-              icon={<Plane className="h-8 w-8 text-primary-500" />}
+              icon={<Plane className="h-8 w-8 text-[#263F5B]" />}
               title="No Trips Created Yet"
               description="Start personalizing your first travel adventure right now."
               action={
                 <Link href="/trips/new">
                   <Button size="md" variant="primary">
-                    <Plus className="h-4 w-4 mr-1" />
+                    <Plus className="h-4 w-4" />
                     Create Your First Trip
                   </Button>
                 </Link>
@@ -170,35 +160,35 @@ export default function DashboardPage() {
               return (
                 <div
                   key={trip.id}
-                  className="group bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden"
+                  className="group bg-white rounded-xl border border-[#EAE5DA] shadow-luxury hover:shadow-luxury-hover transition-all flex flex-col overflow-hidden"
                 >
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <Badge tripStatus={trip.status}>{trip.status}</Badge>
-                        <span className="text-xs font-semibold text-slate-400">
+                        <span className="text-xs font-medium text-[#77808C]">
                           {duration} Days
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-bold text-slate-900 group-hover:text-primary-600 transition-colors line-clamp-1">
+                      <h3 className="text-lg font-semibold text-[#14243A] group-hover:text-[#263F5B] transition-colors line-clamp-1">
                         {trip.title}
                       </h3>
 
                       {trip.description && (
-                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#77808C] line-clamp-2 leading-relaxed">
                           {trip.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+                    <div className="pt-3 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-[#77808C] font-medium">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                        <Calendar className="h-3.5 w-3.5 text-[#879786]" />
                         <span>{formatDisplayDate(trip.startDate)}</span>
                       </div>
                       {trip.totalBudget && (
-                        <span className="font-bold text-slate-700">
+                        <span className="font-semibold text-[#14243A]">
                           {trip.currency} {parseFloat(trip.totalBudget).toLocaleString()}
                         </span>
                       )}
@@ -206,17 +196,17 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Card Bottom Actions */}
-                  <div className="bg-slate-50 px-6 py-3 border-t border-slate-100 flex items-center justify-between">
+                  <div className="bg-[#F8F6F1] px-6 py-3 border-t border-[#EAE5DA] flex items-center justify-between">
                     <Link
                       href={`/trips/${trip.id}/itinerary`}
-                      className="text-xs font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                      className="text-xs font-semibold text-[#14243A] hover:text-[#263F5B] flex items-center gap-1"
                     >
                       <span>Open Itinerary</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#C6A66B]" />
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/budget`}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-700"
+                      className="text-xs font-medium text-[#77808C] hover:text-[#14243A]"
                     >
                       Budget
                     </Link>
@@ -233,10 +223,10 @@ export default function DashboardPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Your Bookmarked Destinations</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Cities saved for upcoming journeys</p>
+              <h2 className="font-serif text-2xl font-semibold text-[#14243A]">Your Bookmarked Destinations</h2>
+              <p className="text-xs text-[#77808C] mt-0.5">Cities saved for upcoming journeys</p>
             </div>
-            <Link href="/discover" className="text-xs font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1">
+            <Link href="/discover" className="text-xs font-semibold text-[#263F5B] hover:text-[#14243A] flex items-center gap-1 transition-colors">
               <span>Explore More</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -247,25 +237,25 @@ export default function DashboardPage() {
               <Link
                 key={saved.id}
                 href={`/discover/${saved.city.id}`}
-                className="group bg-white rounded-2xl border border-slate-200/90 p-3 hover:shadow-md transition-all text-center space-y-2 block"
+                className="group bg-white rounded-xl border border-[#EAE5DA] p-3 shadow-luxury hover:shadow-luxury-hover transition-all text-center space-y-2 block"
               >
                 {saved.city.imageUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={saved.city.imageUrl}
                     alt={saved.city.name}
-                    className="h-20 w-full object-cover rounded-xl group-hover:scale-105 transition-transform"
+                    className="h-20 w-full object-cover rounded-lg group-hover:scale-[1.02] transition-transform"
                   />
                 ) : (
-                  <div className="h-20 w-full bg-primary-50 rounded-xl flex items-center justify-center text-primary-600">
+                  <div className="h-20 w-full bg-[#F8F6F1] rounded-lg flex items-center justify-center text-[#263F5B]">
                     <MapPin className="h-6 w-6" />
                   </div>
                 )}
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 truncate group-hover:text-primary-600">
+                  <h4 className="text-xs font-semibold text-[#14243A] truncate group-hover:text-[#263F5B]">
                     {saved.city.name}
                   </h4>
-                  <p className="text-[10px] text-slate-400 truncate">{saved.city.country}</p>
+                  <p className="text-[10px] text-[#77808C] truncate">{saved.city.country}</p>
                 </div>
               </Link>
             ))}

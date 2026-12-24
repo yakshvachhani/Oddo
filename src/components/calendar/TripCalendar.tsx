@@ -78,15 +78,15 @@ export function TripCalendar({
   const weekDayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+    <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 sm:p-6 shadow-sm space-y-5">
       {/* Calendar Header & Month Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#EAE5DA]">
         <div>
-          <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <CalendarIcon className="h-5 w-5 text-primary-600" />
+          <h3 className="text-lg font-bold text-[#14243A] flex items-center gap-2">
+            <CalendarIcon className="h-5 w-5 text-[#14243A]" />
             <span>{format(currentMonth, 'MMMM yyyy')}</span>
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#77808C] mt-0.5">
             Trip duration: {format(tripStart, 'MMM d')} – {format(tripEnd, 'MMM d, yyyy')} ({days.length} days)
           </p>
         </div>
@@ -96,12 +96,12 @@ export function TripCalendar({
             Trip Month
           </Button>
 
-          <div className="flex items-center rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+          <div className="flex items-center rounded-lg border border-[#EAE5DA] p-0.5 bg-[#F8F6F1]">
             <button
               type="button"
               onClick={prevMonth}
               aria-label="Previous month"
-              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white transition-colors"
+              className="p-1.5 rounded-md text-[#77808C] hover:text-[#14243A] hover:bg-white transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -109,7 +109,7 @@ export function TripCalendar({
               type="button"
               onClick={nextMonth}
               aria-label="Next month"
-              className="p-1.5 rounded-md text-slate-600 hover:text-slate-900 hover:bg-white transition-colors"
+              className="p-1.5 rounded-md text-[#77808C] hover:text-[#14243A] hover:bg-white transition-colors"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -118,7 +118,7 @@ export function TripCalendar({
       </div>
 
       {/* Weekday Header */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-semibold text-[#77808C] uppercase tracking-wider">
         {weekDayHeaders.map((dayName) => (
           <div key={dayName} className="py-1">
             {dayName}
@@ -159,11 +159,11 @@ export function TripCalendar({
               }}
               className={`
                 min-h-[75px] sm:min-h-[100px] p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between transition-all
-                ${!isCurrentMonth ? 'opacity-30 bg-slate-50 border-slate-100' : 'bg-white'}
+                ${!isCurrentMonth ? 'opacity-30 bg-[#F8F6F1] border-[#EAE5DA]' : 'bg-white'}
                 ${
                   isInTrip
-                    ? 'border-primary-300 bg-primary-50/30 hover:bg-primary-50/70 hover:shadow-sm cursor-pointer ring-1 ring-primary-200/50'
-                    : 'border-slate-100 hover:bg-slate-50'
+                    ? 'border-primary-300 bg-[#F8F6F1]/30 hover:bg-[#F8F6F1]/70 hover:shadow-sm cursor-pointer ring-1 ring-primary-200/50'
+                    : 'border-[#EAE5DA] hover:bg-[#F8F6F1]'
                 }
                 ${isToday ? 'ring-2 ring-amber-400' : ''}
               `}
@@ -175,10 +175,10 @@ export function TripCalendar({
                     text-xs font-bold h-6 w-6 rounded-full flex items-center justify-center
                     ${
                       isInTrip
-                        ? 'bg-primary-600 text-white'
+                        ? 'bg-[#14243A] text-white'
                         : isToday
-                        ? 'bg-amber-400 text-slate-900 font-black'
-                        : 'text-slate-700'
+                        ? 'bg-amber-400 text-[#14243A] font-black'
+                        : 'text-[#252A31]'
                     }
                   `}
                 >
@@ -186,7 +186,7 @@ export function TripCalendar({
                 </span>
 
                 {itineraryDay && (
-                  <span className="text-[10px] font-bold text-primary-700 bg-primary-100/80 px-1.5 py-0.2 rounded">
+                  <span className="text-[10px] font-bold text-[#263F5B] bg-primary-100/80 px-1.5 py-0.2 rounded">
                     D{itineraryDay.dayNumber}
                   </span>
                 )}
@@ -198,16 +198,16 @@ export function TripCalendar({
                   {/* City Name */}
                   {itineraryDay.city && (
                     <div className="flex items-center gap-0.5 text-[10px] font-semibold text-primary-800 truncate">
-                      <MapPin className="h-2.5 w-2.5 shrink-0 text-primary-600" />
+                      <MapPin className="h-2.5 w-2.5 shrink-0 text-[#14243A]" />
                       <span className="truncate">{itineraryDay.city.name}</span>
                     </div>
                   )}
 
                   {/* Activities count badge */}
-                  <div className="flex items-center justify-between text-[9px] text-slate-600 font-medium">
+                  <div className="flex items-center justify-between text-[9px] text-[#77808C] font-medium">
                     <span>{itineraryDay.items.length} acts</span>
                     {dayCost > 0 && (
-                      <span className="font-bold text-emerald-700 hidden sm:inline">
+                      <span className="font-bold text-[#4D5D4C] hidden sm:inline">
                         {formatAmount(dayCost, currency)}
                       </span>
                     )}
@@ -217,7 +217,7 @@ export function TripCalendar({
 
               {/* Start / End Labels */}
               {isStartDay && (
-                <div className="text-[9px] font-extrabold text-blue-700 uppercase tracking-tighter text-center">
+                <div className="text-[9px] font-extrabold text-[#14243A] uppercase tracking-tighter text-center">
                   Start
                 </div>
               )}
@@ -232,9 +232,9 @@ export function TripCalendar({
       </div>
 
       {/* Calendar Legend */}
-      <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-[#EAE5DA] text-xs text-[#77808C]">
         <div className="flex items-center gap-1.5">
-          <div className="h-3 w-3 rounded-full bg-primary-600" />
+          <div className="h-3 w-3 rounded-full bg-[#14243A]" />
           <span>Trip Days</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -242,7 +242,7 @@ export function TripCalendar({
           <span>Today</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-primary-600 font-bold">D#</span>
+          <span className="text-[#14243A] font-bold">D#</span>
           <span>Trip Day Number</span>
         </div>
       </div>

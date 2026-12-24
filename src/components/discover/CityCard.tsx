@@ -43,7 +43,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
   return (
     <Card
       noPadding
-      className={`group overflow-hidden flex flex-col justify-between border-slate-200/80 hover:border-primary-300 hover:shadow-lg transition-all duration-300 rounded-2xl bg-white ${className}`}
+      className={`group overflow-hidden flex flex-col justify-between border-[#EAE5DA]/80 hover:border-primary-300 hover:shadow-lg transition-all duration-300 rounded-2xl bg-white ${className}`}
     >
       {/* City Hero Image */}
       <div className="relative h-52 w-full overflow-hidden bg-gradient-to-br from-slate-800 to-slate-900">
@@ -57,7 +57,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
           />
         ) : (
           <div className="h-full w-full flex flex-col items-center justify-center text-slate-300 p-4 text-center">
-            <Compass className="h-12 w-12 text-slate-400/80 mb-2 animate-pulse" />
+            <Compass className="h-12 w-12 text-[#77808C]/80 mb-2 animate-pulse" />
             <span className="text-sm font-semibold tracking-wide uppercase text-slate-300">
               {city.name}
             </span>
@@ -76,8 +76,8 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
 
           <div className="flex items-center gap-1.5">
             {city.timezone && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/90 text-slate-800 backdrop-blur-md shadow-sm">
-                <Globe className="h-3 w-3 text-primary-600" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/90 text-[#252A31] backdrop-blur-md shadow-sm">
+                <Globe className="h-3 w-3 text-[#14243A]" />
                 {city.timezone.split('/')[1]?.replace('_', ' ') || city.timezone}
               </span>
             )}
@@ -87,7 +87,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
               onClick={handleToggleBookmark}
               className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
                 saved
-                  ? 'bg-amber-500 text-white shadow-xs'
+                  ? 'bg-[#C6A66B]/150 text-white shadow-xs'
                   : 'bg-black/40 text-white hover:bg-black/60 border border-white/20'
               }`}
               title={saved ? 'Remove Bookmark' : 'Bookmark Destination'}
@@ -112,13 +112,13 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
       {/* Card Body */}
       <div className="p-4 flex-1 flex flex-col justify-between gap-4">
         {/* Description */}
-        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-[#77808C] line-clamp-2 leading-relaxed">
           {city.description || `Discover the iconic culture, attractions, and sights of ${city.name}, ${city.country}.`}
         </p>
 
         {/* Coordinates / Meta info */}
         {(city.latitude || city.longitude) && (
-          <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
+          <div className="flex items-center gap-2 text-[11px] text-[#77808C] font-mono">
             <span>
               {city.latitude ? `${parseFloat(city.latitude).toFixed(2)}°N` : ''}
               {city.longitude ? `, ${parseFloat(city.longitude).toFixed(2)}°E` : ''}
@@ -127,14 +127,14 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
         )}
 
         {/* Actions */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between gap-2">
           {onAddToTrip ? (
             <Button
               type="button"
               variant="secondary"
               size="sm"
               onClick={() => onAddToTrip(city)}
-              className="flex-1 text-xs font-semibold h-9 rounded-xl border-slate-200 hover:bg-primary-50 hover:text-primary-700 hover:border-primary-200 transition-colors"
+              className="flex-1 text-xs font-semibold h-9 rounded-xl border-[#EAE5DA] hover:bg-[#F8F6F1] hover:text-[#263F5B] hover:border-primary-200 transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
               Add to Trip

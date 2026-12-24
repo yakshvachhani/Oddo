@@ -16,13 +16,10 @@ const SAMPLE_TRIP: Trip = {
   destinations: [
     {
       id: 'dest-1',
-      name: 'Tokyo',
+      city: 'Tokyo',
       country: 'Japan',
-      lat: 35.6762,
-      lng: 139.6503,
-      arrivalDate: '2026-04-10',
-      departureDate: '2026-04-14',
-      currency: 'JPY',
+      countryCode: 'JP',
+      coordinates: { lat: 35.6762, lng: 139.6503 },
     },
   ],
   members: [
@@ -45,18 +42,18 @@ export default function TripFinanceAndDocsPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <nav className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <span className="text-base font-bold text-slate-900">GlobeTrotter</span>
+      <nav className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EAE5DA] bg-white px-4 py-3 shadow-sm">
+        <span className="text-base font-bold text-[#14243A]">GlobeTrotter</span>
         <div className="flex flex-wrap items-center gap-3 text-sm font-medium">
-          <a href="/dashboard" className="text-slate-600 hover:text-slate-900">
+          <a href="/dashboard" className="text-[#77808C] hover:text-[#14243A]">
             Dashboard
           </a>
-          <a href="/trips" className="text-slate-600 hover:text-slate-900">
+          <a href="/trips" className="text-[#77808C] hover:text-[#14243A]">
             My Trips
           </a>
           <a
             href="/login"
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-800"
+            className="rounded-lg bg-[#14243A] px-3 py-1.5 text-white hover:bg-slate-800"
           >
             Login / Account
           </a>
@@ -64,20 +61,20 @@ export default function TripFinanceAndDocsPage({
       </nav>
 
       <header className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">{trip.title}</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-[#14243A]">{trip.title}</h1>
+        <p className="text-sm text-[#77808C]">
           {trip.startDate} to {trip.endDate} • Home Currency: {trip.homeCurrency}
         </p>
       </header>
 
-      <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-[#EAE5DA] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('planner')}
           className={`rounded-lg px-4 py-2 text-sm font-medium ${
             activeTab === 'planner'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'bg-[#14243A] text-white'
+              : 'bg-[#F1EDE4] text-[#252A31] hover:bg-slate-200'
           }`}
         >
           Itinerary, Maps & AI
@@ -87,8 +84,8 @@ export default function TripFinanceAndDocsPage({
           onClick={() => setActiveTab('budget')}
           className={`rounded-lg px-4 py-2 text-sm font-medium ${
             activeTab === 'budget'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'bg-[#14243A] text-white'
+              : 'bg-[#F1EDE4] text-[#252A31] hover:bg-slate-200'
           }`}
         >
           Budget & Expenses
@@ -98,8 +95,8 @@ export default function TripFinanceAndDocsPage({
           onClick={() => setActiveTab('bookings')}
           className={`rounded-lg px-4 py-2 text-sm font-medium ${
             activeTab === 'bookings'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'bg-[#14243A] text-white'
+              : 'bg-[#F1EDE4] text-[#252A31] hover:bg-slate-200'
           }`}
         >
           Bookings & Docs
@@ -109,8 +106,8 @@ export default function TripFinanceAndDocsPage({
           onClick={() => setActiveTab('collaboration')}
           className={`rounded-lg px-4 py-2 text-sm font-medium ${
             activeTab === 'collaboration'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'bg-[#14243A] text-white'
+              : 'bg-[#F1EDE4] text-[#252A31] hover:bg-slate-200'
           }`}
         >
           Collaboration & Journal

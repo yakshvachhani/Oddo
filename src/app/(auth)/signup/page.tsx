@@ -1,146 +1,189 @@
 'use client'
 
-// ============================================================
-// Signup Page
-// Route: /signup
-// Owner: Dhanvi / Yaksh
-// ============================================================
-
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Compass, Sparkles, AlertCircle, ArrowRight, Lock, Mail, User } from 'lucide-react'
+import { User, Mail, Lock, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { signUpSchema } from '@/lib/validation/user.schema'
+import { AuthShell, GoogleIcon, AppleIcon } from '@/components/auth/AuthShell'
 
 export default function SignupPage() {
   const router = useRouter()
-  const { signup } = useAuth()
+  const { signup, loginWithOAuth } = useAuth()
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [serverError, setServerError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [verificationSent, setVerificationSent] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [oauthLoading, setOauthLoading] = useState<'google' | 'apple' | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setErrors({})
-    setServerError(null)
-
-    const result = signUpSchema.safeParse({
-      fullName: fullName.trim(),
-      email: email.trim(),
-      password,
-    })
-
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {}
-      result.error.errors.forEach((err) => {
-        if (err.path[0]) fieldErrors[err.path[0].toString()] = err.message
-      })
-      setErrors(fieldErrors)
-      return
-    }
-
+    setError(null)
     setIsLoading(true)
 
     try {
-      await signup({
+      const data = await signup({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
       })
-      router.push('/dashboard')
-    } catch (err: any) {
-      setServerError(err.message || 'Failed to create account. Please try again.')
+
+      if (data.session) {
+        router.push('/dashboard')
+      } else {
+        setVerificationSent(true)
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Could not create account.'
+      setError(message)
     } finally {
       setIsLoading(false)
     }
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
-        <Link href="/" className="inline-flex items-center gap-2.5 font-black text-2xl text-primary-600">
-          <div className="h-10 w-10 rounded-2xl bg-primary-600 text-white flex items-center justify-center shadow-md">
-            <Compass className="h-6 w-6" />
+  const handleOAuth = async (provider: 'google' | 'apple') => {
+    setError(null)
+    setOauthLoading(provider)
+    try {
+      await loginWithOAuth(provider, '/dashboard')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : `Could not sign up with ${provider}.`
+      setError(message)
+      setOauthLoading(null)
+    }
+  }
+
+  if (verificationSent) {
+    return (
+      <AuthShell
+        title="Verify Your Email"
+        subtitle="One final step before your journey begins."
+      >
+        <div className="rounded-xl bg-[#879786]/15 border border-[#879786]/30 p-5 text-center space-y-3">
+          <div className="mx-auto h-11 w-11 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-[#6D7D6C]">
+            <CheckCircle2 className="h-6 w-6" />
           </div>
-          <span>GlobeTrotter</span>
-        </Link>
-        <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-          Create your account
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500">
-          Start planning your personalized travel adventures today
-        </p>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 sm:px-10 rounded-3xl border border-slate-200 shadow-xl space-y-6">
-          {serverError && (
-            <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{serverError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="Full Name"
-              type="text"
-              placeholder="e.g. Dhruv Sharma"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              error={errors.fullName}
-              leftIcon={<User className="h-4 w-4" />}
-              required
-            />
-
-            <Input
-              label="Email Address"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={errors.email}
-              leftIcon={<Mail className="h-4 w-4" />}
-              required
-            />
-
-            <Input
-              label="Password (min 8 characters)"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={errors.password}
-              leftIcon={<Lock className="h-4 w-4" />}
-              required
-            />
-
-            <Button
-              type="submit"
-              variant="primary"
-              isLoading={isLoading}
-              className="w-full font-bold h-11 shadow-md shadow-primary-500/20"
-            >
-              <Sparkles className="h-4 w-4 mr-1.5" />
-              <span>Create Free Account</span>
-            </Button>
-          </form>
-
-          <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
-            Already have an account?{' '}
-            <Link href="/login" className="font-bold text-primary-600 hover:text-primary-700">
-              Sign in
-            </Link>
-          </div>
+          <p className="text-sm font-semibold text-[#14243A]">Verification link sent</p>
+          <p className="text-xs text-[#77808C] leading-relaxed">
+            We&apos;ve sent a confirmation email to <span className="font-semibold text-[#14243A]">{email}</span>. Click the link inside to activate your account.
+          </p>
         </div>
+
+        <Link href="/login" className="block">
+          <Button variant="primary" size="lg" className="w-full font-semibold">
+            Return to Sign In
+          </Button>
+        </Link>
+      </AuthShell>
+    )
+  }
+
+  return (
+    <AuthShell
+      title="Begin Your Journey"
+      subtitle="Create your GlobeTrotter account to curate bespoke travel plans."
+    >
+      {error && (
+        <div className="flex items-start gap-2.5 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-800">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* OAuth Providers */}
+      <div className="grid grid-cols-2 gap-3">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => handleOAuth('google')}
+          isLoading={oauthLoading === 'google'}
+          disabled={isLoading || oauthLoading !== null}
+          className="w-full font-medium"
+        >
+          {oauthLoading !== 'google' && <GoogleIcon />}
+          <span>Google</span>
+        </Button>
+
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => handleOAuth('apple')}
+          isLoading={oauthLoading === 'apple'}
+          disabled={isLoading || oauthLoading !== null}
+          className="w-full font-medium"
+        >
+          {oauthLoading !== 'apple' && <AppleIcon />}
+          <span>Apple</span>
+        </Button>
       </div>
-    </div>
+
+      <div className="relative flex items-center py-1">
+        <div className="flex-grow border-t border-[#EAE5DA]" />
+        <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#77808C] font-medium">
+          Or register with email
+        </span>
+        <div className="flex-grow border-t border-[#EAE5DA]" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Full Name"
+          type="text"
+          required
+          autoComplete="name"
+          placeholder="Elena Vance"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          leftIcon={<User className="h-4 w-4" />}
+        />
+
+        <Input
+          label="Email Address"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          leftIcon={<Mail className="h-4 w-4" />}
+        />
+
+        <Input
+          label="Password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          placeholder="Minimum 8 characters"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          leftIcon={<Lock className="h-4 w-4" />}
+        />
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          isLoading={isLoading}
+          disabled={oauthLoading !== null}
+          className="w-full font-semibold"
+        >
+          <span>Create Account</span>
+          <ArrowRight className="h-4 w-4 text-[#C6A66B]" />
+        </Button>
+      </form>
+
+      <p className="text-center text-xs text-[#77808C]">
+        Already have an account?{' '}
+        <Link href="/login" className="font-semibold text-[#14243A] hover:text-[#263F5B] underline underline-offset-4">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   )
 }

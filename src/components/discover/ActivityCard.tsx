@@ -77,10 +77,10 @@ export function ActivityCard({
   return (
     <Card
       noPadding
-      className={`group overflow-hidden flex flex-col justify-between border-slate-200/90 hover:border-primary-300 hover:shadow-md transition-all duration-200 rounded-2xl bg-white ${className}`}
+      className={`group overflow-hidden flex flex-col justify-between border-[#EAE5DA]/90 hover:border-primary-300 hover:shadow-md transition-all duration-200 rounded-2xl bg-white ${className}`}
     >
       {/* Activity Image & Header Badge */}
-      <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+      <div className="relative h-44 w-full overflow-hidden bg-[#14243A]">
         {!imageError && activity.imageUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -90,7 +90,7 @@ export function ActivityCard({
             className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
           />
         ) : (
-          <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 p-4 bg-gradient-to-br from-slate-800 to-slate-900">
+          <div className="h-full w-full flex flex-col items-center justify-center text-[#77808C] p-4 bg-gradient-to-br from-slate-800 to-slate-900">
             <CategoryIcon className="h-10 w-10 text-primary-400 mb-1" />
             <span className="text-xs font-semibold text-slate-300 tracking-wider uppercase">
               {activity.category}
@@ -112,7 +112,7 @@ export function ActivityCard({
           </Badge>
 
           {parsedRating && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80 shadow-sm backdrop-blur-md">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#C6A66B]/15 text-amber-900 border border-amber-200/80 shadow-sm backdrop-blur-md">
               <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
               {parsedRating.toFixed(1)}
             </span>
@@ -137,35 +137,35 @@ export function ActivityCard({
           {/* Title */}
           <h4
             onClick={() => onViewDetails?.(activity)}
-            className="text-base font-bold text-slate-900 hover:text-primary-600 cursor-pointer transition-colors line-clamp-1"
+            className="text-base font-bold text-[#14243A] hover:text-[#14243A] cursor-pointer transition-colors line-clamp-1"
           >
             {activity.name}
           </h4>
 
           {/* Address if available */}
           {activity.address && (
-            <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5 line-clamp-1">
-              <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
+            <p className="text-xs text-[#77808C] flex items-center gap-1 mt-0.5 line-clamp-1">
+              <MapPin className="h-3 w-3 text-[#77808C] shrink-0" />
               {activity.address}
             </p>
           )}
 
           {/* Description */}
-          <p className="text-xs text-slate-600 line-clamp-2 mt-1.5 leading-relaxed">
+          <p className="text-xs text-[#77808C] line-clamp-2 mt-1.5 leading-relaxed">
             {activity.description || 'Explore this popular attraction and add it to your travel plans.'}
           </p>
         </div>
 
         {/* Metadata stats bar */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-[#77808C]">
           <div className="flex items-center gap-3">
             {formattedDurationStr && (
-              <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+              <span className="inline-flex items-center gap-1 text-[#77808C] font-medium">
+                <Clock className="h-3.5 w-3.5 text-[#77808C]" />
                 {formattedDurationStr}
               </span>
             )}
-            <span className="text-slate-400 font-medium">
+            <span className="text-[#77808C] font-medium">
               {activity.currency || 'USD'}
             </span>
           </div>
@@ -178,7 +178,7 @@ export function ActivityCard({
                 variant="ghost"
                 size="sm"
                 onClick={() => onViewDetails(activity)}
-                className="h-8 px-2.5 text-xs text-slate-600 hover:text-slate-900"
+                className="h-8 px-2.5 text-xs text-[#77808C] hover:text-[#14243A]"
                 aria-label="Quick view activity details"
               >
                 <Eye className="h-3.5 w-3.5" />

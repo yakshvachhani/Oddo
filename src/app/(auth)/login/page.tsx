@@ -1,154 +1,173 @@
 'use client'
 
-// ============================================================
-// Login Page
-// Route: /login
-// Owner: Dhanvi / Yaksh
-// ============================================================
-
 import React, { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Compass, Sparkles, AlertCircle, ArrowRight, Lock, Mail } from 'lucide-react'
+import { Mail, Lock, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Spinner } from '@/components/ui/Spinner'
-import { signInSchema } from '@/lib/validation/user.schema'
+import { AuthShell, GoogleIcon, AppleIcon } from '@/components/auth/AuthShell'
 
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectTo = searchParams.get('redirectTo') || '/dashboard'
-  const resetSuccess = searchParams.get('reset') === 'success'
+  const { login, loginWithOAuth } = useAuth()
 
-  const { login } = useAuth()
+  const redirectTo = searchParams?.get('redirectTo') || '/dashboard'
+  const callbackError = searchParams?.get('error') === 'auth_callback_failed'
+  const resetSuccess = searchParams?.get('reset') === 'success'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [serverError, setServerError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(
+    callbackError ? 'Authentication could not be completed. Please try again.' : null
+  )
   const [isLoading, setIsLoading] = useState(false)
+  const [oauthLoading, setOauthLoading] = useState<'google' | 'apple' | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setErrors({})
-    setServerError(null)
-
-    const result = signInSchema.safeParse({ email: email.trim(), password })
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {}
-      result.error.errors.forEach((err) => {
-        if (err.path[0]) fieldErrors[err.path[0].toString()] = err.message
-      })
-      setErrors(fieldErrors)
-      return
-    }
-
+    setError(null)
     setIsLoading(true)
 
     try {
       await login({ email: email.trim(), password })
       router.push(redirectTo)
-    } catch (err: any) {
-      setServerError(err.message || 'Invalid email or password. Please try again.')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Invalid email or password.'
+      setError(message)
     } finally {
       setIsLoading(false)
     }
   }
 
+  const handleOAuth = async (provider: 'google' | 'apple') => {
+    setError(null)
+    setOauthLoading(provider)
+    try {
+      await loginWithOAuth(provider, redirectTo)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : `Could not sign in with ${provider}.`
+      setError(message)
+      setOauthLoading(null)
+    }
+  }
+
   return (
-    <div className="bg-white py-8 px-6 sm:px-10 rounded-3xl border border-slate-200 shadow-xl space-y-6">
+    <AuthShell
+      title="Welcome Back"
+      subtitle="Sign in to access your itineraries, budgets, and travel notes."
+    >
       {resetSuccess && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-800">
-          Password reset link verified. Please log in with your new password.
+        <div className="flex items-start gap-2.5 rounded-lg bg-[#879786]/15 border border-[#879786]/30 p-3 text-xs text-[#4D5D4C]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>Your password has been updated. Please sign in with your new credentials.</span>
         </div>
       )}
 
-      {serverError && (
-        <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 flex items-start gap-2">
+      {error && (
+        <div className="flex items-start gap-2.5 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-800">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{serverError}</span>
+          <span>{error}</span>
         </div>
       )}
+
+      {/* OAuth Providers */}
+      <div className="grid grid-cols-2 gap-3">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => handleOAuth('google')}
+          isLoading={oauthLoading === 'google'}
+          disabled={isLoading || oauthLoading !== null}
+          className="w-full font-medium"
+        >
+          {oauthLoading !== 'google' && <GoogleIcon />}
+          <span>Google</span>
+        </Button>
+
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => handleOAuth('apple')}
+          isLoading={oauthLoading === 'apple'}
+          disabled={isLoading || oauthLoading !== null}
+          className="w-full font-medium"
+        >
+          {oauthLoading !== 'apple' && <AppleIcon />}
+          <span>Apple</span>
+        </Button>
+      </div>
+
+      <div className="relative flex items-center py-1">
+        <div className="flex-grow border-t border-[#EAE5DA]" />
+        <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#77808C] font-medium">
+          Or continue with email
+        </span>
+        <div className="flex-grow border-t border-[#EAE5DA]" />
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Email Address"
           type="email"
+          required
+          autoComplete="email"
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          error={errors.email}
           leftIcon={<Mail className="h-4 w-4" />}
-          required
         />
 
-        <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-slate-700">Password</label>
+        <div className="space-y-1.5">
+          <Input
+            label="Password"
+            type="password"
+            required
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            leftIcon={<Lock className="h-4 w-4" />}
+          />
+          <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-xs font-semibold text-primary-600 hover:text-primary-700"
+              className="text-xs font-medium text-[#263F5B] hover:text-[#14243A] transition-colors"
             >
               Forgot password?
             </Link>
           </div>
-          <Input
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={errors.password}
-            leftIcon={<Lock className="h-4 w-4" />}
-            required
-          />
         </div>
 
         <Button
           type="submit"
           variant="primary"
+          size="lg"
           isLoading={isLoading}
-          className="w-full font-bold h-11 shadow-md shadow-primary-500/20"
+          disabled={oauthLoading !== null}
+          className="w-full font-semibold"
         >
           <span>Sign In</span>
-          <ArrowRight className="h-4 w-4 ml-1" />
+          <ArrowRight className="h-4 w-4 text-[#C6A66B]" />
         </Button>
       </form>
 
-      <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
-        Don&apos;t have an account?{' '}
-        <Link href="/signup" className="font-bold text-primary-600 hover:text-primary-700">
-          Sign up free
+      <p className="text-center text-xs text-[#77808C]">
+        New to GlobeTrotter?{' '}
+        <Link href="/signup" className="font-semibold text-[#14243A] hover:text-[#263F5B] underline underline-offset-4">
+          Create an account
         </Link>
-      </div>
-    </div>
+      </p>
+    </AuthShell>
   )
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
-        <Link href="/" className="inline-flex items-center gap-2.5 font-black text-2xl text-primary-600">
-          <div className="h-10 w-10 rounded-2xl bg-primary-600 text-white flex items-center justify-center shadow-md">
-            <Compass className="h-6 w-6" />
-          </div>
-          <span>GlobeTrotter</span>
-        </Link>
-        <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-          Welcome back
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500">
-          Sign in to access your personalized travel itineraries
-        </p>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Suspense fallback={<div className="p-8 text-center"><Spinner size="md" /></div>}>
-          <LoginForm />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense fallback={<div className="min-h-screen bg-[#F8F6F1]" />}>
+      <LoginForm />
+    </Suspense>
   )
 }

@@ -96,15 +96,15 @@ export function AIPlannerPanel({
       {/* Input Form */}
       <form
         onSubmit={handleGenerate}
-        className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+        className="rounded-2xl border border-[#EAE5DA] bg-white p-5 sm:p-6 shadow-sm space-y-4"
       >
         <div className="flex items-center gap-2">
           <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-600 to-primary-600 text-white flex items-center justify-center shadow-sm">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900">AI Itinerary Generator</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-bold text-[#14243A]">AI Itinerary Generator</h3>
+            <p className="text-xs text-[#77808C]">
               Generate structured Morning / Afternoon / Evening plans with cost estimates.
             </p>
           </div>
@@ -112,7 +112,7 @@ export function AIPlannerPanel({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#252A31] mb-1">
               Destination(s) (comma-separated)
             </label>
             <input
@@ -120,12 +120,12 @@ export function AIPlannerPanel({
               value={destInput}
               onChange={(e) => setDestInput(e.target.value)}
               placeholder="e.g. Tokyo, Kyoto"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#252A31] mb-1">
               Duration (1–14 days)
             </label>
             <input
@@ -134,22 +134,22 @@ export function AIPlannerPanel({
               max="14"
               value={durationDays}
               onChange={(e) => setDurationDays(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Budget Tier</label>
-            <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+            <label className="block text-xs font-semibold text-[#252A31] mb-1.5">Budget Tier</label>
+            <div className="grid grid-cols-3 gap-1 bg-[#F1EDE4] p-1 rounded-xl">
               {BUDGET_TIERS.map((tier) => (
                 <button
                   key={tier}
                   type="button"
                   onClick={() => setBudgetTier(tier)}
                   className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                    budgetTier === tier ? 'bg-white text-primary-700 shadow-xs' : 'text-slate-500'
+                    budgetTier === tier ? 'bg-white text-[#263F5B] shadow-xs' : 'text-[#77808C]'
                   }`}
                 >
                   {tier[0] + tier.slice(1).toLowerCase()}
@@ -159,11 +159,11 @@ export function AIPlannerPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Travel Style</label>
+            <label className="block text-xs font-semibold text-[#252A31] mb-1.5">Travel Style</label>
             <select
               value={travelStyle}
               onChange={(e) => setTravelStyle(e.target.value as TravelStyle)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3 py-2 text-sm"
             >
               {TRAVEL_STYLES.map((style) => (
                 <option key={style} value={style}>
@@ -174,11 +174,11 @@ export function AIPlannerPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Group Type</label>
+            <label className="block text-xs font-semibold text-[#252A31] mb-1.5">Group Type</label>
             <select
               value={groupType}
               onChange={(e) => setGroupType(e.target.value as GroupType)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3 py-2 text-sm"
             >
               {GROUP_TYPES.map((g) => (
                 <option key={g} value={g}>
@@ -225,13 +225,13 @@ export function AIPlannerPanel({
           {[1, 2].map((n) => (
             <div
               key={n}
-              className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 animate-pulse"
+              className="rounded-2xl border border-[#EAE5DA] bg-white p-5 space-y-3 animate-pulse"
             >
               <div className="h-5 w-1/3 bg-slate-200 rounded" />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="h-24 bg-slate-100 rounded-xl" />
-                <div className="h-24 bg-slate-100 rounded-xl" />
-                <div className="h-24 bg-slate-100 rounded-xl" />
+                <div className="h-24 bg-[#F1EDE4] rounded-xl" />
+                <div className="h-24 bg-[#F1EDE4] rounded-xl" />
+                <div className="h-24 bg-[#F1EDE4] rounded-xl" />
               </div>
             </div>
           ))}
@@ -244,13 +244,13 @@ export function AIPlannerPanel({
           <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-primary-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="text-lg font-black text-slate-900">{plan.title}</h4>
+                <h4 className="text-lg font-black text-[#14243A]">{plan.title}</h4>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
                   {plan.source === 'LIVE_AI' ? 'Live AI' : 'Smart Engine'}
                 </span>
               </div>
-              <p className="text-xs text-slate-600">{plan.summary}</p>
-              <p className="text-xs font-bold text-emerald-700 inline-flex items-center gap-1 pt-0.5">
+              <p className="text-xs text-[#77808C]">{plan.summary}</p>
+              <p className="text-xs font-bold text-[#4D5D4C] inline-flex items-center gap-1 pt-0.5">
                 <DollarSign className="h-3.5 w-3.5" />
                 Est. Total Activities Cost: ${plan.totalEstimatedCostUsd}
               </p>
@@ -267,7 +267,7 @@ export function AIPlannerPanel({
               <button
                 type="button"
                 onClick={() => handleApply('REPLACE')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14243A] text-white text-xs font-bold hover:bg-[#263F5B] shadow-sm"
               >
                 <Check className="h-4 w-4" />
                 Apply to Trip
@@ -276,8 +276,8 @@ export function AIPlannerPanel({
           </div>
 
           {appliedBanner && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-              <Check className="h-4 w-4 text-emerald-600" />
+            <div className="rounded-xl border border-emerald-200 bg-[#879786]/15 px-4 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+              <Check className="h-4 w-4 text-[#6D7D6C]" />
               {appliedBanner}
             </div>
           )}
@@ -286,14 +286,14 @@ export function AIPlannerPanel({
             {plan.days.map((day) => (
               <div
                 key={day.dayNumber}
-                className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3"
+                className="rounded-2xl border border-[#EAE5DA] bg-white p-4 sm:p-5 shadow-xs space-y-3"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EAE5DA]">
                   <div>
-                    <h5 className="text-sm font-bold text-slate-900">
+                    <h5 className="text-sm font-bold text-[#14243A]">
                       Day {day.dayNumber} — {day.cityLabel}
                     </h5>
-                    <p className="text-[11px] text-slate-500">{day.theme}</p>
+                    <p className="text-[11px] text-[#77808C]">{day.theme}</p>
                   </div>
                 </div>
 
@@ -301,20 +301,20 @@ export function AIPlannerPanel({
                   {day.activities.map((act) => (
                     <div
                       key={act.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 flex flex-col justify-between gap-2"
+                      className="rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/50 p-3 flex flex-col justify-between gap-2"
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-primary-700">
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#263F5B]">
                           <span>{act.slot}</span>
-                          <span className="text-emerald-700">
+                          <span className="text-[#4D5D4C]">
                             {act.estimatedCostUsd > 0 ? `$${act.estimatedCostUsd}` : 'Free'}
                           </span>
                         </div>
-                        <h6 className="text-xs font-bold text-slate-900">{act.title}</h6>
-                        <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-3">
+                        <h6 className="text-xs font-bold text-[#14243A]">{act.title}</h6>
+                        <p className="text-[11px] text-[#77808C] leading-relaxed line-clamp-3">
                           {act.description}
                         </p>
-                        <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                        <div className="flex items-center gap-1 text-[10px] text-[#77808C]">
                           <Clock className="h-3 w-3" />
                           {act.startTime} – {act.endTime}
                         </div>
@@ -323,7 +323,7 @@ export function AIPlannerPanel({
                       <button
                         type="button"
                         onClick={() => onAddSingleActivity(day.dayNumber, act)}
-                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-primary-700 hover:bg-primary-50"
+                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-white border border-[#EAE5DA] text-[11px] font-semibold text-[#263F5B] hover:bg-[#F8F6F1]"
                       >
                         <Plus className="h-3 w-3" />
                         Add to Day {day.dayNumber}

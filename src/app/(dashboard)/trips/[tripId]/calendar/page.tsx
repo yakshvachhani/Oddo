@@ -10,10 +10,13 @@ import React, { useState } from 'react'
 import { useParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
-import { ArrowLeft, CalendarDays, Clock } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock, Download } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { TripCalendar } from '@/components/calendar/TripCalendar'
 import { TimelineView } from '@/components/calendar/TimelineView'
+import { TripHubNav } from '@/components/trips/TripHubNav'
+import { Button } from '@/components/ui/Button'
+import { generateIcsContent, downloadIcsFile } from '@/lib/utils/calendarExport'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -64,24 +67,49 @@ export default function TripCalendarPage() {
       <div className="flex items-center justify-between">
         <Link
           href={`/trips/${tripId}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Trip Overview</span>
         </Link>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
-          <CalendarDays className="h-5 w-5" />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
+            <CalendarDays className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#14243A]">
+              {trip.title} — Calendar & Timeline
+            </h1>
+            <p className="text-xs text-[#77808C] mt-0.5">
+              View your travel dates on a monthly calendar grid and browse a connected chronological timeline.
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">{trip.title} — Calendar & Timeline</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            View your travel dates on a monthly calendar grid and browse a connected chronological timeline.
-          </p>
-        </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            const events = days.map((d) => ({
+              id: d.id,
+              title: `${trip.title} — Day ${d.dayNumber}`,
+              description: d.notes || `${d.items.length} planned activities`,
+              startDate: new Date(d.date),
+              endDate: new Date(new Date(d.date).getTime() + 60 * 60 * 1000),
+            }))
+            const ics = generateIcsContent(trip.title, events)
+            downloadIcsFile(`${trip.title.toLowerCase().replace(/\s+/g, '-')}.ics`, ics)
+          }}
+        >
+          <Download className="h-4 w-4 text-[#C6A66B]" />
+          <span>Export .ics</span>
+        </Button>
       </div>
+
+      <TripHubNav tripId={trip.id} activeTab="calendar" />
 
       <TripCalendar
         days={days}
@@ -96,8 +124,8 @@ export default function TripCalendarPage() {
       />
 
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-          <Clock className="h-5 w-5 text-primary-600" />
+        <h2 className="text-lg font-bold text-[#14243A] flex items-center gap-2">
+          <Clock className="h-5 w-5 text-[#14243A]" />
           <span>Chronological Schedule</span>
         </h2>
         <TimelineView

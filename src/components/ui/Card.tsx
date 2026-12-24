@@ -7,7 +7,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Card({ className = '', noPadding, children, ...props }: CardProps) {
   return (
     <div
-      className={`rounded-xl border border-slate-100 bg-white shadow-sm ${
+      className={`rounded-xl border border-[#EAE5DA] bg-white shadow-luxury ${
         noPadding ? '' : 'p-6'
       } ${className}`}
       {...props}
@@ -27,7 +27,7 @@ export function CardHeader({ className = '', children, ...props }: React.HTMLAtt
 
 export function CardTitle({ className = '', children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={`text-lg font-semibold text-slate-900 ${className}`} {...props}>
+    <h3 className={`text-lg font-semibold text-[#14243A] tracking-tight ${className}`} {...props}>
       {children}
     </h3>
   )
@@ -35,7 +35,7 @@ export function CardTitle({ className = '', children, ...props }: React.HTMLAttr
 
 export function CardDescription({ className = '', children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-sm text-slate-500 ${className}`} {...props}>
+    <p className={`text-sm text-[#77808C] ${className}`} {...props}>
       {children}
     </p>
   )

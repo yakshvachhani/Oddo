@@ -172,23 +172,23 @@ export function ActivitySearch({
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Search & Filter Header Box */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE5DA]/90 shadow-sm space-y-4">
         {/* Main Search Input & Controls */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search activities by name, category, or experience..."
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#14243A] placeholder:text-[#77808C] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-200/60"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77808C] hover:text-[#77808C] p-1 rounded-full hover:bg-slate-200/60"
                 aria-label="Clear search"
               >
                 <X className="h-3.5 w-3.5" />
@@ -199,11 +199,11 @@ export function ActivitySearch({
           {/* Cost Filter */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
               <select
                 value={costFilter}
                 onChange={(e) => setCostFilter(e.target.value as any)}
-                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#252A31] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
               >
                 <option value="ALL">All Costs</option>
                 <option value="FREE">Free Only</option>
@@ -217,11 +217,11 @@ export function ActivitySearch({
           {/* Duration Filter */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
               <select
                 value={durationFilter}
                 onChange={(e) => setDurationFilter(e.target.value as any)}
-                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#252A31] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
               >
                 <option value="ALL">All Durations</option>
                 <option value="SHORT">&lt; 1 hour</option>
@@ -234,11 +234,11 @@ export function ActivitySearch({
           {/* Sort By */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <SlidersHorizontal className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <SlidersHorizontal className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#252A31] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
               >
                 <option value="rating">Top Rated</option>
                 <option value="cost_asc">Cost: Low to High</option>
@@ -261,8 +261,8 @@ export function ActivitySearch({
                 onClick={() => setSelectedCategory(cat.key)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition-all ${
                   isSelected
-                    ? 'bg-primary-600 text-white shadow-sm ring-2 ring-primary-300'
-                    : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-[#14243A] text-white shadow-sm ring-2 ring-primary-300'
+                    : 'bg-[#F1EDE4]/90 text-[#252A31] hover:bg-slate-200'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -273,20 +273,20 @@ export function ActivitySearch({
         </div>
 
         {/* Status bar */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs text-[#77808C] pt-2 border-t border-[#EAE5DA]">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-[#252A31]">
               {isLoading ? 'Loading activities...' : `${filteredAndSortedActivities.length} activities found`}
             </span>
             {hasActiveFilters && (
-              <span className="text-slate-400">• Filtered results</span>
+              <span className="text-[#77808C]">• Filtered results</span>
             )}
           </div>
 
           {hasActiveFilters && (
             <button
               onClick={handleClearFilters}
-              className="text-primary-600 hover:text-primary-800 font-semibold inline-flex items-center gap-1"
+              className="text-[#14243A] hover:text-primary-800 font-semibold inline-flex items-center gap-1"
             >
               <X className="h-3 w-3" />
               Reset all filters

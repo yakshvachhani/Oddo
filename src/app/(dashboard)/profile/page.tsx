@@ -107,23 +107,23 @@ export default function ProfilePage() {
     <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Account & Preferences</h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <h1 className="text-3xl font-black text-[#14243A] tracking-tight">Account & Preferences</h1>
+        <p className="text-sm text-[#77808C] mt-1">
           Manage your personal details, default travel currency, and saved destinations
         </p>
       </div>
 
       {/* Profile Form Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
-          <div className="h-16 w-16 rounded-full bg-primary-600 text-white font-black text-2xl flex items-center justify-center shadow-md">
+      <div className="bg-white rounded-3xl border border-[#EAE5DA] p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex items-center gap-4 pb-6 border-b border-[#EAE5DA]">
+          <div className="h-16 w-16 rounded-full bg-[#14243A] text-white font-black text-2xl flex items-center justify-center shadow-md">
             {fullName ? fullName.charAt(0).toUpperCase() : user?.email?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-[#14243A]">
               {fullName || 'GlobeTrotter Member'}
             </h2>
-            <p className="text-xs text-slate-500">{user?.email}</p>
+            <p className="text-xs text-[#77808C]">{user?.email}</p>
           </div>
         </div>
 
@@ -136,8 +136,8 @@ export default function ProfilePage() {
           )}
 
           {saveSuccess && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
-              <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+            <div className="p-3 bg-[#879786]/15 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
+              <Check className="h-4 w-4 text-[#6D7D6C] shrink-0" />
               <span>Profile preferences updated successfully!</span>
             </div>
           )}
@@ -151,11 +151,11 @@ export default function ProfilePage() {
             />
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-700">Preferred Currency</label>
+              <label className="text-sm font-medium text-[#252A31]">Preferred Currency</label>
               <select
                 value={preferredCurrency}
                 onChange={(e) => setPreferredCurrency(e.target.value as SupportedCurrency)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 {CURRENCIES.map((cur) => (
                   <option key={cur} value={cur}>
@@ -182,7 +182,7 @@ export default function ProfilePage() {
             placeholder="https://..."
           />
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
+          <div className="pt-4 border-t border-[#EAE5DA] flex justify-end">
             <Button variant="primary" type="submit" isLoading={isSaving} className="font-bold">
               <Save className="h-4 w-4 mr-1.5" />
               <span>Save Preferences</span>
@@ -192,14 +192,14 @@ export default function ProfilePage() {
       </div>
 
       {/* Saved Destinations Management */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div className="bg-white rounded-3xl border border-[#EAE5DA] p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex items-center justify-between pb-4 border-b border-[#EAE5DA]">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-[#14243A] flex items-center gap-2">
               <Bookmark className="h-5 w-5 text-amber-500" />
               <span>Bookmarked Destinations</span>
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">Cities saved from Discovery for your future trips</p>
+            <p className="text-xs text-[#77808C] mt-0.5">Cities saved from Discovery for your future trips</p>
           </div>
           <Link href="/discover">
             <Button size="sm" variant="secondary" className="text-xs font-semibold">
@@ -214,10 +214,10 @@ export default function ProfilePage() {
             <Spinner size="md" label="Loading saved destinations..." />
           </div>
         ) : savedDestinations.length === 0 ? (
-          <div className="py-8 text-center bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6">
-            <MapPin className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-            <p className="text-sm font-semibold text-slate-800">No Saved Destinations</p>
-            <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+          <div className="py-8 text-center bg-[#F8F6F1] border border-dashed border-[#EAE5DA] rounded-2xl p-6">
+            <MapPin className="h-8 w-8 text-[#77808C] mx-auto mb-2" />
+            <p className="text-sm font-semibold text-[#252A31]">No Saved Destinations</p>
+            <p className="text-xs text-[#77808C] mt-1 max-w-xs mx-auto">
               Explore cities and click the bookmark icon on any city card to save it here.
             </p>
           </div>
@@ -226,7 +226,7 @@ export default function ProfilePage() {
             {savedDestinations.map((saved) => (
               <div
                 key={saved.id}
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-primary-200 transition-colors gap-3"
+                className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE5DA] hover:border-primary-200 transition-colors gap-3"
               >
                 <Link
                   href={`/discover/${saved.city.id}`}
@@ -237,25 +237,25 @@ export default function ProfilePage() {
                     <img
                       src={saved.city.imageUrl}
                       alt={saved.city.name}
-                      className="h-12 w-12 rounded-xl object-cover border border-slate-200 shrink-0 group-hover:scale-105 transition-transform"
+                      className="h-12 w-12 rounded-xl object-cover border border-[#EAE5DA] shrink-0 group-hover:scale-105 transition-transform"
                     />
                   ) : (
-                    <div className="h-12 w-12 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">
+                    <div className="h-12 w-12 rounded-xl bg-primary-100 text-[#14243A] flex items-center justify-center shrink-0">
                       <MapPin className="h-6 w-6" />
                     </div>
                   )}
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-slate-900 group-hover:text-primary-600 truncate">
+                    <h4 className="text-sm font-bold text-[#14243A] group-hover:text-[#14243A] truncate">
                       {saved.city.name}
                     </h4>
-                    <p className="text-xs text-slate-500 truncate">{saved.city.country}</p>
+                    <p className="text-xs text-[#77808C] truncate">{saved.city.country}</p>
                   </div>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => removeSaved(saved.city.id)}
-                  className="text-slate-400 hover:text-red-600 p-2 rounded-lg transition-colors shrink-0"
+                  className="text-[#77808C] hover:text-red-600 p-2 rounded-lg transition-colors shrink-0"
                   title="Remove from saved"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -293,7 +293,7 @@ export default function ProfilePage() {
         description="Are you absolutely sure? All your trips, saved destinations, and personal travel records will be permanently erased."
         size="sm"
       >
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EAE5DA]">
           <Button
             variant="secondary"
             onClick={() => setIsDeleteDialogOpen(false)}

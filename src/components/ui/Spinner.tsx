@@ -17,13 +17,13 @@ export function Spinner({ size = 'md', className = '', label = 'Loading...' }: S
         className={`
           ${SIZE_CLASSES[size]}
           animate-spin rounded-full
-          border-slate-200 border-t-primary-600
+          border-[#EAE5DA] border-t-primary-600
         `}
         role="status"
         aria-label={label}
       />
       {size === 'lg' && (
-        <p className="text-sm text-slate-500">{label}</p>
+        <p className="text-sm text-[#77808C]">{label}</p>
       )}
     </div>
   )

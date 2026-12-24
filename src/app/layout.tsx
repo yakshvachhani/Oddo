@@ -3,17 +3,17 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default: 'GlobeTrotter — Personalized Travel Planning',
+    default: 'GlobeTrotter — Luxury Travel & Bespoke Itineraries',
     template: '%s | GlobeTrotter',
   },
   description:
-    'Plan your perfect trip with GlobeTrotter. Discover cities, build day-by-day itineraries, track your budget, and share your travel plans.',
-  keywords: ['travel', 'itinerary', 'trip planning', 'travel planner', 'globetrotter'],
+    'Curate your journeys with GlobeTrotter. Discover iconic destinations, craft day-by-day itineraries, manage travel budgets, and share bespoke travel plans.',
+  keywords: ['luxury travel', 'itinerary', 'trip planning', 'travel planner', 'globetrotter'],
   openGraph: {
     type: 'website',
     siteName: 'GlobeTrotter',
-    title: 'GlobeTrotter — Personalized Travel Planning',
-    description: 'Plan your perfect trip, discover cities, build itineraries, and share your adventures.',
+    title: 'GlobeTrotter — Luxury Travel & Bespoke Itineraries',
+    description: 'Curate your journeys, discover iconic destinations, build bespoke itineraries, and share your adventures.',
   },
 }
 
@@ -24,7 +24,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#F8F6F1] text-[#252A31] antialiased">
         {children}
       </body>
     </html>

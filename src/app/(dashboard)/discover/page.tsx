@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { CitySearch } from '@/components/discover/CitySearch'
 import { ActivitySearch } from '@/components/discover/ActivitySearch'
+import { PlacePhotoUpload } from '@/components/places/PlacePhotoUpload'
+import { CommunityReviews } from '@/components/places/CommunityReviews'
 
 export default function DiscoverPage() {
   const [activeTab, setActiveTab] = React.useState<'cities' | 'activities'>('cities')
@@ -22,7 +24,7 @@ export default function DiscoverPage() {
       {/* Hero Banner Section */}
       <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-primary-900 via-slate-900 to-indigo-950 text-white p-8 sm:p-12 border border-slate-800 shadow-lg">
         {/* Subtle decorative circles */}
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 rounded-full bg-primary-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 rounded-full bg-[#F8F6F1]0/10 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 -mb-12 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-3xl space-y-4">
@@ -47,7 +49,7 @@ export default function DiscoverPage() {
             onClick={() => setActiveTab('cities')}
             className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
               activeTab === 'cities'
-                ? 'bg-primary-600 text-white shadow-md shadow-primary-900/30 ring-2 ring-primary-400'
+                ? 'bg-[#14243A] text-white shadow-md shadow-primary-900/30 ring-2 ring-primary-400'
                 : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
             }`}
           >
@@ -59,7 +61,7 @@ export default function DiscoverPage() {
             onClick={() => setActiveTab('activities')}
             className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
               activeTab === 'activities'
-                ? 'bg-primary-600 text-white shadow-md shadow-primary-900/30 ring-2 ring-primary-400'
+                ? 'bg-[#14243A] text-white shadow-md shadow-primary-900/30 ring-2 ring-primary-400'
                 : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
             }`}
           >
@@ -73,8 +75,8 @@ export default function DiscoverPage() {
       {activeTab === 'cities' ? (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Globe className="h-5 w-5 text-primary-600" />
+            <h2 className="text-xl font-bold text-[#14243A] flex items-center gap-2">
+              <Globe className="h-5 w-5 text-[#14243A]" />
               Destinations & Cities
             </h2>
           </div>
@@ -83,14 +85,20 @@ export default function DiscoverPage() {
       ) : (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary-600" />
+            <h2 className="text-xl font-bold text-[#14243A] flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-[#14243A]" />
               Activities & Attractions Worldwide
             </h2>
           </div>
           <ActivitySearch />
         </section>
       )}
+
+      {/* Community Place Photos & Reviews */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+        <PlacePhotoUpload />
+        <CommunityReviews />
+      </section>
     </div>
   )
 }

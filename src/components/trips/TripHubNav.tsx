@@ -1,0 +1,67 @@
+'use client'
+
+import React from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import {
+  Layers,
+  Calendar,
+  MapPin,
+  Wallet,
+  FileText,
+  StickyNote,
+} from 'lucide-react'
+
+interface TripHubNavProps {
+  tripId: string
+  activeTab?: 'itinerary' | 'calendar' | 'map' | 'budget' | 'bookings' | 'notes'
+}
+
+export function TripHubNav({ tripId, activeTab }: TripHubNavProps) {
+  const pathname = usePathname()
+
+  const tabs = [
+    { key: 'itinerary', label: 'Itinerary', href: `/trips/${tripId}/itinerary`, icon: Layers },
+    { key: 'calendar', label: 'Calendar', href: `/trips/${tripId}/calendar`, icon: Calendar },
+    { key: 'map', label: 'Map', href: `/trips/${tripId}?tab=map`, icon: MapPin },
+    { key: 'budget', label: 'Budget & Splits', href: `/trips/${tripId}/budget`, icon: Wallet },
+    { key: 'bookings', label: 'Bookings & Docs', href: `/trips/${tripId}?tab=bookings`, icon: FileText },
+    { key: 'notes', label: 'Notes', href: `/trips/${tripId}?tab=notes`, icon: StickyNote },
+  ] as const
+
+  return (
+    <nav
+      aria-label="Trip sections"
+      className="border-b border-[#EAE5DA] bg-white rounded-xl px-2 sm:px-4 shadow-luxury overflow-x-auto"
+    >
+      <div className="flex items-center gap-1 min-w-max">
+        {tabs.map((tab) => {
+          const Icon = tab.icon
+          const isActive =
+            activeTab === tab.key ||
+            (!activeTab && pathname === tab.href)
+
+          return (
+            <Link
+              key={tab.key}
+              href={tab.href}
+              className={`
+                relative flex items-center gap-2 px-3.5 py-3.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap
+                ${isActive
+                  ? 'text-[#14243A] font-semibold'
+                  : 'text-[#77808C] hover:text-[#14243A]'
+                }
+              `}
+            >
+              <Icon className={`h-4 w-4 ${isActive ? 'text-[#C6A66B]' : 'text-[#77808C]'}`} />
+              <span>{tab.label}</span>
+              {isActive && (
+                <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#C6A66B] rounded-full" />
+              )}
+            </Link>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}

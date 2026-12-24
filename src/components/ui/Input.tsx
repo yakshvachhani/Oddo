@@ -11,18 +11,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className = '', label, error, hint, leftIcon, id, ...props }, ref) => {
     const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-')
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         {label && (
           <label
             htmlFor={inputId}
-            className="text-sm font-medium text-slate-700"
+            className="text-xs font-semibold uppercase tracking-wider text-[#252A31]"
           >
             {label}
           </label>
         )}
         <div className="relative">
           {leftIcon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#77808C]">
               {leftIcon}
             </div>
           )}
@@ -30,25 +30,26 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={`
-              w-full rounded-lg border px-3 py-2 text-sm text-slate-900
-              placeholder:text-slate-400 focus:outline-none focus:ring-2
-              focus:ring-primary-500 focus:border-primary-500
-              disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500
+              w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#252A31]
+              placeholder:text-[#77808C] focus:outline-none focus:ring-2
+              focus:ring-[#263F5B]/25 focus:border-[#263F5B]
+              disabled:cursor-not-allowed disabled:bg-[#F8F6F1] disabled:text-[#77808C]
+              transition-colors
               ${error
-                ? 'border-red-400 focus:ring-red-400'
-                : 'border-slate-300 bg-white'
+                ? 'border-red-500 focus:ring-red-200'
+                : 'border-[#EAE5DA] bg-white'
               }
-              ${leftIcon ? 'pl-9' : ''}
+              ${leftIcon ? 'pl-10' : ''}
               ${className}
             `}
             {...props}
           />
         </div>
         {error && (
-          <p className="text-xs text-red-600">{error}</p>
+          <p className="text-xs text-red-700">{error}</p>
         )}
         {hint && !error && (
-          <p className="text-xs text-slate-500">{hint}</p>
+          <p className="text-xs text-[#77808C]">{hint}</p>
         )}
       </div>
     )
@@ -67,9 +68,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className = '', label, error, hint, id, ...props }, ref) => {
     const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-')
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
+          <label htmlFor={inputId} className="text-xs font-semibold uppercase tracking-wider text-[#252A31]">
             {label}
           </label>
         )}
@@ -77,16 +78,16 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={inputId}
           className={`
-            w-full rounded-lg border px-3 py-2 text-sm text-slate-900
-            placeholder:text-slate-400 focus:outline-none focus:ring-2
-            focus:ring-primary-500 focus:border-primary-500 resize-none
-            ${error ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 bg-white'}
+            w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#252A31]
+            placeholder:text-[#77808C] focus:outline-none focus:ring-2
+            focus:ring-[#263F5B]/25 focus:border-[#263F5B] resize-none transition-colors
+            ${error ? 'border-red-500 focus:ring-red-200' : 'border-[#EAE5DA] bg-white'}
             ${className}
           `}
           {...props}
         />
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
+        {error && <p className="text-xs text-red-700">{error}</p>}
+        {hint && !error && <p className="text-xs text-[#77808C]">{hint}</p>}
       </div>
     )
   }

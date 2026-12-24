@@ -146,7 +146,7 @@ export function InteractiveTripMap({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+    <div className="rounded-2xl border border-[#EAE5DA] bg-white overflow-hidden shadow-sm">
       {/* Interactive Viewport */}
       <div
         className="relative w-full h-[380px] sm:h-[420px] overflow-hidden bg-sky-50 select-none cursor-grab active:cursor-grabbing"
@@ -254,8 +254,8 @@ export function InteractiveTripMap({
                 <span
                   className={`mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm whitespace-nowrap transition-opacity border ${
                     isActive
-                      ? 'bg-slate-900 text-white border-slate-700 opacity-100'
-                      : 'bg-white/95 text-slate-800 border-slate-200 opacity-0 group-hover:opacity-100'
+                      ? 'bg-[#14243A] text-white border-slate-700 opacity-100'
+                      : 'bg-white/95 text-[#252A31] border-[#EAE5DA] opacity-0 group-hover:opacity-100'
                   }`}
                 >
                   {activity.title}
@@ -268,10 +268,10 @@ export function InteractiveTripMap({
         {/* Empty State Overlay */}
         {pinnedActivities.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="bg-white/90 backdrop-blur-xs border border-slate-200 rounded-2xl px-4 py-3 text-center shadow-sm">
-              <MapPin className="h-5 w-5 text-slate-400 mx-auto mb-1" />
-              <p className="text-xs font-semibold text-slate-700">No pinned stops on this day</p>
-              <p className="text-[11px] text-slate-500">
+            <div className="bg-white/90 backdrop-blur-xs border border-[#EAE5DA] rounded-2xl px-4 py-3 text-center shadow-sm">
+              <MapPin className="h-5 w-5 text-[#77808C] mx-auto mb-1" />
+              <p className="text-xs font-semibold text-[#252A31]">No pinned stops on this day</p>
+              <p className="text-[11px] text-[#77808C]">
                 Add a nearby place or apply an AI plan to see pins & routes.
               </p>
             </div>
@@ -284,7 +284,7 @@ export function InteractiveTripMap({
             type="button"
             onClick={() => setZoom((z) => Math.min(17, z + 1))}
             aria-label="Zoom in"
-            className="h-8 w-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:bg-slate-50"
+            className="h-8 w-8 rounded-lg bg-white border border-[#EAE5DA] shadow-sm flex items-center justify-center text-[#252A31] hover:bg-[#F8F6F1]"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -292,7 +292,7 @@ export function InteractiveTripMap({
             type="button"
             onClick={() => setZoom((z) => Math.max(2, z - 1))}
             aria-label="Zoom out"
-            className="h-8 w-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:bg-slate-50"
+            className="h-8 w-8 rounded-lg bg-white border border-[#EAE5DA] shadow-sm flex items-center justify-center text-[#252A31] hover:bg-[#F8F6F1]"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -301,20 +301,20 @@ export function InteractiveTripMap({
             onClick={fitBounds}
             aria-label="Fit all pins"
             title="Fit all pins"
-            className="h-8 w-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-primary-600 hover:bg-primary-50"
+            className="h-8 w-8 rounded-lg bg-white border border-[#EAE5DA] shadow-sm flex items-center justify-center text-[#14243A] hover:bg-[#F8F6F1]"
           >
             <Crosshair className="h-4 w-4" />
           </button>
         </div>
 
         {/* Attribution */}
-        <div className="absolute bottom-2 right-2 z-40 text-[9px] text-slate-600 bg-white/80 px-1.5 py-0.5 rounded">
+        <div className="absolute bottom-2 right-2 z-40 text-[9px] text-[#77808C] bg-white/80 px-1.5 py-0.5 rounded">
           © OpenStreetMap contributors
         </div>
       </div>
 
       {/* Category Color Legend */}
-      <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-600">
+      <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 bg-[#F8F6F1] border-t border-[#EAE5DA] text-[11px] text-[#77808C]">
         {(['HOTEL', 'ATTRACTION', 'RESTAURANT', 'NATURE', 'SHOPPING', 'TRANSIT'] as PlaceCategory[]).map(
           (cat) => (
             <span key={cat} className="inline-flex items-center gap-1.5 font-medium">

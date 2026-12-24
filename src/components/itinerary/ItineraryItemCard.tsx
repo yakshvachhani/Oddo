@@ -94,7 +94,7 @@ export function ItineraryItemCard({
   return (
     <div
       className={`
-        group relative rounded-xl border border-slate-200/80 bg-white shadow-sm hover:shadow-md
+        group relative rounded-xl border border-[#EAE5DA]/80 bg-white shadow-sm hover:shadow-md
         transition-all duration-200 overflow-hidden border-l-4 ${gradientClass}
       `}
     >
@@ -109,52 +109,52 @@ export function ItineraryItemCard({
               </Badge>
 
               {item.activity?.rating && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-[#C6A66B]/15 px-2 py-0.5 rounded-full border border-amber-200/60">
                   <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
                   {parseFloat(item.activity.rating).toFixed(1)}
                 </span>
               )}
             </div>
 
-            <h4 className="text-base font-semibold text-slate-900 leading-snug group-hover:text-primary-600 transition-colors">
+            <h4 className="text-base font-semibold text-[#14243A] leading-snug group-hover:text-[#14243A] transition-colors">
               {item.title}
             </h4>
 
             {item.description && (
-              <p className="mt-1 text-sm text-slate-600 line-clamp-2 leading-relaxed">
+              <p className="mt-1 text-sm text-[#77808C] line-clamp-2 leading-relaxed">
                 {item.description}
               </p>
             )}
 
             {/* Time & Duration & Cost details */}
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-500">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#77808C]">
               {(item.startTime || item.endTime) && (
-                <div className="inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-md text-slate-700 border border-slate-200/60">
+                <div className="inline-flex items-center gap-1.5 bg-[#F8F6F1] px-2.5 py-1 rounded-md text-[#252A31] border border-[#EAE5DA]/60">
                   <Clock className="h-3.5 w-3.5 text-primary-500 shrink-0" />
                   <span>{formatTimeRange(item.startTime, item.endTime)}</span>
                 </div>
               )}
 
               {item.durationMinutes && (
-                <div className="inline-flex items-center gap-1 text-slate-600 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/60">
+                <div className="inline-flex items-center gap-1 text-[#77808C] bg-[#F8F6F1] px-2.5 py-1 rounded-md border border-[#EAE5DA]/60">
                   <span>⏱ {formatDuration(item.durationMinutes)}</span>
                 </div>
               )}
 
               {item.estimatedCost && parseFloat(item.estimatedCost) > 0 ? (
-                <div className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/60 font-semibold">
-                  <DollarSign className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <div className="inline-flex items-center gap-1 text-[#4D5D4C] bg-[#879786]/15 px-2.5 py-1 rounded-md border border-emerald-200/60 font-semibold">
+                  <DollarSign className="h-3.5 w-3.5 text-[#6D7D6C] shrink-0" />
                   <span>{formatAmount(item.estimatedCost, item.currency || currency)}</span>
                 </div>
               ) : (
-                <span className="text-slate-400 text-xs py-1">Free / Included</span>
+                <span className="text-[#77808C] text-xs py-1">Free / Included</span>
               )}
             </div>
 
             {/* Notes */}
             {item.notes && (
-              <div className="mt-2.5 flex items-start gap-1.5 text-xs text-slate-500 bg-amber-50/50 p-2 rounded-lg border border-amber-100/80">
-                <FileText className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="mt-2.5 flex items-start gap-1.5 text-xs text-[#77808C] bg-[#C6A66B]/15/50 p-2 rounded-lg border border-amber-100/80">
+                <FileText className="h-3.5 w-3.5 text-[#A8894F] shrink-0 mt-0.5" />
                 <span className="italic">{item.notes}</span>
               </div>
             )}
@@ -164,14 +164,14 @@ export function ItineraryItemCard({
           {!readOnly && (
             <div className="flex flex-col sm:flex-row items-center gap-1 shrink-0 ml-2">
               {/* Move Up/Down buttons for rock-solid ordering */}
-              <div className="flex sm:flex-col items-center bg-slate-100 rounded-lg p-0.5">
+              <div className="flex sm:flex-col items-center bg-[#F1EDE4] rounded-lg p-0.5">
                 <button
                   type="button"
                   disabled={isFirst}
                   onClick={() => onMoveUp?.(item.id)}
                   title="Move earlier"
                   aria-label="Move item up"
-                  className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                  className="p-1 rounded text-[#77808C] hover:text-[#14243A] hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                 >
                   <ChevronUp className="h-4 w-4" />
                 </button>
@@ -181,7 +181,7 @@ export function ItineraryItemCard({
                   onClick={() => onMoveDown?.(item.id)}
                   title="Move later"
                   aria-label="Move item down"
-                  className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                  className="p-1 rounded text-[#77808C] hover:text-[#14243A] hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
@@ -194,7 +194,7 @@ export function ItineraryItemCard({
                   onClick={() => onEdit(item)}
                   title="Edit item"
                   aria-label="Edit item"
-                  className="p-2 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-primary-50 transition-colors"
+                  className="p-2 rounded-lg text-[#77808C] hover:text-[#14243A] hover:bg-[#F8F6F1] transition-colors"
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>
@@ -207,7 +207,7 @@ export function ItineraryItemCard({
                   onClick={() => setShowDeleteConfirm(true)}
                   title="Delete item"
                   aria-label="Delete item"
-                  className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  className="p-2 rounded-lg text-[#77808C] hover:text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -227,7 +227,7 @@ export function ItineraryItemCard({
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="px-2.5 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-md hover:bg-slate-50"
+                className="px-2.5 py-1 text-xs font-medium text-[#77808C] bg-white border border-[#EAE5DA] rounded-md hover:bg-[#F8F6F1]"
               >
                 Cancel
               </button>

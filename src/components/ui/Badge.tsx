@@ -13,15 +13,15 @@ type BadgeVariant =
   | 'pink'
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default:  'bg-slate-100 text-slate-700',
-  primary:  'bg-blue-100 text-blue-700',
-  success:  'bg-green-100 text-green-700',
-  warning:  'bg-yellow-100 text-yellow-700',
-  danger:   'bg-red-100 text-red-700',
-  purple:   'bg-purple-100 text-purple-700',
-  orange:   'bg-orange-100 text-orange-700',
-  teal:     'bg-teal-100 text-teal-700',
-  pink:     'bg-pink-100 text-pink-700',
+  default:  'bg-[#F8F6F1] text-[#252A31] border border-[#EAE5DA]',
+  primary:  'bg-[#14243A]/10 text-[#14243A] border border-[#14243A]/15',
+  success:  'bg-[#879786]/15 text-[#4D5D4C] border border-[#879786]/25',
+  warning:  'bg-[#C6A66B]/15 text-[#8A6D36] border border-[#C6A66B]/30',
+  danger:   'bg-red-50 text-red-800 border border-red-200',
+  purple:   'bg-[#263F5B]/10 text-[#263F5B] border border-[#263F5B]/20',
+  orange:   'bg-[#C6A66B]/15 text-[#8A6D36] border border-[#C6A66B]/25',
+  teal:     'bg-[#879786]/15 text-[#4D5D4C] border border-[#879786]/25',
+  pink:     'bg-[#F6F0E4] text-[#8A6D36] border border-[#EAE5DA]',
 }
 
 const TRIP_STATUS_VARIANT: Record<TripStatus, BadgeVariant> = {
@@ -67,7 +67,7 @@ export function Badge({
     <span
       className={`
         inline-flex items-center gap-1 rounded-full px-2.5 py-0.5
-        text-xs font-medium ${VARIANT_CLASSES[resolvedVariant]} ${className}
+        text-xs font-medium tracking-wide ${VARIANT_CLASSES[resolvedVariant]} ${className}
       `}
       {...props}
     >

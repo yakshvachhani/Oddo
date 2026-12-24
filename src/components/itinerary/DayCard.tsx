@@ -138,13 +138,13 @@ export function DayCard({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+    <div className="rounded-2xl border border-[#EAE5DA]/90 bg-white shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
       {/* Header Container */}
       <div
         className={`
           flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5
           cursor-pointer select-none transition-colors border-b
-          ${isExpanded ? 'bg-slate-50/70 border-slate-200/80' : 'bg-white border-transparent hover:bg-slate-50/50'}
+          ${isExpanded ? 'bg-[#F8F6F1]/70 border-[#EAE5DA]/80' : 'bg-white border-transparent hover:bg-[#F8F6F1]/50'}
         `}
         onClick={onToggleExpand}
       >
@@ -158,10 +158,10 @@ export function DayCard({
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-[#14243A]">
                 {formatLongDate(day.date)}
               </h3>
-              <span className="hidden sm:inline text-xs text-slate-400 font-medium">
+              <span className="hidden sm:inline text-xs text-[#77808C] font-medium">
                 ({formatDisplayDate(day.date)})
               </span>
             </div>
@@ -169,13 +169,13 @@ export function DayCard({
             {/* City Tag */}
             <div className="mt-1 flex items-center gap-2">
               {day.city ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-200/60">
-                  <MapPin className="h-3 w-3 text-primary-600" />
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#263F5B] bg-[#F8F6F1] px-2.5 py-0.5 rounded-full border border-primary-200/60">
+                  <MapPin className="h-3 w-3 text-[#14243A]" />
                   {day.city.name}, {day.city.country}
                 </span>
               ) : (
                 !readOnly && (
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-400 font-normal">
+                  <span className="inline-flex items-center gap-1 text-xs text-[#77808C] font-normal">
                     <MapPin className="h-3 w-3" />
                     No city assigned
                   </span>
@@ -192,12 +192,12 @@ export function DayCard({
         >
           {/* Day metrics */}
           <div className="flex items-center gap-2 text-xs font-medium">
-            <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200/60">
+            <span className="bg-[#F1EDE4] text-[#252A31] px-2.5 py-1 rounded-lg border border-[#EAE5DA]/60">
               {day.items.length} {day.items.length === 1 ? 'activity' : 'activities'}
             </span>
 
             {dayTotalCost > 0 && (
-              <span className="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg border border-emerald-200/60 font-semibold">
+              <span className="bg-[#879786]/15 text-[#4D5D4C] px-2.5 py-1 rounded-lg border border-emerald-200/60 font-semibold">
                 {formatAmount(dayTotalCost, currency)}
               </span>
             )}
@@ -212,7 +212,7 @@ export function DayCard({
               className="h-8 text-xs font-medium px-2.5"
               title="Assign city to this day"
             >
-              <MapPin className="h-3.5 w-3.5 text-primary-600" />
+              <MapPin className="h-3.5 w-3.5 text-[#14243A]" />
               <span className="hidden md:inline">{day.city ? 'Change City' : 'Set City'}</span>
             </Button>
           )}
@@ -222,7 +222,7 @@ export function DayCard({
             type="button"
             onClick={onToggleExpand}
             aria-label={isExpanded ? 'Collapse day' : 'Expand day'}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-[#77808C] hover:text-[#252A31] hover:bg-slate-200/60 transition-colors"
           >
             {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
           </button>
@@ -233,9 +233,9 @@ export function DayCard({
       {isExpanded && (
         <div className="p-4 sm:p-6 space-y-5 bg-white">
           {/* Notes Section */}
-          <div className="rounded-xl bg-slate-50/80 p-3.5 border border-slate-200/70">
+          <div className="rounded-xl bg-[#F8F6F1]/80 p-3.5 border border-[#EAE5DA]/70">
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#252A31]">
                 <StickyNote className="h-3.5 w-3.5 text-amber-500" />
                 <span>Day Notes & Tips</span>
               </div>
@@ -243,7 +243,7 @@ export function DayCard({
                 <button
                   type="button"
                   onClick={() => setIsEditingNotes(true)}
-                  className="text-xs font-medium text-primary-600 hover:text-primary-700"
+                  className="text-xs font-medium text-[#14243A] hover:text-[#263F5B]"
                 >
                   {day.notes ? 'Edit note' : '+ Add note'}
                 </button>
@@ -258,7 +258,7 @@ export function DayCard({
                   placeholder="e.g. Remember to buy train pass in advance; pack sunscreen..."
                   rows={2}
                   maxLength={500}
-                  className="w-full text-xs rounded-lg border border-slate-300 p-2.5 focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white"
+                  className="w-full text-xs rounded-lg border border-[#EAE5DA] p-2.5 focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -267,7 +267,7 @@ export function DayCard({
                       setNotesText(day.notes || '')
                       setIsEditingNotes(false)
                     }}
-                    className="px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 rounded-md"
+                    className="px-2.5 py-1 text-xs text-[#77808C] hover:bg-slate-200 rounded-md"
                   >
                     Cancel
                   </button>
@@ -283,7 +283,7 @@ export function DayCard({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-600 leading-relaxed italic">
+              <p className="text-xs text-[#77808C] leading-relaxed italic">
                 {day.notes || (readOnly ? 'No notes for this day.' : 'No notes added yet.')}
               </p>
             )}
@@ -292,7 +292,7 @@ export function DayCard({
           {/* Activities List */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#77808C]">
                 Scheduled Activities ({day.items.length})
               </h4>
 
@@ -301,7 +301,7 @@ export function DayCard({
                   variant="secondary"
                   size="sm"
                   onClick={() => onAddActivity(day)}
-                  className="h-8 text-xs font-semibold text-primary-600 border-primary-200 hover:bg-primary-50 px-3"
+                  className="h-8 text-xs font-semibold text-[#14243A] border-primary-200 hover:bg-[#F8F6F1] px-3"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Activity
@@ -310,12 +310,12 @@ export function DayCard({
             </div>
 
             {day.items.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center bg-slate-50/50">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-50 text-primary-600 mb-2">
+              <div className="rounded-xl border border-dashed border-[#EAE5DA] p-8 text-center bg-[#F8F6F1]/50">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F6F1] text-[#14243A] mb-2">
                   <Sparkles className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-semibold text-slate-800">No activities scheduled yet</p>
-                <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+                <p className="text-sm font-semibold text-[#252A31]">No activities scheduled yet</p>
+                <p className="text-xs text-[#77808C] mt-1 max-w-xs mx-auto">
                   Start building your itinerary for Day {day.dayNumber} by searching activities or adding a custom spot.
                 </p>
                 {!readOnly && (
@@ -362,13 +362,13 @@ export function DayCard({
         <div className="space-y-4">
           {/* Search bar */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
             <input
               type="text"
               value={citySearchQuery}
               onChange={(e) => handleCitySearch(e.target.value)}
               placeholder="Search cities (e.g. Tokyo, Paris, Rome, Mumbai)..."
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary-500 focus:outline-none"
+              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-[#EAE5DA] focus:ring-2 focus:ring-primary-500 focus:outline-none"
             />
           </div>
 
@@ -387,9 +387,9 @@ export function DayCard({
           {/* Cities List */}
           <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
             {isSearchingCities ? (
-              <div className="py-8 text-center text-xs text-slate-500">Searching cities...</div>
+              <div className="py-8 text-center text-xs text-[#77808C]">Searching cities...</div>
             ) : availableCities.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-500">
+              <div className="py-8 text-center text-xs text-[#77808C]">
                 No cities found matching &quot;{citySearchQuery}&quot;
               </div>
             ) : (
@@ -404,8 +404,8 @@ export function DayCard({
                       w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all
                       ${
                         isSelected
-                          ? 'border-primary-500 bg-primary-50/60 ring-2 ring-primary-500/20'
-                          : 'border-slate-200 hover:border-primary-300 hover:bg-slate-50'
+                          ? 'border-[#263F5B] bg-[#F8F6F1]/60 ring-2 ring-primary-500/20'
+                          : 'border-[#EAE5DA] hover:border-primary-300 hover:bg-[#F8F6F1]'
                       }
                     `}
                   >
@@ -415,21 +415,21 @@ export function DayCard({
                         <img
                           src={city.imageUrl}
                           alt={city.name}
-                          className="h-10 w-10 rounded-lg object-cover shrink-0 border border-slate-200"
+                          className="h-10 w-10 rounded-lg object-cover shrink-0 border border-[#EAE5DA]"
                         />
                       ) : (
-                        <div className="h-10 w-10 rounded-lg bg-primary-100 text-primary-700 font-bold flex items-center justify-center text-sm shrink-0">
+                        <div className="h-10 w-10 rounded-lg bg-primary-100 text-[#263F5B] font-bold flex items-center justify-center text-sm shrink-0">
                           {city.name.charAt(0)}
                         </div>
                       )}
                       <div>
-                        <h4 className="text-sm font-semibold text-slate-900">{city.name}</h4>
-                        <p className="text-xs text-slate-500">{city.country}</p>
+                        <h4 className="text-sm font-semibold text-[#14243A]">{city.name}</h4>
+                        <p className="text-xs text-[#77808C]">{city.country}</p>
                       </div>
                     </div>
 
                     {isSelected && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-primary-600 bg-white px-2.5 py-1 rounded-full border border-primary-200 shadow-sm">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-[#14243A] bg-white px-2.5 py-1 rounded-full border border-primary-200 shadow-sm">
                         <Check className="h-3.5 w-3.5" />
                         Selected
                       </span>

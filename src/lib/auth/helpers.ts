@@ -50,6 +50,22 @@ export async function requireAuth(
     throw new ApiError(401, 'Authentication required. Please log in.')
   }
 
+  // Ensure the authenticated Supabase user has a corresponding row in Prisma `users`
+  await prisma.user.upsert({
+    where: { id: user.id },
+    update: {},
+    create: {
+      id: user.id,
+      email: user.email ?? `${user.id}@placeholder.local`,
+      fullName:
+        (user.user_metadata?.full_name as string | undefined) ??
+        (user.user_metadata?.name as string | undefined) ??
+        user.email?.split('@')[0] ??
+        'Traveler',
+      avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
+    },
+  })
+
   return { userId: user.id }
 }
 

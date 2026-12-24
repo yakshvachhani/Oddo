@@ -207,50 +207,50 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#14243A] text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2 animate-bounce">
           <Sparkles className="h-4 w-4 text-amber-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Overview & Controls Banner */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+      <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Left: Summary Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Trip Length</span>
-              <p className="text-lg font-bold text-slate-900 mt-0.5">{days.length} Days</p>
+            <div className="bg-[#F8F6F1] p-3 rounded-xl border border-[#EAE5DA]/60">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77808C]">Trip Length</span>
+              <p className="text-lg font-bold text-[#14243A] mt-0.5">{days.length} Days</p>
             </div>
 
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Activities</span>
-              <p className="text-lg font-bold text-primary-600 mt-0.5">{totalActivities} Planned</p>
+            <div className="bg-[#F8F6F1] p-3 rounded-xl border border-[#EAE5DA]/60">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77808C]">Activities</span>
+              <p className="text-lg font-bold text-[#14243A] mt-0.5">{totalActivities} Planned</p>
             </div>
 
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Destinations</span>
-              <p className="text-lg font-bold text-slate-900 mt-0.5">
+            <div className="bg-[#F8F6F1] p-3 rounded-xl border border-[#EAE5DA]/60">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77808C]">Destinations</span>
+              <p className="text-lg font-bold text-[#14243A] mt-0.5">
                 {citiesVisited.length > 0 ? `${citiesVisited.length} Cities` : 'None assigned'}
               </p>
             </div>
 
-            <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
+            <div className="bg-[#879786]/15/60 p-3 rounded-xl border border-emerald-200/60">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Est. Activity Cost</span>
-              <p className="text-lg font-bold text-emerald-700 mt-0.5">{formatAmount(totalEstimatedCost, currency)}</p>
+              <p className="text-lg font-bold text-[#4D5D4C] mt-0.5">{formatAmount(totalEstimatedCost, currency)}</p>
             </div>
           </div>
 
           {/* Right: Quick Tools */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 sm:w-60">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter activities..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#EAE5DA] focus:ring-2 focus:ring-primary-500 focus:outline-none bg-white"
               />
             </div>
 
@@ -283,10 +283,10 @@ export function ItineraryBuilder({ tripId, currency = 'USD' }: ItineraryBuilderP
       {/* Days List */}
       <div className="space-y-4">
         {filteredDays.length === 0 ? (
-          <div className="py-16 text-center bg-white rounded-2xl border border-slate-200 p-6">
+          <div className="py-16 text-center bg-white rounded-2xl border border-[#EAE5DA] p-6">
             <Search className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-            <h3 className="text-sm font-semibold text-slate-800">No activities match &quot;{searchQuery}&quot;</h3>
-            <p className="text-xs text-slate-500 mt-1">Clear your search filter to see all days and activities.</p>
+            <h3 className="text-sm font-semibold text-[#252A31]">No activities match &quot;{searchQuery}&quot;</h3>
+            <p className="text-xs text-[#77808C] mt-1">Clear your search filter to see all days and activities.</p>
             <Button
               variant="secondary"
               size="sm"

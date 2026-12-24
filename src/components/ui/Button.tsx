@@ -1,26 +1,26 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 
-// ── Install cva note: add `class-variance-authority` to package.json ──
-
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#263F5B] focus:ring-offset-2 focus:ring-offset-[#F8F6F1] disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
         primary:
-          'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800',
+          'bg-[#14243A] text-white hover:bg-[#263F5B] active:bg-[#0E1A2A] shadow-sm',
         secondary:
-          'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 active:bg-slate-100',
+          'bg-white text-[#252A31] border border-[#EAE5DA] hover:bg-[#F8F6F1] hover:border-[#D4CBB8] active:bg-[#F1EDE4]',
+        accent:
+          'bg-[#C6A66B] text-[#14243A] hover:bg-[#B89658] active:bg-[#A8894F] font-semibold shadow-sm',
         ghost:
-          'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+          'text-[#252A31] hover:bg-[#F1EDE4] hover:text-[#14243A]',
         danger:
-          'bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
+          'bg-red-700 text-white hover:bg-red-800 active:bg-red-900',
         link:
-          'text-primary-600 underline-offset-4 hover:underline p-0 h-auto',
+          'text-[#263F5B] underline-offset-4 hover:underline hover:text-[#14243A] p-0 h-auto',
       },
       size: {
-        sm:  'h-8  px-3 text-sm',
+        sm:  'h-8  px-3 text-xs tracking-wide',
         md:  'h-10 px-4 text-sm',
         lg:  'h-12 px-6 text-base',
         icon: 'h-10 w-10',

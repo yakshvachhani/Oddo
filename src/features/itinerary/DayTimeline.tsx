@@ -57,10 +57,10 @@ const SLOT_ICONS: Record<TimeSlot, typeof Sun> = {
 const CATEGORY_COLORS: Record<PlaceCategory, string> = {
   HOTEL: 'bg-indigo-100 text-indigo-700 border-indigo-200',
   RESTAURANT: 'bg-amber-100 text-amber-800 border-amber-200',
-  ATTRACTION: 'bg-blue-100 text-blue-700 border-blue-200',
-  TRANSIT: 'bg-slate-200 text-slate-700 border-slate-300',
+  ATTRACTION: 'bg-blue-100 text-[#14243A] border-blue-200',
+  TRANSIT: 'bg-slate-200 text-[#252A31] border-[#EAE5DA]',
   SHOPPING: 'bg-pink-100 text-pink-700 border-pink-200',
-  NATURE: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  NATURE: 'bg-emerald-100 text-[#4D5D4C] border-emerald-200',
   OTHER: 'bg-gray-100 text-gray-700 border-gray-200',
 }
 
@@ -155,7 +155,7 @@ export function DayTimeline({
 
   if (!activeDay) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-dashed border-[#EAE5DA] bg-white p-10 text-center text-sm text-[#77808C]">
         No itinerary days yet. Create a trip to start planning!
       </div>
     )
@@ -214,14 +214,14 @@ export function DayTimeline({
               }}
               className={`shrink-0 px-3.5 py-2 rounded-xl border text-left transition-all ${
                 isDropTarget
-                  ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-300'
+                  ? 'border-emerald-500 bg-[#879786]/15 ring-2 ring-emerald-300'
                   : isActive
-                  ? 'border-primary-600 bg-primary-600 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-primary-300'
+                  ? 'border-[#14243A] bg-[#14243A] text-white shadow-sm'
+                  : 'border-[#EAE5DA] bg-white text-[#252A31] hover:border-primary-300'
               }`}
             >
               <div className="text-xs font-bold leading-tight">Day {day.dayNumber}</div>
-              <div className={`text-[10px] ${isActive ? 'text-primary-100' : 'text-slate-400'}`}>
+              <div className={`text-[10px] ${isActive ? 'text-primary-100' : 'text-[#77808C]'}`}>
                 {day.cityLabel || day.date} · {day.activities.length} stops
               </div>
             </button>
@@ -230,12 +230,12 @@ export function DayTimeline({
       </div>
 
       {/* Drag Hint */}
-      <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
+      <div className="flex items-center justify-between text-[11px] text-[#77808C] px-1">
         <span className="inline-flex items-center gap-1">
           <ArrowRightLeft className="h-3.5 w-3.5 text-primary-500" />
           Drag activities to reorder slots or drop onto another Day tab to move across days.
         </span>
-        <span className="font-medium text-slate-600">{activeDay.date}</span>
+        <span className="font-medium text-[#77808C]">{activeDay.date}</span>
       </div>
 
       {/* Morning / Afternoon / Evening Sections */}
@@ -263,24 +263,24 @@ export function DayTimeline({
               }}
               className={`rounded-2xl border bg-white p-4 transition-all ${
                 isDropZoneActive
-                  ? 'border-primary-500 bg-primary-50/40 ring-2 ring-primary-200'
-                  : 'border-slate-200 shadow-xs'
+                  ? 'border-[#263F5B] bg-[#F8F6F1]/40 ring-2 ring-primary-200'
+                  : 'border-[#EAE5DA] shadow-xs'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EAE5DA]">
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                  <div className="h-8 w-8 rounded-lg bg-[#F1EDE4] text-[#252A31] flex items-center justify-center">
                     <SlotIcon className="h-4 w-4 text-amber-500" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">{meta.label}</h3>
-                    <p className="text-[11px] text-slate-400">{meta.rangeLabel}</p>
+                    <h3 className="text-sm font-bold text-[#14243A]">{meta.label}</h3>
+                    <p className="text-[11px] text-[#77808C]">{meta.rangeLabel}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => openAddModal(slot)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:bg-primary-50 px-2.5 py-1.5 rounded-lg border border-primary-200/70"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#14243A] hover:bg-[#F8F6F1] px-2.5 py-1.5 rounded-lg border border-primary-200/70"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Stop
@@ -288,7 +288,7 @@ export function DayTimeline({
               </div>
 
               {slotItems.length === 0 ? (
-                <div className="py-5 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl mt-3">
+                <div className="py-5 text-center text-xs text-[#77808C] border border-dashed border-[#EAE5DA] rounded-xl mt-3">
                   Drop an activity here or click &quot;Add Stop&quot; for {meta.label.toLowerCase()}.
                 </div>
               ) : (
@@ -319,12 +319,12 @@ export function DayTimeline({
                         onClick={() => onSelectActivity(act.id)}
                         className={`group rounded-xl border p-3 flex items-start gap-2.5 cursor-pointer transition-all ${
                           isHighlighted
-                            ? 'border-primary-600 bg-primary-50/70 ring-2 ring-primary-200 shadow-sm'
-                            : 'border-slate-200 bg-slate-50/40 hover:border-primary-300 hover:bg-white'
+                            ? 'border-[#14243A] bg-[#F8F6F1]/70 ring-2 ring-primary-200 shadow-sm'
+                            : 'border-[#EAE5DA] bg-[#F8F6F1]/40 hover:border-primary-300 hover:bg-white'
                         }`}
                       >
                         <span
-                          className="mt-0.5 text-slate-300 group-hover:text-slate-500 cursor-grab shrink-0"
+                          className="mt-0.5 text-slate-300 group-hover:text-[#77808C] cursor-grab shrink-0"
                           title="Drag to reorder"
                         >
                           <GripVertical className="h-4 w-4" />
@@ -333,31 +333,31 @@ export function DayTimeline({
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
+                              <span className="text-[10px] font-bold text-[#77808C] bg-white px-1.5 py-0.5 rounded border border-[#EAE5DA] shrink-0">
                                 #{act.sortOrder + 1}
                               </span>
-                              <h4 className="text-sm font-bold text-slate-900 truncate">
+                              <h4 className="text-sm font-bold text-[#14243A] truncate">
                                 {act.title}
                               </h4>
                             </div>
 
-                            <span className="text-xs font-semibold text-emerald-700 shrink-0">
+                            <span className="text-xs font-semibold text-[#4D5D4C] shrink-0">
                               {act.estimatedCostUsd > 0 ? `$${act.estimatedCostUsd}` : 'Free'}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#77808C]">
                             <span
                               className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${CATEGORY_COLORS[act.category]}`}
                             >
                               {act.category}
                             </span>
-                            <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#77808C]">
                               <Clock className="h-3 w-3 text-primary-500" />
                               {act.startTime} – {act.endTime} ({act.durationMinutes}m)
                             </span>
                             {act.coordinates && (
-                              <span className="inline-flex items-center gap-0.5 text-slate-400">
+                              <span className="inline-flex items-center gap-0.5 text-[#77808C]">
                                 <MapPin className="h-3 w-3" />
                                 Pinned
                               </span>
@@ -365,7 +365,7 @@ export function DayTimeline({
                           </div>
 
                           {act.notes && (
-                            <p className="text-[11px] italic text-slate-500 line-clamp-1">
+                            <p className="text-[11px] italic text-[#77808C] line-clamp-1">
                               Note: {act.notes}
                             </p>
                           )}
@@ -379,7 +379,7 @@ export function DayTimeline({
                             type="button"
                             onClick={() => openEditModal(act)}
                             aria-label={`Edit ${act.title}`}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50"
+                            className="p-1.5 rounded-lg text-[#77808C] hover:text-[#14243A] hover:bg-[#F8F6F1]"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
@@ -387,7 +387,7 @@ export function DayTimeline({
                             type="button"
                             onClick={() => onDeleteActivity(activeDay.id, act.id)}
                             aria-label={`Delete ${act.title}`}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
+                            className="p-1.5 rounded-lg text-[#77808C] hover:text-red-600 hover:bg-red-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -405,19 +405,19 @@ export function DayTimeline({
       {/* Inline Activity Editor Modal */}
       {editorOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14243A]/50 p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-              <h3 className="text-base font-bold text-slate-900">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#EAE5DA] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#EAE5DA]">
+              <h3 className="text-base font-bold text-[#14243A]">
                 {editingActivity ? 'Edit Activity' : `Add ${SLOT_META[editorSlot].label} Activity`}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700"
+                className="p-1 rounded-lg text-[#77808C] hover:text-[#252A31]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -425,24 +425,24 @@ export function DayTimeline({
 
             <form onSubmit={handleSaveEditor} className="p-5 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Title *</label>
+                <label className="block text-xs font-semibold text-[#252A31] mb-1">Title *</label>
                 <input
                   type="text"
                   required
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g. Coffee & pastry walk"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
+                  <label className="block text-xs font-semibold text-[#252A31] mb-1">Time Slot</label>
                   <select
                     value={editorSlot}
                     onChange={(e) => setEditorSlot(e.target.value as TimeSlot)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3 py-2 text-sm"
                   >
                     {TIME_SLOTS.map((s) => (
                       <option key={s} value={s}>
@@ -452,11 +452,11 @@ export function DayTimeline({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                  <label className="block text-xs font-semibold text-[#252A31] mb-1">Category</label>
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value as PlaceCategory)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3 py-2 text-sm"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -469,60 +469,60 @@ export function DayTimeline({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Duration (min)</label>
+                  <label className="block text-xs font-semibold text-[#252A31] mb-1">Duration (min)</label>
                   <input
                     type="number"
                     min="15"
                     step="15"
                     value={formDuration}
                     onChange={(e) => setFormDuration(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Est. Cost (USD)</label>
+                  <label className="block text-xs font-semibold text-[#252A31] mb-1">Est. Cost (USD)</label>
                   <input
                     type="number"
                     min="0"
                     step="1"
                     value={formCost}
                     onChange={(e) => setFormCost(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Address (Optional)</label>
+                <label className="block text-xs font-semibold text-[#252A31] mb-1">Address (Optional)</label>
                 <input
                   type="text"
                   value={formAddress}
                   onChange={(e) => setFormAddress(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Custom Notes</label>
+                <label className="block text-xs font-semibold text-[#252A31] mb-1">Custom Notes</label>
                 <textarea
                   rows={2}
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#EAE5DA]">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#EAE5DA] text-[#252A31]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3.5 py-2 text-xs font-bold rounded-xl bg-primary-600 text-white hover:bg-primary-700"
+                  className="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B]"
                 >
                   {editingActivity ? 'Save Activity' : 'Add Activity'}
                 </button>

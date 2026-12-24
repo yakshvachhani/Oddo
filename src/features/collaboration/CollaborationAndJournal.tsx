@@ -77,8 +77,8 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
     <div className="space-y-6">
       {/* Group Collaboration & Public Link */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-3 text-base font-semibold text-slate-900">
+        <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
+          <h3 className="mb-3 text-base font-semibold text-[#14243A]">
             Trip Members & Permissions
           </h3>
           <form onSubmit={handleInvite} className="mb-4 flex flex-wrap gap-2">
@@ -87,20 +87,20 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
               placeholder="Invite by email..."
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="flex-1 rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm"
               required
             />
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as TripMemberRole)}
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm capitalize"
+              className="rounded-lg border border-[#EAE5DA] px-2.5 py-1.5 text-sm capitalize"
             >
               <option value="editor">Editor</option>
               <option value="viewer">Viewer</option>
             </select>
             <button
               type="submit"
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white"
             >
               Invite
             </button>
@@ -109,11 +109,11 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
             {members.map((m) => (
               <li
                 key={m.id}
-                className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg bg-[#F8F6F1] px-3 py-2 text-sm"
               >
                 <div>
-                  <p className="font-medium text-slate-900">{m.name}</p>
-                  <p className="text-xs text-slate-500">{m.email}</p>
+                  <p className="font-medium text-[#14243A]">{m.name}</p>
+                  <p className="text-xs text-[#77808C]">{m.email}</p>
                 </div>
                 <select
                   value={m.role}
@@ -121,7 +121,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                     handleRoleChange(m.id, e.target.value as TripMemberRole)
                   }
                   disabled={m.role === 'owner'}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs capitalize disabled:opacity-60"
+                  className="rounded border border-[#EAE5DA] bg-white px-2 py-1 text-xs capitalize disabled:opacity-60"
                 >
                   <option value="owner">Owner</option>
                   <option value="editor">Editor</option>
@@ -132,16 +132,16 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
           </ul>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-3 text-base font-semibold text-slate-900">
+        <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
+          <h3 className="mb-3 text-base font-semibold text-[#14243A]">
             Public Shareable Link
           </h3>
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-[#252A31]">
             <input
               type="checkbox"
               checked={isPublic}
               onChange={(e) => setIsPublic(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-[#EAE5DA]"
             />
             Allow anyone with the link to view this trip (Read-Only)
           </label>
@@ -151,12 +151,12 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                 type="text"
                 readOnly
                 value={shareUrl}
-                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-600"
+                className="w-full rounded-lg border border-[#EAE5DA] bg-[#F8F6F1] px-3 py-1.5 text-xs text-[#77808C]"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                className="shrink-0 rounded-lg bg-[#263F5B] px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
               >
                 {copiedLink ? 'Copied!' : 'Copy Link'}
               </button>
@@ -166,8 +166,8 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
       </div>
 
       {/* Travel Journal & Shared Photo Book */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="mb-3 text-base font-semibold text-slate-900">
+      <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
+        <h3 className="mb-3 text-base font-semibold text-[#14243A]">
           Travel Journal & Shared Photo Book
         </h3>
         <form onSubmit={handleAddJournal} className="mb-6 space-y-3">
@@ -177,7 +177,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
               min={1}
               value={dayNum}
               onChange={(e) => setDayNum(Number(e.target.value) || 1)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
               placeholder="Day #"
             />
             <input
@@ -185,7 +185,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
               placeholder="Journal title (e.g. Sunset at the Pier)"
               value={entryTitle}
               onChange={(e) => setEntryTitle(e.target.value)}
-              className="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="sm:col-span-2 rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
               required
             />
             <input
@@ -193,7 +193,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
               placeholder="Photo URL (optional)"
               value={photoUrl}
               onChange={(e) => setPhotoUrl(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
             />
           </div>
           <textarea
@@ -201,36 +201,37 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
             placeholder="Write your daily highlights and memories..."
             value={entryContent}
             onChange={(e) => setEntryContent(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
             required
           />
           <button
             type="submit"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
           >
             Post Journal Entry
           </button>
         </form>
 
         {entries.length === 0 ? (
-          <p className="text-sm text-slate-500">No journal entries yet. Start capturing memories!</p>
+          <p className="text-sm text-[#77808C]">No journal entries yet. Start capturing memories!</p>
         ) : (
           <div className="space-y-4">
             {entries.map((entry) => (
               <div
                 key={entry.id}
-                className="rounded-lg border border-slate-100 bg-slate-50 p-4"
+                className="rounded-lg border border-[#EAE5DA] bg-[#F8F6F1] p-4"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-slate-900">
+                  <h4 className="font-semibold text-[#14243A]">
                     Day {entry.dayNumber}: {entry.title}
                   </h4>
-                  <span className="text-xs text-slate-500">{entry.date}</span>
+                  <span className="text-xs text-[#77808C]">{entry.date}</span>
                 </div>
-                <p className="mt-1.5 text-sm text-slate-700">{entry.content}</p>
+                <p className="mt-1.5 text-sm text-[#252A31]">{entry.content}</p>
                 {entry.photoUrls.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {entry.photoUrls.map((url, idx) => (
+                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         key={idx}
                         src={url}

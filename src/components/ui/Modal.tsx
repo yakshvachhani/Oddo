@@ -28,7 +28,6 @@ export function Modal({
   children,
   size = 'md',
 }: ModalProps) {
-  // Close on Escape key
   React.useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -37,7 +36,6 @@ export function Modal({
     return () => document.removeEventListener('keydown', handler)
   }, [isOpen, onClose])
 
-  // Prevent background scroll
   React.useEffect(() => {
     if (isOpen) document.body.style.overflow = 'hidden'
     else document.body.style.overflow = ''
@@ -50,14 +48,14 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#14243A]/50 backdrop-blur-[2px]"
         onClick={onClose}
       />
       {/* Panel */}
       <div
         className={`
           relative z-10 w-full ${SIZE_CLASSES[size]} mx-4
-          rounded-2xl bg-white shadow-xl
+          rounded-2xl bg-white border border-[#EAE5DA] shadow-2xl
           max-h-[90vh] flex flex-col
         `}
         role="dialog"
@@ -66,15 +64,15 @@ export function Modal({
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-slate-100">
+          <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-[#EAE5DA]">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-lg font-semibold text-slate-900">
+                <h2 id="modal-title" className="text-lg font-semibold text-[#14243A]">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="mt-1 text-sm text-slate-500">{description}</p>
+                <p className="mt-1 text-sm text-[#77808C]">{description}</p>
               )}
             </div>
             <Button

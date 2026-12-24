@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { BudgetSummary as BudgetSummaryType } from '@/types'
 import { formatAmount, budgetUtilisationPercent } from '@/lib/utils/budget'
+import { BudgetProgressRing } from './BudgetProgressRing'
 
 interface BudgetSummaryProps {
   summary: BudgetSummaryType | null
@@ -40,11 +41,11 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
   const averageDaily = daysCount > 0 ? (totalEstimatedNum / daysCount).toFixed(2) : '0.00'
 
   // Progress bar color
-  let progressColor = 'bg-primary-600'
+  let progressColor = 'bg-[#14243A]'
   if (utilPercent !== null) {
     if (utilPercent > 90 || isOverBudget) progressColor = 'bg-red-500'
-    else if (utilPercent > 75) progressColor = 'bg-amber-500'
-    else progressColor = 'bg-emerald-500'
+    else if (utilPercent > 75) progressColor = 'bg-[#C6A66B]/150'
+    else progressColor = 'bg-[#879786]/150'
   }
 
   return (
@@ -64,54 +65,62 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
         </div>
       )}
 
-      {/* 4 Stat Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 Stat Cards + Daily Progress Ring */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {/* Circular Budget Ring */}
+        <div className="rounded-2xl border border-[#EAE5DA] bg-white p-5 shadow-luxury flex items-center justify-center">
+          <BudgetProgressRing
+            percent={utilPercent}
+            label="Budget Used"
+            sublabel={`${formatAmount(averageDaily, curr)} / day avg`}
+          />
+        </div>
         {/* Total Budget */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+        <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
               Trip Budget
             </span>
-            <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#F8F6F1] text-[#263F5B] flex items-center justify-center">
               <DollarSign className="h-5 w-5" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2">
+          <p className="text-2xl font-black text-[#14243A] mt-2">
             {totalBudgetNum !== null ? formatAmount(totalBudgetNum, curr) : 'No limit set'}
           </p>
-          <span className="text-xs text-slate-400 mt-1 block">Total planned budget</span>
+          <span className="text-xs text-[#77808C] mt-1 block">Total planned budget</span>
         </div>
 
         {/* Total Estimated */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+        <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
               Total Estimated
             </span>
-            <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center">
               <TrendingUp className="h-5 w-5" />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2">
+          <p className="text-2xl font-black text-[#14243A] mt-2">
             {formatAmount(totalEstimatedNum, curr)}
           </p>
-          <span className="text-xs text-slate-400 mt-1 block">From activities & expenses</span>
+          <span className="text-xs text-[#77808C] mt-1 block">From activities & expenses</span>
         </div>
 
         {/* Total Paid */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+        <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
               Total Paid
             </span>
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#879786]/15 text-[#6D7D6C] flex items-center justify-center">
               <CreditCard className="h-5 w-5" />
             </div>
           </div>
-          <p className="text-2xl font-black text-emerald-600 mt-2">
+          <p className="text-2xl font-black text-[#6D7D6C] mt-2">
             {formatAmount(totalPaidNum, curr)}
           </p>
-          <span className="text-xs text-slate-400 mt-1 block">Already paid or settled</span>
+          <span className="text-xs text-[#77808C] mt-1 block">Already paid or settled</span>
         </div>
 
         {/* Remaining */}
@@ -119,16 +128,16 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
           className={`rounded-2xl border p-5 shadow-sm hover:shadow-md transition-shadow ${
             isOverBudget
               ? 'border-red-200 bg-red-50/50'
-              : 'border-slate-200/80 bg-white'
+              : 'border-[#EAE5DA]/80 bg-white'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
               Remaining Budget
             </span>
             <div
               className={`h-9 w-9 rounded-xl flex items-center justify-center ${
-                isOverBudget ? 'bg-red-100 text-red-600' : 'bg-emerald-50 text-emerald-600'
+                isOverBudget ? 'bg-red-100 text-red-600' : 'bg-[#879786]/15 text-[#6D7D6C]'
               }`}
             >
               {isOverBudget ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
@@ -137,36 +146,36 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
           <p
             className={`text-2xl font-black mt-2 ${
               remainingNum === null
-                ? 'text-slate-900'
+                ? 'text-[#14243A]'
                 : isOverBudget
                 ? 'text-red-600'
-                : 'text-emerald-600'
+                : 'text-[#6D7D6C]'
             }`}
           >
             {remainingNum !== null ? formatAmount(remainingNum, curr) : '—'}
           </p>
-          <span className="text-xs text-slate-400 mt-1 block">
+          <span className="text-xs text-[#77808C] mt-1 block">
             {isOverBudget ? 'Over allocated budget' : 'Left to spend'}
           </span>
         </div>
       </div>
 
       {/* Budget Utilisation Progress Bar & Daily Average */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm space-y-4">
         {totalBudgetNum !== null && (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-700 flex items-center gap-1.5">
-                <PieChart className="h-4 w-4 text-primary-600" />
+              <span className="text-[#252A31] flex items-center gap-1.5">
+                <PieChart className="h-4 w-4 text-[#14243A]" />
                 Budget Utilisation
               </span>
-              <span className={isOverBudget ? 'text-red-600 font-bold' : 'text-slate-900'}>
+              <span className={isOverBudget ? 'text-red-600 font-bold' : 'text-[#14243A]'}>
                 {utilPercent?.toFixed(1)}% used
               </span>
             </div>
 
             {/* Progress bar */}
-            <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+            <div className="w-full bg-[#F1EDE4] h-3 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${progressColor}`}
                 style={{ width: `${Math.min(utilPercent || 0, 100)}%` }}
@@ -176,16 +185,16 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
         )}
 
         {/* Daily metrics row */}
-        <div className="flex flex-wrap items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-600 gap-4">
+        <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#EAE5DA] text-xs text-[#77808C] gap-4">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-slate-400" />
+            <Calendar className="h-4 w-4 text-[#77808C]" />
             <span>Average Daily Spend:</span>
-            <span className="font-bold text-slate-900">{formatAmount(averageDaily, curr)} / day</span>
+            <span className="font-bold text-[#14243A]">{formatAmount(averageDaily, curr)} / day</span>
           </div>
 
           <div className="flex items-center gap-2">
             <span>Expenses Tracked:</span>
-            <span className="font-bold text-slate-900">{summary.items.length} items</span>
+            <span className="font-bold text-[#14243A]">{summary.items.length} items</span>
           </div>
         </div>
       </div>

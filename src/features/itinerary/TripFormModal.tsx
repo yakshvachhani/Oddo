@@ -127,18 +127,18 @@ export function TripFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14243A]/50 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="trip-form-title"
     >
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EAE5DA] overflow-hidden max-h-[92vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5DA]">
           <div>
-            <h2 id="trip-form-title" className="text-lg font-bold text-slate-900">
+            <h2 id="trip-form-title" className="text-lg font-bold text-[#14243A]">
               {initialTrip ? 'Edit Trip Details' : 'Create New Trip'}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#77808C]">
               Multi-city and multi-country itineraries auto-generate Day 1..N tabs.
             </p>
           </div>
@@ -146,7 +146,7 @@ export function TripFormModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="p-1.5 rounded-lg text-[#77808C] hover:text-[#252A31] hover:bg-[#F1EDE4]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -161,41 +161,41 @@ export function TripFormModal({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Trip Title *</label>
+            <label className="block text-xs font-semibold text-[#252A31] mb-1">Trip Title *</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Summer Europe Rail Loop"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Start Date *</label>
+              <label className="block text-xs font-semibold text-[#252A31] mb-1">Start Date *</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">End Date *</label>
+              <label className="block text-xs font-semibold text-[#252A31] mb-1">End Date *</label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
+              <label className="block text-xs font-semibold text-[#252A31] mb-1">Currency</label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
               >
                 {CURRENCIES.map((cur) => (
                   <option key={cur} value={cur}>
@@ -208,7 +208,7 @@ export function TripFormModal({
 
           {/* Multi-City Destination Picker */}
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-[#252A31]">
               Destinations (Multi-city / Multi-country) *
             </label>
 
@@ -217,7 +217,7 @@ export function TripFormModal({
                 {destinations.map((dest) => (
                   <span
                     key={dest.id}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-200 px-2.5 py-1 rounded-full"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#F8F6F1] text-[#263F5B] border border-primary-200 px-2.5 py-1 rounded-full"
                   >
                     <MapPin className="h-3 w-3" />
                     {dest.city}, {dest.country}
@@ -236,19 +236,19 @@ export function TripFormModal({
 
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#77808C] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={destQuery}
                   onChange={(e) => setDestQuery(e.target.value)}
                   placeholder="Search city or type 'Rome, Italy'..."
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                  className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#EAE5DA] focus:ring-2 focus:ring-primary-500 focus:outline-none"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAddCustomDestination}
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1 shrink-0"
+                className="px-3 py-2 rounded-xl border border-[#EAE5DA] text-xs font-semibold text-[#252A31] hover:bg-[#F8F6F1] inline-flex items-center gap-1 shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Custom
@@ -265,8 +265,8 @@ export function TripFormModal({
                     onClick={() => toggleDestination(dest)}
                     className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
                       selected
-                        ? 'bg-primary-600 text-white border-primary-600'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-primary-300'
+                        ? 'bg-[#14243A] text-white border-[#14243A]'
+                        : 'bg-[#F8F6F1] text-[#252A31] border-[#EAE5DA] hover:border-primary-300'
                     }`}
                   >
                     {dest.city} <span className="opacity-75">({dest.countryCode})</span>
@@ -277,7 +277,7 @@ export function TripFormModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#252A31] mb-1">
               Cover Image URL (Optional)
             </label>
             <input
@@ -285,12 +285,12 @@ export function TripFormModal({
               value={coverImageUrl}
               onChange={(e) => setCoverImageUrl(e.target.value)}
               placeholder="https://images.unsplash.com/..."
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#252A31] mb-1">
               Description (Optional)
             </label>
             <textarea
@@ -298,21 +298,21 @@ export function TripFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Trip goals, travel pace, or notes..."
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#EAE5DA]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50"
+              className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#EAE5DA] text-[#252A31] hover:bg-[#F8F6F1]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-primary-600 text-white hover:bg-primary-700 shadow-sm"
+              className="px-4 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B] shadow-sm"
             >
               {initialTrip ? 'Save Changes' : 'Create Trip'}
             </button>

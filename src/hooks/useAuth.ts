@@ -12,7 +12,10 @@ import {
   signInUser,
   signUpUser,
   signOutUser,
+  signInWithOAuthProvider,
   resetPasswordForEmail,
+  updateUserPassword,
+  type OAuthProvider,
 } from '@/lib/api/auth'
 import type { SignUpInput, SignInInput } from '@/lib/validation/user.schema'
 import { useRouter } from 'next/navigation'
@@ -26,14 +29,12 @@ export function useAuth() {
   useEffect(() => {
     const supabase = createSupabaseBrowserClient()
 
-    // Get current session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
       setUser(session?.user ?? null)
       setIsLoading(false)
     })
 
-    // Listen for auth state changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -65,6 +66,13 @@ export function useAuth() {
     [router]
   )
 
+  const loginWithOAuth = useCallback(
+    async (provider: OAuthProvider, next = '/dashboard') => {
+      return signInWithOAuthProvider(provider, next)
+    },
+    []
+  )
+
   const logout = useCallback(async () => {
     await signOutUser()
     setUser(null)
@@ -77,6 +85,10 @@ export function useAuth() {
     return resetPasswordForEmail(email)
   }, [])
 
+  const updatePassword = useCallback(async (newPassword: string) => {
+    return updateUserPassword(newPassword)
+  }, [])
+
   return {
     user,
     session,
@@ -84,7 +96,9 @@ export function useAuth() {
     isLoading,
     login,
     signup,
+    loginWithOAuth,
     logout,
     forgotPassword,
+    updatePassword,
   }
 }

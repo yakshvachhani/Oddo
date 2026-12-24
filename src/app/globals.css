@@ -2,11 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 248, 250, 252;
+  --color-primary: #14243A;
+  --color-secondary: #263F5B;
+  --color-background: #F8F6F1;
+  --color-surface: #FFFFFF;
+  --color-accent: #C6A66B;
+  --color-secondary-accent: #879786;
+  --color-text: #252A31;
+  --color-text-secondary: #77808C;
+  --color-border: #EAE5DA;
 }
 
 html {
@@ -14,10 +21,11 @@ html {
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-start-rgb));
-  font-family: 'Inter', sans-serif;
+  color: #252A31;
+  background-color: #F8F6F1;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── Scrollbar styling ───────────────────────────────────── */
@@ -26,19 +34,28 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F8F6F1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #D4CBB8;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #C6A66B;
+}
+
+/* ── Selection ───────────────────────────────────────────── */
+::selection {
+  background-color: rgba(198, 166, 107, 0.25);
+  color: #14243A;
 }
 
 /* ── Utility classes ─────────────────────────────────────── */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
   }
 }

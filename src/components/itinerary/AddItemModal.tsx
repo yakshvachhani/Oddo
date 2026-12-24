@@ -242,14 +242,14 @@ export function AddItemModal({
       <div className="space-y-4">
         {/* Navigation Tabs */}
         {!isEditing && (
-          <div className="flex border-b border-slate-200 gap-4">
+          <div className="flex border-b border-[#EAE5DA] gap-4">
             <button
               type="button"
               onClick={() => setActiveTab('search')}
               className={`pb-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === 'search'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-900'
+                  ? 'border-[#14243A] text-[#14243A]'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A]'
               }`}
             >
               <Search className="h-4 w-4" />
@@ -261,8 +261,8 @@ export function AddItemModal({
               onClick={() => setActiveTab('custom')}
               className={`pb-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === 'custom'
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-900'
+                  ? 'border-[#14243A] text-[#14243A]'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A]'
               }`}
             >
               <Edit3 className="h-4 w-4" />
@@ -277,13 +277,13 @@ export function AddItemModal({
             {/* Search Input & Category Pills */}
             <div className="space-y-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={`Search activities${day?.city ? ` in ${day.city.name}` : ''}...`}
-                  className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                  className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-[#EAE5DA] focus:ring-2 focus:ring-primary-500 focus:outline-none"
                 />
               </div>
 
@@ -294,8 +294,8 @@ export function AddItemModal({
                   onClick={() => setSelectedCategoryFilter('ALL')}
                   className={`px-3 py-1 rounded-full font-medium transition-colors shrink-0 ${
                     selectedCategoryFilter === 'ALL'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#14243A] text-white'
+                      : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
                   }`}
                 >
                   All Categories
@@ -307,8 +307,8 @@ export function AddItemModal({
                     onClick={() => setSelectedCategoryFilter(cat)}
                     className={`px-3 py-1 rounded-full font-medium transition-colors shrink-0 ${
                       selectedCategoryFilter === cat
-                        ? 'bg-primary-600 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-[#14243A] text-white'
+                        : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
                     }`}
                   >
                     {cat}
@@ -320,11 +320,11 @@ export function AddItemModal({
             {/* Activities List */}
             <div className="max-h-80 overflow-y-auto space-y-2.5 pr-1">
               {isSearching ? (
-                <div className="py-12 text-center text-xs text-slate-500">Searching activities...</div>
+                <div className="py-12 text-center text-xs text-[#77808C]">Searching activities...</div>
               ) : activities.length === 0 ? (
                 <div className="py-12 text-center space-y-2">
-                  <p className="text-sm font-semibold text-slate-800">No activities found</p>
-                  <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                  <p className="text-sm font-semibold text-[#252A31]">No activities found</p>
+                  <p className="text-xs text-[#77808C] max-w-xs mx-auto">
                     Try searching with another keyword or category, or switch to the Custom tab to enter your own.
                   </p>
                   <Button
@@ -342,7 +342,7 @@ export function AddItemModal({
                   return (
                     <div
                       key={act.id}
-                      className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/90 hover:border-primary-300 hover:bg-slate-50 transition-all"
+                      className="group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-[#EAE5DA]/90 hover:border-primary-300 hover:bg-[#F8F6F1] transition-all"
                     >
                       <div className="flex items-start gap-3 flex-1 min-w-0">
                         {act.imageUrl ? (
@@ -350,21 +350,21 @@ export function AddItemModal({
                           <img
                             src={act.imageUrl}
                             alt={act.name}
-                            className="h-12 w-12 rounded-lg object-cover shrink-0 border border-slate-200"
+                            className="h-12 w-12 rounded-lg object-cover shrink-0 border border-[#EAE5DA]"
                           />
                         ) : (
-                          <div className="h-12 w-12 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-sm shrink-0">
-                            <CatIcon className="h-6 w-6 text-primary-600" />
+                          <div className="h-12 w-12 rounded-lg bg-primary-100 text-[#263F5B] flex items-center justify-center font-bold text-sm shrink-0">
+                            <CatIcon className="h-6 w-6 text-[#14243A]" />
                           </div>
                         )}
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-primary-600 transition-colors truncate">
+                            <h4 className="text-sm font-bold text-[#14243A] group-hover:text-[#14243A] transition-colors truncate">
                               {act.name}
                             </h4>
                             {act.rating && (
-                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 bg-[#C6A66B]/15 px-1.5 py-0.5 rounded border border-amber-200">
                                 <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
                                 {parseFloat(act.rating).toFixed(1)}
                               </span>
@@ -372,12 +372,12 @@ export function AddItemModal({
                           </div>
 
                           {act.description && (
-                            <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                            <p className="text-xs text-[#77808C] line-clamp-1 mt-0.5">
                               {act.description}
                             </p>
                           )}
 
-                          <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
+                          <div className="flex items-center gap-3 mt-1.5 text-xs text-[#77808C]">
                             <Badge activityCategory={act.category} className="text-[10px] py-0 px-1.5">
                               {act.category}
                             </Badge>
@@ -385,11 +385,11 @@ export function AddItemModal({
                               <span>⏱ {act.durationMinutes}m</span>
                             )}
                             {act.estimatedCost && parseFloat(act.estimatedCost) > 0 ? (
-                              <span className="font-semibold text-emerald-700">
+                              <span className="font-semibold text-[#4D5D4C]">
                                 ${parseFloat(act.estimatedCost).toFixed(2)}
                               </span>
                             ) : (
-                              <span className="text-slate-400">Free</span>
+                              <span className="text-[#77808C]">Free</span>
                             )}
                           </div>
                         </div>
@@ -433,11 +433,11 @@ export function AddItemModal({
             {/* Category & Duration Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-slate-700">Category</label>
+                <label className="text-sm font-medium text-[#252A31]">Category</label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as ActivityCategory)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-sm text-[#14243A] focus:ring-2 focus:ring-primary-500 focus:outline-none"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -512,7 +512,7 @@ export function AddItemModal({
             />
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EAE5DA]">
               <Button variant="secondary" type="button" onClick={onClose} disabled={isSubmitting}>
                 Cancel
               </Button>

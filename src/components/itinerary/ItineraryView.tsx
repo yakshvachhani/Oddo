@@ -56,13 +56,13 @@ export function ItineraryView({ days }: ItineraryViewProps) {
   return (
     <div className="space-y-6">
       {/* View Toolbar */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+      <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-[#EAE5DA]/80 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-700">
+          <span className="text-xs font-semibold text-[#252A31]">
             {days.length} Days Schedule
           </span>
-          <span className="text-xs text-slate-400">•</span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-[#77808C]">•</span>
+          <span className="text-xs text-[#77808C]">
             {days.reduce((acc, d) => acc + d.items.length, 0)} Total Activities
           </span>
         </div>
@@ -71,14 +71,14 @@ export function ItineraryView({ days }: ItineraryViewProps) {
           <button
             type="button"
             onClick={expandAll}
-            className="text-xs font-medium text-slate-600 hover:text-primary-600 hover:bg-slate-100 px-2.5 py-1 rounded-md transition-colors"
+            className="text-xs font-medium text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4] px-2.5 py-1 rounded-md transition-colors"
           >
             Expand All
           </button>
           <button
             type="button"
             onClick={collapseAll}
-            className="text-xs font-medium text-slate-600 hover:text-primary-600 hover:bg-slate-100 px-2.5 py-1 rounded-md transition-colors"
+            className="text-xs font-medium text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4] px-2.5 py-1 rounded-md transition-colors"
           >
             Collapse All
           </button>
@@ -93,12 +93,12 @@ export function ItineraryView({ days }: ItineraryViewProps) {
           return (
             <div
               key={day.id}
-              className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden"
+              className="rounded-2xl border border-[#EAE5DA]/80 bg-white shadow-sm overflow-hidden"
             >
               {/* Day Header */}
               <div
                 onClick={() => toggleDay(day.id)}
-                className="flex items-center justify-between p-4 sm:p-5 cursor-pointer bg-slate-50/60 hover:bg-slate-50 transition-colors border-b border-slate-100"
+                className="flex items-center justify-between p-4 sm:p-5 cursor-pointer bg-[#F8F6F1]/60 hover:bg-[#F8F6F1] transition-colors border-b border-[#EAE5DA]"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex flex-col items-center justify-center h-11 w-11 rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 text-white font-bold shadow-sm shrink-0">
@@ -107,13 +107,13 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-bold text-[#14243A]">
                       {formatLongDate(day.date)}
                     </h3>
                     {day.city && (
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <MapPin className="h-3.5 w-3.5 text-primary-600" />
-                        <span className="text-xs font-semibold text-primary-700">
+                        <MapPin className="h-3.5 w-3.5 text-[#14243A]" />
+                        <span className="text-xs font-semibold text-[#263F5B]">
                           {day.city.name}, {day.city.country}
                         </span>
                       </div>
@@ -122,10 +122,10 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
+                  <span className="text-xs font-medium bg-[#F1EDE4] text-[#252A31] px-2.5 py-1 rounded-lg">
                     {day.items.length} {day.items.length === 1 ? 'activity' : 'activities'}
                   </span>
-                  <div className="p-1 rounded-lg text-slate-400">
+                  <div className="p-1 rounded-lg text-[#77808C]">
                     {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                   </div>
                 </div>
@@ -135,7 +135,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
               {isExpanded && (
                 <div className="p-4 sm:p-6 space-y-4">
                   {day.items.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic text-center py-6">
+                    <p className="text-xs text-[#77808C] italic text-center py-6">
                       No activities planned for this day.
                     </p>
                   ) : (
@@ -149,7 +149,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                         return (
                           <div
                             key={item.id}
-                            className={`p-4 rounded-xl border border-slate-200/80 bg-white shadow-xs border-l-4 ${gradientClass}`}
+                            className={`p-4 rounded-xl border border-[#EAE5DA]/80 bg-white shadow-xs border-l-4 ${gradientClass}`}
                           >
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <Badge activityCategory={item.category as ActivityCategory}>
@@ -158,25 +158,25 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                               </Badge>
 
                               {item.activity?.rating && (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-[#C6A66B]/15 px-2 py-0.5 rounded-full border border-amber-200/60">
                                   <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
                                   {parseFloat(item.activity.rating).toFixed(1)}
                                 </span>
                               )}
                             </div>
 
-                            <h4 className="text-base font-semibold text-slate-900">{item.title}</h4>
+                            <h4 className="text-base font-semibold text-[#14243A]">{item.title}</h4>
 
                             {item.description && (
-                              <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                              <p className="mt-1 text-sm text-[#77808C] leading-relaxed">
                                 {item.description}
                               </p>
                             )}
 
                             {(item.startTime || item.durationMinutes) && (
-                              <div className="mt-2.5 flex items-center gap-3 text-xs text-slate-500 font-medium">
+                              <div className="mt-2.5 flex items-center gap-3 text-xs text-[#77808C] font-medium">
                                 {item.startTime && (
-                                  <span className="inline-flex items-center gap-1 bg-slate-50 px-2 py-1 rounded border border-slate-200">
+                                  <span className="inline-flex items-center gap-1 bg-[#F8F6F1] px-2 py-1 rounded border border-[#EAE5DA]">
                                     <Clock className="h-3.5 w-3.5 text-primary-500" />
                                     {formatTimeRange(item.startTime, item.endTime)}
                                   </span>

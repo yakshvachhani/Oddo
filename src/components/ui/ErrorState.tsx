@@ -22,8 +22,8 @@ export function ErrorState({
       <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
         <AlertCircle className="h-8 w-8 text-red-500" />
       </div>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 text-sm text-slate-500 max-w-xs">{description}</p>
+      <h3 className="text-base font-semibold text-[#14243A]">{title}</h3>
+      <p className="mt-1 text-sm text-[#77808C] max-w-xs">{description}</p>
       {retry && (
         <Button
           variant="secondary"

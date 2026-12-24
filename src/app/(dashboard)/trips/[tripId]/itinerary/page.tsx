@@ -1,18 +1,14 @@
 'use client'
 
-// ============================================================
-// Itinerary Dedicated Subpage
-// Route: /trips/[tripId]/itinerary
-// Owner: Dhruv (Itinerary + UI/UX + QA Developer)
-// ============================================================
-
-import React from 'react'
+import React, { useState } from 'react'
 import { useParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
 import { ArrowLeft, Layers } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { ItineraryBuilder } from '@/components/itinerary/ItineraryBuilder'
+import { TripHubNav } from '@/components/trips/TripHubNav'
+import { InteractiveTripMap } from '@/features/maps/InteractiveTripMap'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 
@@ -28,6 +24,7 @@ const fetchTrip = async (url: string) => {
 export default function TripItineraryPage() {
   const params = useParams()
   const tripId = typeof params?.tripId === 'string' ? params.tripId : ''
+  const [highlightedActivityId, setHighlightedActivityId] = useState<string | null>(null)
 
   const { data: trip, error, isLoading, mutate } = useSWR(
     tripId ? `/api/trips/${tripId}` : null,
@@ -59,7 +56,7 @@ export default function TripItineraryPage() {
       <div className="flex items-center justify-between">
         <Link
           href={`/trips/${tripId}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Trip Overview</span>
@@ -67,18 +64,39 @@ export default function TripItineraryPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center font-bold">
+        <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
           <Layers className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{trip.title} — Itinerary Builder</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Organize activities, set timings, assign destination cities, and manage daily plans.
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#14243A]">
+            {trip.title}
+          </h1>
+          <p className="text-xs text-[#77808C] mt-0.5">
+            Organize daily activities, timings, and routes alongside your interactive map.
           </p>
         </div>
       </div>
 
-      <ItineraryBuilder tripId={trip.id} currency={trip.currency} />
+      {/* Unified Trip Hub Tabs */}
+      <TripHubNav tripId={trip.id} activeTab="itinerary" />
+
+      {/* Editorial Split-Screen: Itinerary Left, Sticky Map Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
+          <ItineraryBuilder tripId={trip.id} currency={trip.currency} />
+        </div>
+        <div className="lg:col-span-5 lg:sticky lg:top-20">
+          <div className="rounded-xl border border-[#EAE5DA] bg-white p-3 shadow-luxury">
+            <div className="h-[420px] lg:h-[600px] w-full rounded-lg overflow-hidden">
+              <InteractiveTripMap
+                activities={[]}
+                highlightedActivityId={highlightedActivityId}
+                onSelectPin={(id) => setHighlightedActivityId(id)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

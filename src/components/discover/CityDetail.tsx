@@ -46,20 +46,20 @@ export function CityDetail({
   return (
     <div className={`space-y-8 ${className}`}>
       {/* Breadcrumb Bar */}
-      <nav className="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <nav className="flex items-center gap-2 text-xs font-medium text-[#77808C]">
         <Link
           href="/discover"
-          className="inline-flex items-center gap-1 hover:text-primary-600 transition-colors"
+          className="inline-flex items-center gap-1 hover:text-[#14243A] transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Discover Cities</span>
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
-        <span className="text-slate-900 font-semibold truncate">{city.name}</span>
+        <span className="text-[#14243A] font-semibold truncate">{city.name}</span>
       </nav>
 
       {/* City Hero Section */}
-      <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-900 min-h-[320px] flex flex-col justify-end">
+      <div className="relative rounded-3xl overflow-hidden border border-[#EAE5DA]/90 shadow-sm bg-[#14243A] min-h-[320px] flex flex-col justify-end">
         {/* Background Image */}
         {!imageError && city.imageUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -135,13 +135,13 @@ export function CityDetail({
 
       {/* Activities Section */}
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAE5DA] pb-4">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-primary-600" />
+            <h2 className="text-2xl font-bold text-[#14243A] flex items-center gap-2">
+              <Sparkles className="h-6 w-6 text-[#14243A]" />
               Activities in {city.name}
             </h2>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-sm text-[#77808C] mt-0.5">
               Explore curated sightseeing, culinary spots, culture, and adventures in {city.name}.
             </p>
           </div>

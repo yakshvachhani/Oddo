@@ -67,7 +67,7 @@ export function ActivityDetailModal({
     >
       <div className="space-y-5">
         {/* Activity Image Banner */}
-        <div className="relative h-56 -mx-6 -mt-6 overflow-hidden bg-slate-900">
+        <div className="relative h-56 -mx-6 -mt-6 overflow-hidden bg-[#14243A]">
           {!imageError && activity.imageUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -77,7 +77,7 @@ export function ActivityDetailModal({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="h-full w-full flex flex-col items-center justify-center text-slate-400 p-4 bg-gradient-to-br from-slate-800 to-slate-900">
+            <div className="h-full w-full flex flex-col items-center justify-center text-[#77808C] p-4 bg-gradient-to-br from-slate-800 to-slate-900">
               <CategoryIcon className="h-16 w-16 text-primary-400 mb-2" />
               <span className="text-sm font-bold tracking-wider text-slate-200 uppercase">
                 {activity.category}
@@ -95,7 +95,7 @@ export function ActivityDetailModal({
             </Badge>
 
             {parsedRating && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 shadow-md">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#C6A66B]/15 text-amber-900 border border-amber-200 shadow-md">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                 <span>{parsedRating.toFixed(2)} / 5.0</span>
               </span>
@@ -104,28 +104,28 @@ export function ActivityDetailModal({
         </div>
 
         {/* Quick Highlights Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-[#F8F6F1] border border-[#EAE5DA]/80 rounded-xl text-center">
           <div className="p-2">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Est. Cost</p>
-            <p className="text-base font-bold text-slate-900 mt-0.5">
+            <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Est. Cost</p>
+            <p className="text-base font-bold text-[#14243A] mt-0.5">
               {parsedCost && parsedCost > 0 ? (
-                <span className="text-emerald-600">${parsedCost.toFixed(2)}</span>
+                <span className="text-[#6D7D6C]">${parsedCost.toFixed(2)}</span>
               ) : (
-                <span className="text-emerald-600">Free</span>
+                <span className="text-[#6D7D6C]">Free</span>
               )}
             </p>
           </div>
 
-          <div className="p-2 border-l border-slate-200">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Duration</p>
-            <p className="text-base font-bold text-slate-900 mt-0.5">
+          <div className="p-2 border-l border-[#EAE5DA]">
+            <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Duration</p>
+            <p className="text-base font-bold text-[#14243A] mt-0.5">
               {formatDuration(activity.durationMinutes)}
             </p>
           </div>
 
-          <div className="p-2 border-l border-slate-200 col-span-2 sm:col-span-1">
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Currency</p>
-            <p className="text-base font-bold text-slate-900 mt-0.5">
+          <div className="p-2 border-l border-[#EAE5DA] col-span-2 sm:col-span-1">
+            <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Currency</p>
+            <p className="text-base font-bold text-[#14243A] mt-0.5">
               {activity.currency || 'USD'}
             </p>
           </div>
@@ -133,10 +133,10 @@ export function ActivityDetailModal({
 
         {/* Address & Location */}
         {activity.address && (
-          <div className="flex items-start gap-2.5 p-3 bg-blue-50/50 border border-blue-100 rounded-xl text-xs text-slate-700">
-            <MapPin className="h-4 w-4 text-primary-600 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 p-3 bg-[#F8F6F1]/50 border border-blue-100 rounded-xl text-xs text-[#252A31]">
+            <MapPin className="h-4 w-4 text-[#14243A] shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-slate-900">Address / Location: </span>
+              <span className="font-semibold text-[#14243A]">Address / Location: </span>
               <span>{activity.address}</span>
             </div>
           </div>
@@ -144,17 +144,17 @@ export function ActivityDetailModal({
 
         {/* Description */}
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-[#77808C] mb-1.5">
             About This Activity
           </h4>
-          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+          <p className="text-sm text-[#252A31] leading-relaxed whitespace-pre-line">
             {activity.description ||
               'A highly recommended attraction for your travel itinerary. Discover local highlights, memorable sights, and authentic cultural experiences.'}
           </p>
         </div>
 
         {/* Footer Actions */}
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+        <div className="pt-4 border-t border-[#EAE5DA] flex items-center justify-end gap-3">
           <Button variant="secondary" onClick={onClose}>
             Close
           </Button>

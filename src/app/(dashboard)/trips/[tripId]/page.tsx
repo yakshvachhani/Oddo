@@ -62,7 +62,7 @@ function TripDetailContent() {
   const tripId = typeof params?.tripId === 'string' ? params.tripId : ''
 
   // Current tab from URL searchParam or state (default: itinerary)
-  const initialTab = searchParams.get('tab') || 'itinerary'
+  const initialTab = searchParams?.get('tab') || 'itinerary'
   const [activeTab, setActiveTab] = useState<'itinerary' | 'budget' | 'calendar' | 'overview'>(
     (initialTab as 'itinerary' | 'budget' | 'calendar' | 'overview') || 'itinerary'
   )
@@ -172,7 +172,7 @@ function TripDetailContent() {
   }
 
   const durationDays = tripDurationDays(trip.startDate, trip.endDate)
-  const statusColor = TRIP_STATUS_COLORS[trip.status] || 'bg-slate-100 text-slate-700'
+  const statusColor = TRIP_STATUS_COLORS[trip.status] || 'bg-[#F1EDE4] text-[#252A31]'
   const statusLabel = TRIP_STATUS_LABELS[trip.status] || trip.status
 
   return (
@@ -182,7 +182,7 @@ function TripDetailContent() {
         <div className="flex items-center justify-between gap-4 pb-4">
           <Link
             href="/trips"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#77808C] hover:text-[#14243A] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>My Trips</span>
@@ -195,7 +195,7 @@ function TripDetailContent() {
               onClick={handleOpenShare}
               className="h-8 text-xs font-semibold px-3"
             >
-              <Share2 className="h-3.5 w-3.5 text-primary-600" />
+              <Share2 className="h-3.5 w-3.5 text-[#14243A]" />
               <span>Share Trip</span>
             </Button>
           </div>
@@ -206,7 +206,7 @@ function TripDetailContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-primary-950 to-slate-900 text-white p-6 sm:p-8 lg:p-10 shadow-xl">
           {/* Subtle background glow */}
-          <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary-500/20 blur-3xl pointer-events-none" />
+          <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-[#F8F6F1]0/20 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
@@ -221,7 +221,7 @@ function TripDetailContent() {
                 </span>
 
                 {trip.totalBudget && (
-                  <span className="bg-emerald-500/20 backdrop-blur-md text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1">
+                  <span className="bg-[#879786]/150/20 backdrop-blur-md text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1">
                     <DollarSign className="h-3 w-3" />
                     Budget: {formatAmount(trip.totalBudget, trip.currency)}
                   </span>
@@ -258,9 +258,9 @@ function TripDetailContent() {
             <div className="flex items-center gap-2 shrink-0">
               <Button
                 onClick={handleOpenShare}
-                className="bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs sm:text-sm shadow-md"
+                className="bg-white text-[#14243A] hover:bg-[#F1EDE4] font-bold text-xs sm:text-sm shadow-md"
               >
-                <Share2 className="h-4 w-4 text-primary-600" />
+                <Share2 className="h-4 w-4 text-[#14243A]" />
                 Share Itinerary
               </Button>
             </div>
@@ -270,7 +270,7 @@ function TripDetailContent() {
 
       {/* Tabs Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 pb-1 no-scrollbar">
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-[#EAE5DA] pb-1 no-scrollbar">
           <button
             type="button"
             onClick={() => handleTabChange('itinerary')}
@@ -278,14 +278,14 @@ function TripDetailContent() {
               flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
               ${
                 activeTab === 'itinerary'
-                  ? 'border-primary-600 text-primary-600 bg-white shadow-xs'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
             <Layers className="h-4 w-4" />
             <span>Itinerary Builder</span>
-            <span className="text-xs bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-xs bg-[#F8F6F1] text-[#263F5B] px-2 py-0.5 rounded-full font-bold">
               {days.length}
             </span>
           </button>
@@ -297,15 +297,15 @@ function TripDetailContent() {
               flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
               ${
                 activeTab === 'budget'
-                  ? 'border-primary-600 text-primary-600 bg-white shadow-xs'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
             <Receipt className="h-4 w-4" />
             <span>Budget & Expenses</span>
             {budgetSummary && (
-              <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
+              <span className="text-xs bg-[#879786]/15 text-[#4D5D4C] px-2 py-0.5 rounded-full font-bold">
                 {formatAmount(budgetSummary.totalEstimated, trip.currency)}
               </span>
             )}
@@ -318,8 +318,8 @@ function TripDetailContent() {
               flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
               ${
                 activeTab === 'calendar'
-                  ? 'border-primary-600 text-primary-600 bg-white shadow-xs'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -334,8 +334,8 @@ function TripDetailContent() {
               flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
               ${
                 activeTab === 'overview'
-                  ? 'border-primary-600 text-primary-600 bg-white shadow-xs'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -382,8 +382,8 @@ function TripDetailContent() {
               }}
             />
             <div>
-              <h3 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-primary-600" />
+              <h3 className="text-base font-bold text-[#14243A] mb-4 flex items-center gap-2">
+                <Clock className="h-5 w-5 text-[#14243A]" />
                 <span>Chronological Timeline</span>
               </h3>
               <TimelineView
@@ -432,14 +432,14 @@ function TripDetailContent() {
             </div>
           ) : shareToken ? (
             <div className="space-y-4">
-              <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200/90 space-y-2">
-                <span className="text-xs font-semibold text-slate-600 block">Public Link</span>
+              <div className="rounded-xl bg-[#F8F6F1] p-3.5 border border-[#EAE5DA]/90 space-y-2">
+                <span className="text-xs font-semibold text-[#77808C] block">Public Link</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     readOnly
                     value={`${typeof window !== 'undefined' ? window.location.origin : ''}/share/${shareToken}`}
-                    className="w-full text-xs font-mono bg-white px-3 py-2 rounded-lg border border-slate-300 text-slate-800 focus:outline-none"
+                    className="w-full text-xs font-mono bg-white px-3 py-2 rounded-lg border border-[#EAE5DA] text-[#252A31] focus:outline-none"
                   />
                   <Button
                     size="sm"
@@ -466,7 +466,7 @@ function TripDetailContent() {
                 <Link
                   href={`/share/${shareToken}`}
                   target="_blank"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14243A] hover:underline"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>Preview Public Page in New Tab</span>

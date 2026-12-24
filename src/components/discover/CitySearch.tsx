@@ -107,22 +107,22 @@ export function CitySearch({
   return (
     <div className={`space-y-6 ${className}`}>
       {/* Search and Filters Control Bar */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EAE5DA]/90 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search cities by name, country, or keyword..."
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#14243A] placeholder:text-[#77808C] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-200/60"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77808C] hover:text-[#77808C] p-1 rounded-full hover:bg-slate-200/60"
                 aria-label="Clear search input"
               >
                 <X className="h-3.5 w-3.5" />
@@ -133,11 +133,11 @@ export function CitySearch({
           {/* Country Dropdown Filter */}
           <div className="w-full md:w-56 shrink-0">
             <div className="relative">
-              <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
               <select
                 value={selectedCountry}
                 onChange={(e) => setSelectedCountry(e.target.value)}
-                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#252A31] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
               >
                 <option value="">All Countries</option>
                 {uniqueCountries.map(([code, name]) => (
@@ -146,7 +146,7 @@ export function CitySearch({
                   </option>
                 ))}
               </select>
-              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#77808C]">
                 <Filter className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -155,11 +155,11 @@ export function CitySearch({
           {/* Sort By Dropdown */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <SlidersHorizontal className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <SlidersHorizontal className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'name' | 'country')}
-                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#252A31] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white appearance-none cursor-pointer"
               >
                 <option value="name">Sort: City (A-Z)</option>
                 <option value="country">Sort: Country</option>
@@ -170,7 +170,7 @@ export function CitySearch({
 
         {/* Quick Country Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-          <span className="text-slate-400 font-medium whitespace-nowrap mr-1">Popular:</span>
+          <span className="text-[#77808C] font-medium whitespace-nowrap mr-1">Popular:</span>
           {POPULAR_COUNTRIES.map((c) => {
             const isActive = selectedCountry === c.code
             return (
@@ -179,8 +179,8 @@ export function CitySearch({
                 onClick={() => setSelectedCountry(c.code)}
                 className={`px-3 py-1.5 rounded-full font-medium whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-primary-600 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#14243A] text-white shadow-sm'
+                    : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
                 }`}
               >
                 {c.label}
@@ -190,20 +190,20 @@ export function CitySearch({
         </div>
 
         {/* Status bar */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs text-[#77808C] pt-2 border-t border-[#EAE5DA]">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-[#252A31]">
               {isLoading ? 'Searching...' : `${sortedCities.length} ${sortedCities.length === 1 ? 'city' : 'cities'} found`}
             </span>
             {hasActiveFilters && (
-              <span className="text-slate-400">• Filtering active</span>
+              <span className="text-[#77808C]">• Filtering active</span>
             )}
           </div>
 
           {hasActiveFilters && (
             <button
               onClick={handleClearFilters}
-              className="text-primary-600 hover:text-primary-800 font-semibold inline-flex items-center gap-1"
+              className="text-[#14243A] hover:text-primary-800 font-semibold inline-flex items-center gap-1"
             >
               <X className="h-3 w-3" />
               Clear all filters

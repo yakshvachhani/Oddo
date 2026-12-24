@@ -78,8 +78,8 @@ export default function MyTripsPage() {
       {/* Header with Title and Create CTA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">My Trips</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-3xl font-black text-[#14243A] tracking-tight">My Trips</h1>
+          <p className="text-sm text-[#77808C] mt-1">
             Manage your personalized itineraries, dates, and travel budgets
           </p>
         </div>
@@ -93,7 +93,7 @@ export default function MyTripsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-4 rounded-2xl border border-[#EAE5DA] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Status Filter Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
           {STATUS_FILTERS.map((tab) => (
@@ -104,8 +104,8 @@ export default function MyTripsPage() {
               className={`
                 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap
                 ${selectedStatus === tab.value
-                  ? 'bg-primary-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#14243A] text-white shadow-xs'
+                  : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
                 }
               `}
             >
@@ -116,13 +116,13 @@ export default function MyTripsPage() {
 
         {/* Search Input */}
         <div className="relative min-w-[240px]">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-[#77808C] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search trips by title..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-1.5 rounded-xl border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full pl-9 pr-3.5 py-1.5 rounded-xl border border-[#EAE5DA] text-xs text-[#14243A] placeholder:text-[#77808C] focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
       </div>
@@ -142,7 +142,7 @@ export default function MyTripsPage() {
           </Button>
         </div>
       ) : filteredTrips.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-xs">
+        <div className="bg-white rounded-3xl border border-[#EAE5DA] p-12 text-center shadow-xs">
           <EmptyState
             icon={<Plane className="h-10 w-10 text-primary-500" />}
             title={searchQuery ? 'No matching trips found' : 'No trips yet'}
@@ -168,37 +168,37 @@ export default function MyTripsPage() {
             return (
               <div
                 key={trip.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
+                className="bg-white rounded-2xl border border-[#EAE5DA]/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
               >
                 <div className="p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge tripStatus={trip.status}>{trip.status}</Badge>
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-xs font-semibold text-[#77808C]">
                       {duration} Days
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 hover:text-primary-600 transition-colors line-clamp-1">
+                    <h3 className="text-lg font-bold text-[#14243A] hover:text-[#14243A] transition-colors line-clamp-1">
                       <Link href={`/trips/${trip.id}`}>{trip.title}</Link>
                     </h3>
                     {trip.description && (
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-[#77808C] mt-1 line-clamp-2 leading-relaxed">
                         {trip.description}
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+                  <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-[#77808C] font-medium">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                      <Calendar className="h-3.5 w-3.5 text-[#77808C]" />
                       <span>
                         {formatDisplayDate(trip.startDate)} – {formatDisplayDate(trip.endDate)}
                       </span>
                     </div>
 
                     {trip.totalBudget && (
-                      <span className="font-bold text-slate-700">
+                      <span className="font-bold text-[#252A31]">
                         {trip.currency} {parseFloat(trip.totalBudget).toLocaleString()}
                       </span>
                     )}
@@ -206,24 +206,24 @@ export default function MyTripsPage() {
                 </div>
 
                 {/* Card Actions Footer */}
-                <div className="bg-slate-50 px-6 py-3 border-t border-slate-100 flex items-center justify-between">
+                <div className="bg-[#F8F6F1] px-6 py-3 border-t border-[#EAE5DA] flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/trips/${trip.id}/itinerary`}
-                      className="text-xs font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                      className="text-xs font-bold text-[#14243A] hover:text-[#263F5B] flex items-center gap-1"
                     >
                       <span>Itinerary</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/budget`}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-700 px-2"
+                      className="text-xs font-semibold text-[#77808C] hover:text-[#252A31] px-2"
                     >
                       Budget
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/calendar`}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-700 px-2"
+                      className="text-xs font-semibold text-[#77808C] hover:text-[#252A31] px-2"
                     >
                       Calendar
                     </Link>
@@ -232,7 +232,7 @@ export default function MyTripsPage() {
                   <button
                     type="button"
                     onClick={() => setTripToDelete(trip.id)}
-                    className="text-slate-400 hover:text-red-600 p-1 rounded-md transition-colors"
+                    className="text-[#77808C] hover:text-red-600 p-1 rounded-md transition-colors"
                     title="Delete Trip"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -252,7 +252,7 @@ export default function MyTripsPage() {
         description="Are you sure you want to delete this trip? All days, scheduled activities, and budget items will be permanently removed."
         size="sm"
       >
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EAE5DA]">
           <Button
             variant="secondary"
             onClick={() => setTripToDelete(null)}
