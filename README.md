@@ -156,44 +156,36 @@ The project is designed to keep the frontend modular and API integration central
 
 ---
 
-## 🧪 Running Tests
+## 🗄️ Database & Migrations
 
-From inside the app folder (`Oddo/Oddo`):
-
-```bash
-cd Oddo
-```
-
-### Unit & API Smoke Tests (Vitest)
-
-Covers smart activity suggestions, weather forecast helper/caching, storage upload validation, collaborative invite/accept flow, and the core **trip → itinerary → budget → share** API smoke flow (using mocked Prisma/Auth so no live secrets are required):
+Schema changes go through Prisma migrations (`prisma/migrations/`). Do **not** use `db push` against Supabase.
 
 ```bash
-# Run once
-npm test
-
-# Watch mode
-npm run test:watch
-
-# Coverage report
-npm run test:coverage
+npm run db:migrate          # create + apply a new migration in development
+npm run db:migrate:deploy   # apply pending migrations (staging / production)
+npm run db:migrate:status   # compare the database with prisma/migrations
+npm run db:seed             # seed cities & activities
 ```
 
-### End-to-End Smoke Tests (Playwright)
-
-```bash
-# First time only: install Chromium browser
-npx playwright install chromium
-
-# Run E2E smoke tests (starts Next.js dev server automatically)
-npm run test:e2e
-
-# Or point at an already-running server
-PLAYWRIGHT_BASE_URL=http://localhost:3000 npm run test:e2e
-```
+`1_lock_down_client_roles` revokes the Supabase `anon` / `authenticated` grants and enables RLS on every table. The app reads and writes only through Prisma (`postgres`, which bypasses RLS), never through the Supabase Data API. New tables need RLS enabled in their migration too.
 
 ---
 
-## ☁️ Supabase Storage Buckets (Avatars & Trip Covers)
+## 🧪 Running Tests
 
-See `Oddo/docs/STORAGE_SETUP.md` for the SQL snippet to create and secure the `avatars` and `trip-covers` buckets with RLS policies.
+```bash
+npm test                    # unit tests (Vitest)
+npm run test:watch
+
+npm run db:test:start       # one-time per session: local throwaway Postgres on :54329
+npm run test:integration    # route handlers against that database
+npm run db:test:stop
+```
+
+Integration tests rebuild `oddo_test` from `prisma/migrations` on every run, stub only the Supabase session lookup, and refuse to run against any database that isn't on localhost with a name ending in `_test`. They need the Postgres binaries (`initdb`, `pg_ctl`, `psql`) on `PATH`, or `PG_BIN` set. Set `GEMINI_API_KEY` to also run the live AI-planner check.
+
+---
+
+## ☁️ Supabase Storage
+
+`trip-photos` is a **private** bucket (5 MB, JPEG/PNG/WebP/HEIC). The database stores only each photo's storage path; `GET /api/photos` checks trip ownership and returns short-lived signed URLs. Objects live under `<userId>/<tripId|general>/...`.
