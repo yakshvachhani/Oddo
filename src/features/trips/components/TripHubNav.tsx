@@ -10,11 +10,14 @@ import {
   Wallet,
   FileText,
   StickyNote,
+  Sparkles,
+  Luggage,
+  BookOpen,
 } from 'lucide-react'
 
 interface TripHubNavProps {
   tripId: string
-  activeTab?: 'itinerary' | 'calendar' | 'map' | 'budget' | 'bookings' | 'notes'
+  activeTab?: 'itinerary' | 'ai' | 'calendar' | 'map' | 'budget' | 'bookings' | 'packing' | 'notes' | 'journal'
 }
 
 export function TripHubNav({ tripId, activeTab }: TripHubNavProps) {
@@ -22,11 +25,14 @@ export function TripHubNav({ tripId, activeTab }: TripHubNavProps) {
 
   const tabs = [
     { key: 'itinerary', label: 'Itinerary', href: `/trips/${tripId}/itinerary`, icon: Layers },
+    { key: 'ai', label: 'AI Planner', href: `/trips/${tripId}?tab=ai`, icon: Sparkles },
     { key: 'calendar', label: 'Calendar', href: `/trips/${tripId}/calendar`, icon: Calendar },
     { key: 'map', label: 'Map', href: `/trips/${tripId}?tab=map`, icon: MapPin },
     { key: 'budget', label: 'Budget & Splits', href: `/trips/${tripId}/budget`, icon: Wallet },
     { key: 'bookings', label: 'Bookings & Docs', href: `/trips/${tripId}?tab=bookings`, icon: FileText },
+    { key: 'packing', label: 'Packing', href: `/trips/${tripId}?tab=packing`, icon: Luggage },
     { key: 'notes', label: 'Notes', href: `/trips/${tripId}?tab=notes`, icon: StickyNote },
+    { key: 'journal', label: 'Group & Journal', href: `/trips/${tripId}?tab=journal`, icon: BookOpen },
   ] as const
 
   return (

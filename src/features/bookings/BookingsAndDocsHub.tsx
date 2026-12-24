@@ -1,28 +1,71 @@
 'use client';
 
+// ============================================================
+// BookingsAndDocsHub — persisted reservations & travel documents
+// Backed by /api/trips/[tripId]/bookings and /documents
+// ============================================================
+
 import React, { useEffect, useState } from 'react';
-import { Booking, BookingType, DocumentType, TravelDocument, Trip } from '@/types/trip';
+import useSWR from 'swr';
+import { Pencil, Trash2 } from 'lucide-react';
+import type {
+  BookingType,
+  DocumentCategory,
+  Trip,
+  TripBooking,
+  TripDocument,
+} from '@/types';
+import { apiClient } from '@/lib/api/client';
 import { downloadTextFile, generateIcsCalendar } from '@/services/exportService';
+import { Spinner } from '@/components/ui/Spinner';
 
 interface BookingsAndDocsHubProps {
-  trip: Trip;
-  initialBookings?: Booking[];
-  initialDocuments?: TravelDocument[];
+  trip: Pick<Trip, 'id' | 'title'>;
 }
 
 const OFFLINE_CACHE_KEY_PREFIX = 'trip_offline_cache_';
 
-export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
-  trip,
-  initialBookings = [],
-  initialDocuments = [],
-}) => {
-  const [bookings, setBookings] = useState<Booking[]>(initialBookings);
-  const [documents, setDocuments] = useState<TravelDocument[]>(initialDocuments);
-  const [offlineSavedAt, setOfflineSavedAt] = useState<string | null>(null);
+const BOOKING_TYPE_LABELS: Record<BookingType, string> = {
+  FLIGHT: 'Flight',
+  HOTEL: 'Hotel',
+  CAR_RENTAL: 'Car Rental',
+  TRAIN: 'Train',
+  ACTIVITY: 'Activity',
+  OTHER: 'Other',
+};
 
-  // Booking form
-  const [bType, setBType] = useState<BookingType>('flight');
+const DOCUMENT_LABELS: Record<DocumentCategory, string> = {
+  PASSPORT: 'Passport',
+  VISA: 'Visa',
+  TICKET: 'Ticket',
+  INSURANCE: 'Insurance',
+  EMERGENCY: 'Emergency',
+  OTHER: 'Other',
+};
+
+/** "2027-06-01T09:30" for <input type="datetime-local"> */
+const toLocalInput = (value: string) => value.slice(0, 16);
+
+export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip }) => {
+  const bookingsUrl = `/api/trips/${trip.id}/bookings`;
+  const documentsUrl = `/api/trips/${trip.id}/documents`;
+
+  const bookingsQuery = useSWR(bookingsUrl, (u: string) =>
+    apiClient<{ bookings: TripBooking[] }>(u)
+  );
+  const documentsQuery = useSWR(documentsUrl, (u: string) =>
+    apiClient<{ documents: TripDocument[] }>(u)
+  );
+  const bookings = bookingsQuery.data?.bookings ?? [];
+  const documents = documentsQuery.data?.documents ?? [];
+
+  const [offlineSavedAt, setOfflineSavedAt] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Booking form (also used for editing)
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [bType, setBType] = useState<BookingType>('FLIGHT');
   const [bTitle, setBTitle] = useState('');
   const [bProvider, setBProvider] = useState('');
   const [bConfirm, setBConfirm] = useState('');
@@ -31,7 +74,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
   const [rawImportText, setRawImportText] = useState('');
 
   // Document form
-  const [docType, setDocType] = useState<DocumentType>('passport');
+  const [docType, setDocType] = useState<DocumentCategory>('PASSPORT');
   const [docTitle, setDocTitle] = useState('');
   const [docUrl, setDocUrl] = useState('');
 
@@ -46,6 +89,18 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
       // ignore storage errors
     }
   }, [trip.id]);
+
+  const run = async (action: () => Promise<unknown>) => {
+    setError(null);
+    setIsSaving(true);
+    try {
+      await action();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleSaveOffline = () => {
     try {
@@ -71,20 +126,9 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
     setRawImportText('');
   };
 
-  const handleAddBooking = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!bTitle.trim() || !bStart) return;
-    const next: Booking = {
-      id: `bk-${Date.now()}`,
-      tripId: trip.id,
-      type: bType,
-      title: bTitle.trim(),
-      provider: bProvider.trim() || undefined,
-      confirmationNumber: bConfirm.trim() || undefined,
-      startDateTime: bStart,
-      location: bLocation.trim() || undefined,
-    };
-    setBookings((prev) => [next, ...prev]);
+  const resetBookingForm = () => {
+    setEditingId(null);
+    setBType('FLIGHT');
     setBTitle('');
     setBProvider('');
     setBConfirm('');
@@ -92,21 +136,66 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
     setBLocation('');
   };
 
+  const startEditing = (b: TripBooking) => {
+    setEditingId(b.id);
+    setBType(b.type);
+    setBTitle(b.title);
+    setBProvider(b.provider ?? '');
+    setBConfirm(b.confirmationNumber ?? '');
+    setBStart(toLocalInput(b.startDateTime));
+    setBLocation(b.location ?? '');
+  };
+
+  const handleSubmitBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bTitle.trim() || !bStart) return;
+    const payload = {
+      type: bType,
+      title: bTitle.trim(),
+      provider: bProvider.trim() || undefined,
+      confirmationNumber: bConfirm.trim() || undefined,
+      startDateTime: bStart,
+      location: bLocation.trim() || undefined,
+    };
+    run(async () => {
+      await apiClient(editingId ? `${bookingsUrl}/${editingId}` : bookingsUrl, {
+        method: editingId ? 'PATCH' : 'POST',
+        body: JSON.stringify(payload),
+      });
+      resetBookingForm();
+      await bookingsQuery.mutate();
+    });
+  };
+
+  const handleDeleteBooking = (b: TripBooking) => {
+    if (!window.confirm(`Delete booking "${b.title}"?`)) return;
+    run(async () => {
+      await apiClient(`${bookingsUrl}/${b.id}`, { method: 'DELETE' });
+      if (editingId === b.id) resetBookingForm();
+      await bookingsQuery.mutate();
+    });
+  };
+
   const handleAddDocument = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!docTitle.trim()) return;
-    const next: TravelDocument = {
-      id: `doc-${Date.now()}`,
-      tripId: trip.id,
-      type: docType,
-      title: docTitle.trim(),
-      fileUrl: docUrl.trim() || '#',
-      uploadedByMemberId: trip.members[0]?.id ?? 'owner',
-      uploadedAt: new Date().toISOString().split('T')[0],
-    };
-    setDocuments((prev) => [next, ...prev]);
-    setDocTitle('');
-    setDocUrl('');
+    if (!docTitle.trim() || !docUrl.trim()) return;
+    run(async () => {
+      await apiClient(documentsUrl, {
+        method: 'POST',
+        body: JSON.stringify({ category: docType, title: docTitle.trim(), fileUrl: docUrl.trim() }),
+      });
+      setDocTitle('');
+      setDocUrl('');
+      await documentsQuery.mutate();
+    });
+  };
+
+  const handleDeleteDocument = (d: TripDocument) => {
+    if (!window.confirm(`Remove document "${d.title}"?`)) return;
+    run(async () => {
+      await apiClient(`${documentsUrl}/${d.id}`, { method: 'DELETE' });
+      await documentsQuery.mutate();
+    });
   };
 
   const handleExportIcs = () => {
@@ -139,7 +228,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           <button
             type="button"
             onClick={handleExportIcs}
-            className="rounded-lg bg-[#263F5B] px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+            disabled={bookings.length === 0}
+            className="rounded-lg bg-[#263F5B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#14243A] disabled:opacity-50"
           >
             Export Calendar (.ics)
           </button>
@@ -152,6 +242,12 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           </button>
         </div>
       </div>
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {error}
+        </div>
+      )}
 
       {/* Email / Text Confirmation Parser */}
       <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
@@ -169,37 +265,39 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           <button
             type="button"
             onClick={handleParseConfirmation}
-            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B]"
           >
             Auto-Fill
           </button>
         </div>
       </div>
 
-      {/* Add Booking */}
+      {/* Add / Edit Booking */}
       <form
-        onSubmit={handleAddBooking}
+        onSubmit={handleSubmitBooking}
         className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm"
       >
-        <h3 className="mb-3 text-base font-semibold text-[#14243A]">Add Reservation</h3>
+        <h3 className="mb-3 text-base font-semibold text-[#14243A]">
+          {editingId ? 'Edit Reservation' : 'Add Reservation'}
+        </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <select
             value={bType}
             onChange={(e) => setBType(e.target.value as BookingType)}
-            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm capitalize"
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           >
-            <option value="flight">Flight</option>
-            <option value="hotel">Hotel</option>
-            <option value="car_rental">Car Rental</option>
-            <option value="train">Train</option>
-            <option value="activity">Activity</option>
-            <option value="other">Other</option>
+            {(Object.keys(BOOKING_TYPE_LABELS) as BookingType[]).map((t) => (
+              <option key={t} value={t}>
+                {BOOKING_TYPE_LABELS[t]}
+              </option>
+            ))}
           </select>
           <input
             type="text"
             placeholder="Title (e.g. Indigo 6E-204)"
             value={bTitle}
             onChange={(e) => setBTitle(e.target.value)}
+            maxLength={200}
             className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
             required
           />
@@ -232,12 +330,24 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
             className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           />
         </div>
-        <button
-          type="submit"
-          className="mt-3 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-        >
-          Save Booking
-        </button>
+        <div className="mt-3 flex items-center gap-2">
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
+          >
+            {editingId ? 'Save Changes' : 'Save Booking'}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetBookingForm}
+              className="rounded-lg border border-[#EAE5DA] px-4 py-2 text-sm font-medium text-[#252A31] hover:bg-[#F8F6F1]"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
 
       {/* Bookings & Documents Lists */}
@@ -246,24 +356,47 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           <h3 className="mb-3 text-base font-semibold text-[#14243A]">
             Reservations ({bookings.length})
           </h3>
-          {bookings.length === 0 ? (
+          {bookingsQuery.isLoading ? (
+            <Spinner size="sm" label="Loading reservations..." />
+          ) : bookingsQuery.error ? (
+            <p className="text-sm text-red-600">{bookingsQuery.error.message}</p>
+          ) : bookings.length === 0 ? (
             <p className="text-sm text-[#77808C]">No bookings added yet.</p>
           ) : (
             <ul className="space-y-3">
               {bookings.map((b) => (
                 <li key={b.id} className="rounded-lg border border-[#EAE5DA] bg-[#F8F6F1] p-3 text-sm">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[#14243A]">{b.title}</span>
-                    <span className="rounded bg-slate-200 px-2 py-0.5 text-xs uppercase">
-                      {b.type.replace('_', ' ')}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="rounded bg-[#EAE5DA] px-2 py-0.5 text-xs uppercase">
+                        {BOOKING_TYPE_LABELS[b.type] ?? b.type}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => startEditing(b)}
+                        aria-label={`Edit ${b.title}`}
+                        className="p-1 text-[#77808C] hover:text-[#14243A]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBooking(b)}
+                        aria-label={`Delete ${b.title}`}
+                        className="p-1 text-[#77808C] hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p className="mt-1 text-xs text-[#77808C]">
                     {new Date(b.startDateTime).toLocaleString()}
+                    {b.provider ? ` • ${b.provider}` : ''}
                     {b.location ? ` • ${b.location}` : ''}
                   </p>
                   {b.confirmationNumber && (
-                    <p className="mt-1 text-xs font-medium text-indigo-700">
+                    <p className="mt-1 text-xs font-medium text-[#263F5B]">
                       Ref: {b.confirmationNumber}
                     </p>
                   )}
@@ -277,48 +410,76 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({
           <h3 className="mb-3 text-base font-semibold text-[#14243A]">
             Travel Documents ({documents.length})
           </h3>
-          <form onSubmit={handleAddDocument} className="mb-4 flex flex-wrap gap-2">
+          <form onSubmit={handleAddDocument} className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[auto_1fr]">
             <select
               value={docType}
-              onChange={(e) => setDocType(e.target.value as DocumentType)}
-              className="rounded-lg border border-[#EAE5DA] px-2.5 py-1.5 text-sm capitalize"
+              onChange={(e) => setDocType(e.target.value as DocumentCategory)}
+              className="rounded-lg border border-[#EAE5DA] px-2.5 py-1.5 text-sm"
             >
-              <option value="passport">Passport</option>
-              <option value="visa">Visa</option>
-              <option value="ticket">Ticket</option>
-              <option value="insurance">Insurance</option>
-              <option value="other">Other</option>
+              {(Object.keys(DOCUMENT_LABELS) as DocumentCategory[]).map((c) => (
+                <option key={c} value={c}>
+                  {DOCUMENT_LABELS[c]}
+                </option>
+              ))}
             </select>
             <input
               type="text"
               placeholder="Document name"
               value={docTitle}
               onChange={(e) => setDocTitle(e.target.value)}
-              className="flex-1 rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm"
+              maxLength={200}
+              className="rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm"
+              required
+            />
+            <input
+              type="url"
+              placeholder="Link to file (Drive, Dropbox, storage URL)"
+              value={docUrl}
+              onChange={(e) => setDocUrl(e.target.value)}
+              className="rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm sm:col-span-2"
               required
             />
             <button
               type="submit"
-              className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white"
+              disabled={isSaving}
+              className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60 sm:col-span-2"
             >
-              Add
+              Add Document
             </button>
           </form>
-          {documents.length === 0 ? (
-            <p className="text-sm text-[#77808C]">No documents uploaded yet.</p>
+          {documentsQuery.isLoading ? (
+            <Spinner size="sm" label="Loading documents..." />
+          ) : documents.length === 0 ? (
+            <p className="text-sm text-[#77808C]">No documents added yet.</p>
           ) : (
             <ul className="space-y-2">
               {documents.map((d) => (
                 <li
                   key={d.id}
-                  className="flex items-center justify-between rounded-lg bg-[#F8F6F1] px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 rounded-lg bg-[#F8F6F1] px-3 py-2 text-sm"
                 >
-                  <div>
-                    <p className="font-medium text-[#14243A]">{d.title}</p>
-                    <p className="text-xs text-[#77808C] capitalize">
-                      {d.type} • Added {d.uploadedAt}
+                  <div className="min-w-0">
+                    <a
+                      href={d.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[#14243A] hover:underline truncate block"
+                    >
+                      {d.title}
+                    </a>
+                    <p className="text-xs text-[#77808C]">
+                      {DOCUMENT_LABELS[d.category] ?? d.category} • Added{' '}
+                      {new Date(d.createdAt).toLocaleDateString()}
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteDocument(d)}
+                    aria-label={`Remove ${d.title}`}
+                    className="p-1 text-[#77808C] hover:text-red-600 shrink-0"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </li>
               ))}
             </ul>

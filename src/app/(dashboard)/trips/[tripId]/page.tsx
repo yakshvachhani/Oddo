@@ -6,7 +6,7 @@
 // Owner: Dhruv (Itinerary + UI/UX + QA Developer)
 // ============================================================
 
-import React, { useState, Suspense } from 'react'
+import React, { useEffect, useMemo, useState, Suspense } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
@@ -27,6 +27,10 @@ import {
   Receipt,
   Sparkles,
   Layers,
+  FileText,
+  StickyNote,
+  Luggage,
+  BookOpen,
 } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { TRIP_STATUS_COLORS, TRIP_STATUS_LABELS } from '@/types'
@@ -37,6 +41,14 @@ import { BudgetBreakdown } from '@/features/budget/components/BudgetBreakdown'
 import { BudgetItemForm } from '@/features/budget/components/BudgetItemForm'
 import { TripCalendar } from '@/features/calendar/components/TripCalendar'
 import { TimelineView } from '@/features/calendar/components/TimelineView'
+import { InteractiveTripMap } from '@/features/maps/InteractiveTripMap'
+import { itineraryFallbackCenter, itineraryToMapActivities } from '@/features/maps/itineraryAdapter'
+import { BookingsAndDocsHub } from '@/features/bookings/BookingsAndDocsHub'
+import { TripNotesPanel } from '@/features/notes/components/TripNotesPanel'
+import { TripPackingChecklist } from '@/features/itinerary/TripPackingChecklist'
+import { CollaborationAndJournal } from '@/features/collaboration/CollaborationAndJournal'
+import { BudgetDashboard } from '@/features/budget/BudgetDashboard'
+import { TripAIPlanner } from '@/features/ai-planner/TripAIPlanner'
 import { useBudget } from '@/hooks/useBudget'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Button } from '@/components/ui/Button'
@@ -45,6 +57,13 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
+
+const TABS = ['itinerary', 'ai', 'budget', 'calendar', 'map', 'bookings', 'packing', 'notes', 'journal', 'overview'] as const
+type HubTab = (typeof TABS)[number]
+
+function parseTab(value: string | null | undefined): HubTab {
+  return TABS.includes(value as HubTab) ? (value as HubTab) : 'itinerary'
+}
 
 const fetchTrip = async (url: string) => {
   const res = await fetch(url)
@@ -61,11 +80,13 @@ function TripDetailContent() {
   const router = useRouter()
   const tripId = typeof params?.tripId === 'string' ? params.tripId : ''
 
-  // Current tab from URL searchParam or state (default: itinerary)
-  const initialTab = searchParams?.get('tab') || 'itinerary'
-  const [activeTab, setActiveTab] = useState<'itinerary' | 'budget' | 'calendar' | 'overview'>(
-    (initialTab as 'itinerary' | 'budget' | 'calendar' | 'overview') || 'itinerary'
-  )
+  // Current tab mirrors the ?tab= search param (default: itinerary)
+  const tabParam = searchParams?.get('tab')
+  const [activeTab, setActiveTab] = useState<HubTab>(() => parseTab(tabParam))
+  useEffect(() => {
+    setActiveTab(parseTab(tabParam))
+  }, [tabParam])
+  const [highlightedPinId, setHighlightedPinId] = useState<string | null>(null)
 
   // Fetch Trip Details
   const { data: trip, error: tripError, isLoading: isTripLoading, mutate: mutateTrip } = useSWR(
@@ -84,6 +105,8 @@ function TripDetailContent() {
 
   // Itinerary Hook for Calendar / Overview
   const { days, isLoading: isItineraryLoading } = useItinerary(tripId)
+  const mapActivities = useMemo(() => itineraryToMapActivities(days), [days])
+  const mapFallbackCenter = useMemo(() => itineraryFallbackCenter(days), [days])
 
   // Add Standalone Budget Expense modal
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false)
@@ -139,8 +162,9 @@ function TripDetailContent() {
   }
 
   // Handle tab change
-  const handleTabChange = (tab: 'itinerary' | 'budget' | 'calendar' | 'overview') => {
+  const handleTabChange = (tab: HubTab) => {
     setActiveTab(tab)
+    router.replace(`/trips/${tripId}?tab=${tab}`, { scroll: false })
   }
 
   if (isTripLoading) {
@@ -206,7 +230,7 @@ function TripDetailContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-primary-950 to-slate-900 text-white p-6 sm:p-8 lg:p-10 shadow-xl">
           {/* Subtle background glow */}
-          <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-[#F8F6F1]0/20 blur-3xl pointer-events-none" />
+          <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-[#C6A66B]/20 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
@@ -221,7 +245,7 @@ function TripDetailContent() {
                 </span>
 
                 {trip.totalBudget && (
-                  <span className="bg-[#879786]/150/20 backdrop-blur-md text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1">
+                  <span className="bg-[#879786]/20 backdrop-blur-md text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1">
                     <DollarSign className="h-3 w-3" />
                     Budget: {formatAmount(trip.totalBudget, trip.currency)}
                   </span>
@@ -292,6 +316,22 @@ function TripDetailContent() {
 
           <button
             type="button"
+            onClick={() => handleTabChange('ai')}
+            className={`
+              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
+              ${
+                activeTab === 'ai'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+              }
+            `}
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>AI Planner</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => handleTabChange('budget')}
             className={`
               flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
@@ -325,6 +365,86 @@ function TripDetailContent() {
           >
             <CalendarDays className="h-4 w-4" />
             <span>Calendar & Timeline</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('map')}
+            className={`
+              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
+              ${
+                activeTab === 'map'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+              }
+            `}
+          >
+            <MapPin className="h-4 w-4" />
+            <span>Map</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('bookings')}
+            className={`
+              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
+              ${
+                activeTab === 'bookings'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+              }
+            `}
+          >
+            <FileText className="h-4 w-4" />
+            <span>Bookings</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('packing')}
+            className={`
+              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
+              ${
+                activeTab === 'packing'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+              }
+            `}
+          >
+            <Luggage className="h-4 w-4" />
+            <span>Packing</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('notes')}
+            className={`
+              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
+              ${
+                activeTab === 'notes'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+              }
+            `}
+          >
+            <StickyNote className="h-4 w-4" />
+            <span>Notes</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('journal')}
+            className={`
+              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
+              ${
+                activeTab === 'journal'
+                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
+                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+              }
+            `}
+          >
+            <BookOpen className="h-4 w-4" />
+            <span>Group & Journal</span>
           </button>
 
           <button
@@ -364,8 +484,12 @@ function TripDetailContent() {
                 onTogglePaidStatus={togglePaidStatus}
               />
             )}
+            <BudgetDashboard tripId={trip.id} />
           </div>
         )}
+
+        {/* TAB: AI Planner */}
+        {activeTab === 'ai' && <TripAIPlanner tripId={trip.id} currency={trip.currency} />}
 
         {/* TAB 3: Calendar & Timeline */}
         {activeTab === 'calendar' && (
@@ -393,6 +517,33 @@ function TripDetailContent() {
               />
             </div>
           </div>
+        )}
+
+        {/* TAB: Live Trip Map */}
+        {activeTab === 'map' && (
+          <div className="rounded-xl border border-[#EAE5DA] bg-white p-3 shadow-luxury">
+            <InteractiveTripMap
+              key={mapFallbackCenter ? `${mapFallbackCenter.lat},${mapFallbackCenter.lng}` : 'default'}
+              activities={mapActivities}
+              fallbackCenter={mapFallbackCenter}
+              highlightedActivityId={highlightedPinId}
+              onSelectPin={setHighlightedPinId}
+            />
+          </div>
+        )}
+
+        {/* TAB: Bookings */}
+        {activeTab === 'bookings' && <BookingsAndDocsHub trip={trip} />}
+
+        {/* TAB: Packing */}
+        {activeTab === 'packing' && <TripPackingChecklist tripId={trip.id} />}
+
+        {/* TAB: Notes */}
+        {activeTab === 'notes' && <TripNotesPanel tripId={trip.id} />}
+
+        {/* TAB: Group members & journal */}
+        {activeTab === 'journal' && (
+          <CollaborationAndJournal tripId={trip.id} daysCount={days.length} />
         )}
 
         {/* TAB 4: Read-Only Overview */}

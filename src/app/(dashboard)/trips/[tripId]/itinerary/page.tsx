@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
@@ -9,6 +9,8 @@ import type { ApiResponse, Trip } from '@/types'
 import { ItineraryBuilder } from '@/features/itinerary/components/ItineraryBuilder'
 import { TripHubNav } from '@/features/trips/components/TripHubNav'
 import { InteractiveTripMap } from '@/features/maps/InteractiveTripMap'
+import { itineraryFallbackCenter, itineraryToMapActivities } from '@/features/maps/itineraryAdapter'
+import { useItinerary } from '@/hooks/useItinerary'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 
@@ -25,6 +27,13 @@ export default function TripItineraryPage() {
   const params = useParams()
   const tripId = typeof params?.tripId === 'string' ? params.tripId : ''
   const [highlightedActivityId, setHighlightedActivityId] = useState<string | null>(null)
+  const [mapDayId, setMapDayId] = useState<string>('')
+
+  // Shares the SWR cache with ItineraryBuilder, so edits there refresh the map
+  const { days } = useItinerary(tripId)
+  const mapActivities = useMemo(() => itineraryToMapActivities(days, mapDayId), [days, mapDayId])
+  const fallbackCenter = useMemo(() => itineraryFallbackCenter(days), [days])
+  const unpinnedCount = mapActivities.filter((a) => !a.coordinates).length
 
   const { data: trip, error, isLoading, mutate } = useSWR(
     tripId ? `/api/trips/${tripId}` : null,
@@ -86,10 +95,34 @@ export default function TripItineraryPage() {
           <ItineraryBuilder tripId={trip.id} currency={trip.currency} />
         </div>
         <div className="lg:col-span-5 lg:sticky lg:top-20">
-          <div className="rounded-xl border border-[#EAE5DA] bg-white p-3 shadow-luxury">
+          <div className="rounded-xl border border-[#EAE5DA] bg-white p-3 shadow-luxury space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <select
+                aria-label="Show day on map"
+                value={mapDayId}
+                onChange={(e) => setMapDayId(e.target.value)}
+                className="text-xs font-semibold text-[#14243A] bg-[#F8F6F1] border border-[#EAE5DA] rounded-lg px-2.5 py-1.5 focus:outline-none"
+              >
+                <option value="">All days</option>
+                {days.map((day) => (
+                  <option key={day.id} value={day.id}>
+                    Day {day.dayNumber}
+                    {day.city ? ` · ${day.city.name}` : ''}
+                  </option>
+                ))}
+              </select>
+              {unpinnedCount > 0 && (
+                <span className="text-[11px] text-[#77808C]">
+                  {unpinnedCount} {unpinnedCount === 1 ? 'item has' : 'items have'} no location
+                </span>
+              )}
+            </div>
             <div className="h-[420px] lg:h-[600px] w-full rounded-lg overflow-hidden">
               <InteractiveTripMap
-                activities={[]}
+                // Remount when the fallback city changes: the map only reads it on mount / refit
+                key={fallbackCenter ? `${fallbackCenter.lat},${fallbackCenter.lng}` : 'default'}
+                activities={mapActivities}
+                fallbackCenter={fallbackCenter}
                 highlightedActivityId={highlightedActivityId}
                 onSelectPin={(id) => setHighlightedActivityId(id)}
               />

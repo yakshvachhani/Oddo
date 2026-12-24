@@ -15,6 +15,7 @@ import type { ApiResponse, Trip } from '@/types'
 import { BudgetSummary } from '@/features/budget/components/BudgetSummary'
 import { BudgetBreakdown } from '@/features/budget/components/BudgetBreakdown'
 import { BudgetItemForm } from '@/features/budget/components/BudgetItemForm'
+import { BudgetDashboard } from '@/features/budget/BudgetDashboard'
 import { useBudget } from '@/hooks/useBudget'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Button } from '@/components/ui/Button'
@@ -116,6 +117,8 @@ export default function TripBudgetPage() {
           onTogglePaidStatus={togglePaidStatus}
         />
       )}
+
+      <BudgetDashboard tripId={trip.id} />
 
       <BudgetItemForm
         isOpen={isAddExpenseModalOpen}

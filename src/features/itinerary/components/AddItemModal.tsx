@@ -85,6 +85,8 @@ export function AddItemModal({
   const [durationMinutes, setDurationMinutes] = useState<string>('')
   const [estimatedCost, setEstimatedCost] = useState<string>('')
   const [notes, setNotes] = useState('')
+  const [latitude, setLatitude] = useState('')
+  const [longitude, setLongitude] = useState('')
 
   // Validation & Loading
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
@@ -103,6 +105,8 @@ export function AddItemModal({
       setDurationMinutes(itemToEdit.durationMinutes ? String(itemToEdit.durationMinutes) : '')
       setEstimatedCost(itemToEdit.estimatedCost ? String(itemToEdit.estimatedCost) : '')
       setNotes(itemToEdit.notes || '')
+      setLatitude(itemToEdit.latitude ?? '')
+      setLongitude(itemToEdit.longitude ?? '')
     } else {
       setActiveTab('search')
       setActivityId(undefined)
@@ -114,6 +118,8 @@ export function AddItemModal({
       setDurationMinutes('')
       setEstimatedCost('')
       setNotes('')
+      setLatitude('')
+      setLongitude('')
       setFormErrors({})
     }
   }, [itemToEdit, isOpen])
@@ -191,6 +197,16 @@ export function AddItemModal({
       errors.durationMinutes = 'Duration must be a positive number'
     }
 
+    const lat = Number(latitude)
+    const lng = Number(longitude)
+    if (Boolean(latitude) !== Boolean(longitude)) {
+      errors.longitude = 'Enter both latitude and longitude, or leave both empty'
+    } else if (latitude && (isNaN(lat) || lat < -90 || lat > 90)) {
+      errors.latitude = 'Latitude must be between -90 and 90'
+    } else if (longitude && (isNaN(lng) || lng < -180 || lng > 180)) {
+      errors.longitude = 'Longitude must be between -180 and 180'
+    }
+
     setFormErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -213,6 +229,8 @@ export function AddItemModal({
         estimatedCost: estimatedCost ? parseFloat(estimatedCost) : undefined,
         currency,
         notes: notes.trim() || undefined,
+        latitude: latitude ? parseFloat(latitude) : undefined,
+        longitude: longitude ? parseFloat(longitude) : undefined,
       }
 
       await onSave(payload)
@@ -499,6 +517,30 @@ export function AddItemModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief description or highlight..."
+              />
+            </div>
+
+            {/* Map Location */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Latitude (optional)"
+                type="number"
+                step="any"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                placeholder="e.g. 35.6586"
+                error={formErrors.latitude}
+                hint="Pins this activity on the trip map"
+              />
+
+              <Input
+                label="Longitude (optional)"
+                type="number"
+                step="any"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                placeholder="e.g. 139.7454"
+                error={formErrors.longitude}
               />
             </div>
 
