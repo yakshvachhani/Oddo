@@ -109,7 +109,7 @@ export default function TripCalendarPage() {
         </Button>
       </div>
 
-      <TripHubNav tripId={trip.id} activeTab="calendar" />
+      <TripHubNav tripId={trip.id} activeTab="calendar" role={trip.myRole} />
 
       <TripCalendar
         days={days}

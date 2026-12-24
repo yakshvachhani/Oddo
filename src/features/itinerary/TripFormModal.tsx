@@ -1,128 +1,92 @@
 'use client'
 
 // ============================================================
-// TripFormModal — Create / Edit Multi-City Trips
+// TripFormModal — edit a trip's details (PATCH /api/trips/[tripId]).
+// Shown to owners and editors only. Fields match updateTripSchema.
+// Dates are shown but locked: itinerary days are generated from them and
+// the API doesn't re-create days when they change.
 // ============================================================
 
 import React, { useEffect, useState } from 'react'
-import { MapPin, Plus, Search, X, AlertCircle } from 'lucide-react'
-import type { Destination, TripPlan } from '@/types/trip'
-import { getFeaturedDestinations, searchDestinations } from '@/services/placesService'
-import type { TripFormInput } from './useItineraryState'
+import { X, AlertCircle } from 'lucide-react'
+import type { Trip, TripStatus } from '@/types'
+
+export type TripFormInput = {
+  title: string
+  description: string | null
+  coverImageUrl: string | null
+  currency: string
+  totalBudget: number | null
+  status: TripStatus
+}
 
 interface TripFormModalProps {
   isOpen: boolean
-  initialTrip?: TripPlan | null
+  trip: Trip
   onClose: () => void
-  onSubmit: (input: TripFormInput) => void
+  /** Reject to show the server's error message inside the modal */
+  onSubmit: (input: TripFormInput) => Promise<void>
 }
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD']
+const STATUSES: Array<{ value: TripStatus; label: string }> = [
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'PLANNED', label: 'Planned' },
+  { value: 'ONGOING', label: 'Ongoing' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+]
 
-export function TripFormModal({
-  isOpen,
-  initialTrip,
-  onClose,
-  onSubmit,
-}: TripFormModalProps) {
+const field =
+  'w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none'
+
+export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModalProps) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [coverImageUrl, setCoverImageUrl] = useState('')
-  const [startDate, setStartDate] = useState('2027-05-01')
-  const [endDate, setEndDate] = useState('2027-05-04')
   const [currency, setCurrency] = useState('USD')
-  const [destinations, setDestinations] = useState<Destination[]>([])
-  const [destQuery, setDestQuery] = useState('')
-  const [destSuggestions, setDestSuggestions] = useState<Destination[]>([])
+  const [totalBudget, setTotalBudget] = useState('')
+  const [status, setStatus] = useState<TripStatus>('DRAFT')
   const [error, setError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return
     setError(null)
-    if (initialTrip) {
-      setTitle(initialTrip.title)
-      setDescription(initialTrip.description ?? '')
-      setCoverImageUrl(initialTrip.coverImageUrl ?? '')
-      setStartDate(initialTrip.startDate)
-      setEndDate(initialTrip.endDate)
-      setCurrency(initialTrip.currency)
-      setDestinations(initialTrip.destinations)
-    } else {
-      setTitle('')
-      setDescription('')
-      setCoverImageUrl('')
-      setStartDate('2027-05-01')
-      setEndDate('2027-05-04')
-      setCurrency('USD')
-      setDestinations([])
-    }
-    setDestQuery('')
-    setDestSuggestions(getFeaturedDestinations())
-  }, [isOpen, initialTrip])
-
-  useEffect(() => {
-    if (!isOpen) return
-    let active = true
-    const timer = setTimeout(async () => {
-      const results = await searchDestinations(destQuery, { allowRemote: true })
-      if (active) setDestSuggestions(results)
-    }, 200)
-    return () => {
-      active = false
-      clearTimeout(timer)
-    }
-  }, [destQuery, isOpen])
+    setTitle(trip.title)
+    setDescription(trip.description ?? '')
+    setCoverImageUrl(trip.coverImageUrl ?? '')
+    setCurrency(trip.currency)
+    setTotalBudget(trip.totalBudget ?? '')
+    setStatus(trip.status)
+  }, [isOpen, trip])
 
   if (!isOpen) return null
 
-  const toggleDestination = (dest: Destination) => {
-    setDestinations((prev) =>
-      prev.some((d) => d.id === dest.id)
-        ? prev.filter((d) => d.id !== dest.id)
-        : [...prev, dest]
-    )
-  }
-
-  const handleAddCustomDestination = () => {
-    const trimmed = destQuery.trim()
-    if (!trimmed) return
-    const [cityPart, countryPart] = trimmed.split(',').map((s) => s.trim())
-    const custom: Destination = {
-      id: `custom-${cityPart.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`,
-      city: cityPart,
-      country: countryPart || 'Custom',
-      countryCode: (countryPart || 'XX').slice(0, 2).toUpperCase(),
-      coordinates: { lat: 35.6762, lng: 139.6503 },
-    }
-    setDestinations((prev) => [...prev, custom])
-    setDestQuery('')
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!title.trim()) {
-      setError('Trip title is required.')
-      return
+    if (!title.trim()) return setError('Trip title is required.')
+    const budget = totalBudget.trim() ? Number(totalBudget) : null
+    if (budget !== null && (!Number.isFinite(budget) || budget <= 0)) {
+      return setError('Budget must be a positive number, or leave it empty.')
     }
-    if (!startDate || !endDate || new Date(endDate) < new Date(startDate)) {
-      setError('End date must be on or after the start date.')
-      return
+    setError(null)
+    setIsSaving(true)
+    try {
+      await onSubmit({
+        title: title.trim(),
+        description: description.trim() || null,
+        coverImageUrl: coverImageUrl.trim() || null,
+        currency,
+        totalBudget: budget,
+        status,
+      })
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the trip.')
+    } finally {
+      setIsSaving(false)
     }
-    if (destinations.length === 0) {
-      setError('Add at least one destination city.')
-      return
-    }
-
-    onSubmit({
-      title,
-      description,
-      coverImageUrl,
-      startDate,
-      endDate,
-      currency,
-      destinations,
-    })
-    onClose()
   }
 
   return (
@@ -132,16 +96,11 @@ export function TripFormModal({
       aria-modal="true"
       aria-labelledby="trip-form-title"
     >
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EAE5DA] overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-[#EAE5DA] overflow-hidden max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5DA]">
-          <div>
-            <h2 id="trip-form-title" className="text-lg font-bold text-[#14243A]">
-              {initialTrip ? 'Edit Trip Details' : 'Create New Trip'}
-            </h2>
-            <p className="text-xs text-[#77808C]">
-              Multi-city and multi-country itineraries auto-generate Day 1..N tabs.
-            </p>
-          </div>
+          <h2 id="trip-form-title" className="text-lg font-bold text-[#14243A]">
+            Edit Trip Details
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -154,167 +113,70 @@ export function TripFormModal({
 
         <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-4">
           {error && (
-            <div className="flex items-center gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            <div role="alert" className="flex items-center gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#252A31] mb-1">Trip Title *</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Summer Europe Rail Loop"
-              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
-            />
+            <label htmlFor="trip-title" className="block text-xs font-semibold text-[#252A31] mb-1">Trip Title *</label>
+            <input id="trip-title" type="text" value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} className={field} />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="trip-start" className="block text-xs font-semibold text-[#252A31] mb-1">Start Date</label>
+              <input id="trip-start" type="date" value={trip.startDate} disabled className={`${field} bg-[#F8F6F1] text-[#77808C]`} />
+            </div>
+            <div>
+              <label htmlFor="trip-end" className="block text-xs font-semibold text-[#252A31] mb-1">End Date</label>
+              <input id="trip-end" type="date" value={trip.endDate} disabled className={`${field} bg-[#F8F6F1] text-[#77808C]`} />
+            </div>
+            <p className="sm:col-span-2 text-[11px] text-[#77808C]">
+              Dates are locked: the itinerary days are generated from them. To change dates, create a new trip.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#252A31] mb-1">Start Date *</label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#252A31] mb-1">End Date *</label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#252A31] mb-1">Currency</label>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="w-full rounded-xl border border-[#EAE5DA] bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
-              >
+              <label htmlFor="trip-currency" className="block text-xs font-semibold text-[#252A31] mb-1">Currency</label>
+              <select id="trip-currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${field} bg-white`}>
                 {CURRENCIES.map((cur) => (
-                  <option key={cur} value={cur}>
-                    {cur}
-                  </option>
+                  <option key={cur} value={cur}>{cur}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="trip-budget" className="block text-xs font-semibold text-[#252A31] mb-1">Total Budget</label>
+              <input id="trip-budget" type="number" min="0" step="0.01" value={totalBudget} onChange={(e) => setTotalBudget(e.target.value)} placeholder="Optional" className={field} />
+            </div>
+            <div>
+              <label htmlFor="trip-status" className="block text-xs font-semibold text-[#252A31] mb-1">Status</label>
+              <select id="trip-status" value={status} onChange={(e) => setStatus(e.target.value as TripStatus)} className={`${field} bg-white`}>
+                {STATUSES.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
                 ))}
               </select>
             </div>
           </div>
 
-          {/* Multi-City Destination Picker */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#252A31]">
-              Destinations (Multi-city / Multi-country) *
-            </label>
-
-            {destinations.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {destinations.map((dest) => (
-                  <span
-                    key={dest.id}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#F8F6F1] text-[#263F5B] border border-primary-200 px-2.5 py-1 rounded-full"
-                  >
-                    <MapPin className="h-3 w-3" />
-                    {dest.city}, {dest.country}
-                    <button
-                      type="button"
-                      onClick={() => toggleDestination(dest)}
-                      aria-label={`Remove ${dest.city}`}
-                      className="hover:text-red-600"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="h-4 w-4 text-[#77808C] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={destQuery}
-                  onChange={(e) => setDestQuery(e.target.value)}
-                  placeholder="Search city or type 'Rome, Italy'..."
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#EAE5DA] focus:ring-2 focus:ring-primary-500 focus:outline-none"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleAddCustomDestination}
-                className="px-3 py-2 rounded-xl border border-[#EAE5DA] text-xs font-semibold text-[#252A31] hover:bg-[#F8F6F1] inline-flex items-center gap-1 shrink-0"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Custom
-              </button>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {destSuggestions.map((dest) => {
-                const selected = destinations.some((d) => d.id === dest.id)
-                return (
-                  <button
-                    key={dest.id}
-                    type="button"
-                    onClick={() => toggleDestination(dest)}
-                    className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
-                      selected
-                        ? 'bg-[#14243A] text-white border-[#14243A]'
-                        : 'bg-[#F8F6F1] text-[#252A31] border-[#EAE5DA] hover:border-primary-300'
-                    }`}
-                  >
-                    {dest.city} <span className="opacity-75">({dest.countryCode})</span>
-                  </button>
-                )
-              })}
-            </div>
+          <div>
+            <label htmlFor="trip-cover" className="block text-xs font-semibold text-[#252A31] mb-1">Cover Image URL (Optional)</label>
+            <input id="trip-cover" type="url" value={coverImageUrl} onChange={(e) => setCoverImageUrl(e.target.value)} placeholder="https://images.unsplash.com/..." className={field} />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#252A31] mb-1">
-              Cover Image URL (Optional)
-            </label>
-            <input
-              type="url"
-              value={coverImageUrl}
-              onChange={(e) => setCoverImageUrl(e.target.value)}
-              placeholder="https://images.unsplash.com/..."
-              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#252A31] mb-1">
-              Description (Optional)
-            </label>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Trip goals, travel pace, or notes..."
-              className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
-            />
+            <label htmlFor="trip-description" className="block text-xs font-semibold text-[#252A31] mb-1">Description (Optional)</label>
+            <textarea id="trip-description" rows={3} value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} className={field} />
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-[#EAE5DA]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#EAE5DA] text-[#252A31] hover:bg-[#F8F6F1]"
-            >
+            <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#EAE5DA] text-[#252A31] hover:bg-[#F8F6F1]">
               Cancel
             </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B] shadow-sm"
-            >
-              {initialTrip ? 'Save Changes' : 'Create Trip'}
+            <button type="submit" disabled={isSaving} className="px-4 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B] shadow-sm disabled:opacity-60">
+              {isSaving ? 'Saving…' : 'Save Changes'}
             </button>
           </div>
         </form>

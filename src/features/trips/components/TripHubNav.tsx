@@ -18,9 +18,11 @@ import {
 interface TripHubNavProps {
   tripId: string
   activeTab?: 'itinerary' | 'ai' | 'calendar' | 'map' | 'budget' | 'bookings' | 'packing' | 'notes' | 'journal'
+  /** Viewers can't use the AI planner, so its link is hidden for them */
+  role?: 'OWNER' | 'EDITOR' | 'VIEWER'
 }
 
-export function TripHubNav({ tripId, activeTab }: TripHubNavProps) {
+export function TripHubNav({ tripId, activeTab, role }: TripHubNavProps) {
   const pathname = usePathname()
 
   const tabs = [
@@ -34,6 +36,7 @@ export function TripHubNav({ tripId, activeTab }: TripHubNavProps) {
     { key: 'notes', label: 'Notes', href: `/trips/${tripId}?tab=notes`, icon: StickyNote },
     { key: 'journal', label: 'Group & Journal', href: `/trips/${tripId}?tab=journal`, icon: BookOpen },
   ] as const
+  const visibleTabs = tabs.filter((tab) => !(tab.key === 'ai' && role === 'VIEWER'))
 
   return (
     <nav
@@ -41,7 +44,7 @@ export function TripHubNav({ tripId, activeTab }: TripHubNavProps) {
       className="border-b border-[#EAE5DA] bg-white rounded-xl px-2 sm:px-4 shadow-luxury overflow-x-auto"
     >
       <div className="flex items-center gap-1 min-w-max">
-        {tabs.map((tab) => {
+        {visibleTabs.map((tab) => {
           const Icon = tab.icon
           const isActive =
             activeTab === tab.key ||

@@ -87,7 +87,7 @@ export default function TripItineraryPage() {
       </div>
 
       {/* Unified Trip Hub Tabs */}
-      <TripHubNav tripId={trip.id} activeTab="itinerary" />
+      <TripHubNav tripId={trip.id} activeTab="itinerary" role={trip.myRole} />
 
       {/* Editorial Split-Screen: Itinerary Left, Sticky Map Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

@@ -16,6 +16,7 @@ import { BudgetSummary } from '@/features/budget/components/BudgetSummary'
 import { BudgetBreakdown } from '@/features/budget/components/BudgetBreakdown'
 import { BudgetItemForm } from '@/features/budget/components/BudgetItemForm'
 import { BudgetDashboard } from '@/features/budget/BudgetDashboard'
+import { TripHubNav } from '@/features/trips/components/TripHubNav'
 import { useBudget } from '@/hooks/useBudget'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Button } from '@/components/ui/Button'
@@ -110,6 +111,9 @@ export default function TripBudgetPage() {
           </Button>
         )}
       </div>
+
+      {/* Unified Trip Hub Tabs */}
+      <TripHubNav tripId={trip.id} activeTab="budget" role={trip.myRole} />
 
       <BudgetSummary summary={summary} currency={trip.currency} daysCount={days.length} />
 

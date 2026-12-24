@@ -31,6 +31,7 @@ import {
   StickyNote,
   Luggage,
   BookOpen,
+  Pencil,
 } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { TRIP_STATUS_COLORS, TRIP_STATUS_LABELS } from '@/types'
@@ -49,6 +50,8 @@ import { TripPackingChecklist } from '@/features/itinerary/TripPackingChecklist'
 import { CollaborationAndJournal } from '@/features/collaboration/CollaborationAndJournal'
 import { BudgetDashboard } from '@/features/budget/BudgetDashboard'
 import { TripAIPlanner } from '@/features/ai-planner/TripAIPlanner'
+import { TripFormModal, type TripFormInput } from '@/features/itinerary/TripFormModal'
+import { apiClient } from '@/lib/api/client'
 import { useBudget } from '@/hooks/useBudget'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Button } from '@/components/ui/Button'
@@ -110,6 +113,13 @@ function TripDetailContent() {
 
   // Add Standalone Budget Expense modal
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false)
+
+  // Edit-details modal (owners and editors)
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const handleSaveTrip = async (input: TripFormInput) => {
+    await apiClient(`/api/trips/${tripId}`, { method: 'PATCH', body: JSON.stringify(input) })
+    await mutateTrip()
+  }
 
   // Share Modal state
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
@@ -222,6 +232,17 @@ function TripDetailContent() {
               <span className="rounded-full bg-[#F1EDE4] px-3 py-1 text-xs font-semibold text-[#14243A]">
                 {myRole === 'EDITOR' ? 'Editor' : 'View only'}
               </span>
+            )}
+            {canEdit && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsEditOpen(true)}
+                className="h-8 text-xs font-semibold px-3"
+              >
+                <Pencil className="h-3.5 w-3.5 text-[#14243A]" />
+                <span>Edit Details</span>
+              </Button>
             )}
             {isOwner && (
               <Button
@@ -573,6 +594,15 @@ function TripDetailContent() {
           <ItineraryView days={days} tripTitle={trip.title} readOnly />
         )}
       </div>
+
+      {canEdit && (
+        <TripFormModal
+          isOpen={isEditOpen}
+          trip={trip}
+          onClose={() => setIsEditOpen(false)}
+          onSubmit={handleSaveTrip}
+        />
+      )}
 
       {/* Add Standalone Expense Modal */}
       <BudgetItemForm

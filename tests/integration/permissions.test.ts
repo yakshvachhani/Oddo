@@ -229,6 +229,37 @@ describe('what each role actually gets back', () => {
   })
 })
 
+describe('Edit Trip Details form payload (PATCH /api/trips/[tripId])', () => {
+  const payload = { title: 'Lisbon & Porto', description: null, coverImageUrl: null, currency: 'EUR', totalBudget: 2500, status: 'PLANNED' }
+
+  it.each(['owner', 'editor'] as const)('%s can save it', async (p) => {
+    const { PATCH } = await R.trip()
+    setSession(who[p])
+    const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: payload })
+    expect(res.status, JSON.stringify(res.json)).toBe(200)
+    expect(res.json.data).toMatchObject({ title: 'Lisbon & Porto', currency: 'EUR', status: 'PLANNED', totalBudget: '2500', description: null, myRole: p.toUpperCase() })
+    const row = await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })
+    expect(row.startDate.toISOString().slice(0, 10)).toBe('2027-06-01') // dates untouched
+  })
+
+  it('clearing optional fields works', async () => {
+    const { PATCH } = await R.trip()
+    setSession(who.owner)
+    await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: { ...payload, description: 'x', totalBudget: 10 } })
+    const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: payload })
+    expect(res.status).toBe(200)
+    expect(await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })).toMatchObject({ description: null })
+  })
+
+  it.each(['viewer', 'pending', 'removed', 'outsider'] as const)('%s cannot', async (p) => {
+    const { PATCH } = await R.trip()
+    setSession(who[p])
+    const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: payload })
+    expect(res.status).toBe(p === 'viewer' ? 403 : 404)
+    expect((await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })).title).toBe('Trip alice')
+  })
+})
+
 describe('trip photos and members', () => {
   it('accepted members see the owner\'s trip photos (private bucket, signed server-side)', async () => {
     const { GET } = await R.photos()
