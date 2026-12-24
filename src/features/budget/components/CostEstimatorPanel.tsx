@@ -93,7 +93,7 @@ export function CostEstimatorPanel({ currency, daysCount, defaultCity = '' }: Co
 
       <p className="text-[11px] text-[#77808C]">
         A rough guide from built-in average costs for a few well-known cities, with a generic figure for anywhere else.
-        Converted with approximate rates. It isn't saved or added to your budget.
+        Converted with approximate rates. It is not saved or added to your budget.
       </p>
     </section>
   )

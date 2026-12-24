@@ -144,7 +144,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
           {confirmMessage && (
             <div role="alert" className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 space-y-2">
               <p className="font-semibold">{confirmMessage}</p>
-              <p>This can't be undone.</p>
+              <p>This cannot be undone.</p>
               <button
                 type="button"
                 disabled={isSaving}
