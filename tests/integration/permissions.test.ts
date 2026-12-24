@@ -230,14 +230,14 @@ describe('what each role actually gets back', () => {
 })
 
 describe('Edit Trip Details form payload (PATCH /api/trips/[tripId])', () => {
-  const payload = { title: 'Lisbon & Porto', description: null, coverImageUrl: null, currency: 'EUR', totalBudget: 2500, status: 'PLANNED' }
+  const payload = { title: 'Lisbon & Porto', description: null, coverImageUrl: null, currency: 'USD', totalBudget: 2500, status: 'PLANNED' }
 
   it.each(['owner', 'editor'] as const)('%s can save it', async (p) => {
     const { PATCH } = await R.trip()
     setSession(who[p])
     const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: payload })
     expect(res.status, JSON.stringify(res.json)).toBe(200)
-    expect(res.json.data).toMatchObject({ title: 'Lisbon & Porto', currency: 'EUR', status: 'PLANNED', totalBudget: '2500', description: null, myRole: p.toUpperCase() })
+    expect(res.json.data).toMatchObject({ title: 'Lisbon & Porto', currency: 'USD', status: 'PLANNED', totalBudget: '2500', description: null, myRole: p.toUpperCase() })
     const row = await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })
     expect(row.startDate.toISOString().slice(0, 10)).toBe('2027-06-01') // dates untouched
   })
@@ -249,6 +249,28 @@ describe('Edit Trip Details form payload (PATCH /api/trips/[tripId])', () => {
     const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: payload })
     expect(res.status).toBe(200)
     expect(await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })).toMatchObject({ description: null })
+  })
+
+  it('refuses to change the currency once the trip has amounts, and changes nothing', async () => {
+    const { PATCH } = await R.trip()
+    setSession(who.owner)
+    const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: { ...payload, currency: 'EUR' } })
+    expect(res.status).toBe(409)
+    expect(res.json.error).toMatch(/currency/i)
+    const row = await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })
+    expect(row).toMatchObject({ currency: 'USD', title: 'Trip alice' })
+    expect(String(row.totalBudget)).toBe('1000')
+  })
+
+  it('allows a currency change on a trip with no amounts at all', async () => {
+    const { PATCH } = await R.trip()
+    await prisma.budgetItem.deleteMany({ where: { tripId: t.tripId } })
+    await prisma.itineraryItem.updateMany({ where: { day: { tripId: t.tripId } }, data: { estimatedCost: null } })
+    await prisma.trip.update({ where: { id: t.tripId }, data: { totalBudget: null } })
+    setSession(who.editor)
+    const res = await call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body: { currency: 'EUR' } })
+    expect(res.status, JSON.stringify(res.json)).toBe(200)
+    expect(res.json.data.currency).toBe('EUR')
   })
 
   it.each(['viewer', 'pending', 'removed', 'outsider'] as const)('%s cannot', async (p) => {

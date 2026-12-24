@@ -146,6 +146,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
                   <option key={cur} value={cur}>{cur}</option>
                 ))}
               </select>
+              <p className="mt-1 text-[10px] text-[#77808C]">Locked once the trip has a budget or priced items.</p>
             </div>
             <div>
               <label htmlFor="trip-budget" className="block text-xs font-semibold text-[#252A31] mb-1">Total Budget</label>

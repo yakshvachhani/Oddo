@@ -48,6 +48,31 @@ export const PATCH = withErrorHandler(
     if (!result.success) throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
 
     const { startDate, endDate, totalBudget, coverImageUrl, ...rest } = result.data
+
+    // Amounts are stored as bare numbers; only the currency label lives on the
+    // trip. Changing it once amounts exist would relabel them (100 USD would
+    // silently become 100 JPY), so refuse.
+    if (rest.currency !== undefined) {
+      const current = await prisma.trip.findUnique({
+        where: { id: params.tripId },
+        select: { currency: true, totalBudget: true },
+      })
+      if (current && current.currency !== rest.currency) {
+        const [budgetItems, pricedActivities] = await Promise.all([
+          prisma.budgetItem.count({ where: { tripId: params.tripId } }),
+          prisma.itineraryItem.count({
+            where: { day: { tripId: params.tripId }, estimatedCost: { not: null } },
+          }),
+        ])
+        if (current.totalBudget !== null || budgetItems > 0 || pricedActivities > 0) {
+          throw new ApiError(
+            409,
+            'The currency can\'t be changed once this trip has a budget, expenses or priced activities, because the amounts would be relabelled, not converted.'
+          )
+        }
+      }
+    }
+
     const trip = await prisma.trip.update({
       where: { id: params.tripId },
       data: {
