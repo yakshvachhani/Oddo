@@ -21,13 +21,14 @@ import type {
   GroupType,
   TravelStyle,
 } from '@/types/trip'
-import { generateAIItinerary } from '@/services/aiPlannerService'
+import { apiClient } from '@/lib/api/client'
 
 interface AIPlannerPanelProps {
   defaultDestinations: string[]
   defaultDurationDays?: number
-  onApplyPlan: (plan: AIPlannerResponse, mode: 'APPEND' | 'REPLACE') => void
-  onAddSingleActivity: (dayNumber: number, activity: AISuggestedActivity) => void
+  /** Resolves to a user-facing summary, e.g. "Added 9 activities". */
+  onApplyPlan: (plan: AIPlannerResponse, mode: 'APPEND' | 'REPLACE') => Promise<string | void> | void
+  onAddSingleActivity: (dayNumber: number, activity: AISuggestedActivity) => Promise<void> | void
 }
 
 const BUDGET_TIERS: BudgetTier[] = ['BUDGET', 'MODERATE', 'LUXURY']
@@ -47,11 +48,16 @@ export function AIPlannerPanel({
   const [budgetTier, setBudgetTier] = useState<BudgetTier>('MODERATE')
   const [travelStyle, setTravelStyle] = useState<TravelStyle>('CULTURAL')
   const [groupType, setGroupType] = useState<GroupType>('COUPLE')
+  const [wishes, setWishes] = useState('')
 
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<AIPlannerResponse | null>(null)
   const [appliedBanner, setAppliedBanner] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [isApplying, setIsApplying] = useState(false)
+  const [addedIds, setAddedIds] = useState<Set<string>>(new Set())
+  const [addingId, setAddingId] = useState<string | null>(null)
 
   const handleGenerate = async (e?: React.FormEvent) => {
     e?.preventDefault()
@@ -65,14 +71,23 @@ export function AIPlannerPanel({
         .map((s) => s.trim())
         .filter(Boolean)
 
-      const generated = await generateAIItinerary({
-        destinations,
-        durationDays,
-        budgetTier,
-        travelStyle,
-        groupType,
+      const { plan: generated, notice: serverNotice } = await apiClient<{
+        plan: AIPlannerResponse
+        notice: string | null
+      }>('/api/ai/assistant', {
+        method: 'POST',
+        body: JSON.stringify({
+          destinations,
+          durationDays,
+          budgetTier,
+          travelStyle,
+          groupType,
+          notes: wishes.trim() || undefined,
+        }),
       })
       setPlan(generated)
+      setNotice(serverNotice)
+      setAddedIds(new Set())
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate itinerary.')
     } finally {
@@ -80,15 +95,38 @@ export function AIPlannerPanel({
     }
   }
 
-  const handleApply = (mode: 'APPEND' | 'REPLACE') => {
+  const handleApply = async (mode: 'APPEND' | 'REPLACE') => {
     if (!plan) return
-    onApplyPlan(plan, mode)
-    setAppliedBanner(
-      mode === 'REPLACE'
-        ? 'Applied AI itinerary to your active trip!'
-        : 'Appended AI suggestions to your active trip!'
-    )
-    setTimeout(() => setAppliedBanner(null), 4000)
+    setError(null)
+    setIsApplying(true)
+    try {
+      const summary = await onApplyPlan(plan, mode)
+      setAddedIds(new Set(plan.days.flatMap((d) => d.activities.map((a) => a.id))))
+      setAppliedBanner(
+        summary ||
+          (mode === 'REPLACE'
+            ? 'Applied AI itinerary to your active trip!'
+            : 'Appended AI suggestions to your active trip!')
+      )
+      setTimeout(() => setAppliedBanner(null), 5000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to apply the plan.')
+    } finally {
+      setIsApplying(false)
+    }
+  }
+
+  const handleAddOne = async (dayNumber: number, act: AISuggestedActivity) => {
+    setError(null)
+    setAddingId(act.id)
+    try {
+      await onAddSingleActivity(dayNumber, act)
+      setAddedIds((prev) => new Set(prev).add(act.id))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to add activity.')
+    } finally {
+      setAddingId(null)
+    }
   }
 
   return (
@@ -189,6 +227,20 @@ export function AIPlannerPanel({
           </div>
         </div>
 
+        <div>
+          <label className="block text-xs font-semibold text-[#252A31] mb-1.5">
+            Extra wishes (optional)
+          </label>
+          <input
+            type="text"
+            value={wishes}
+            onChange={(e) => setWishes(e.target.value)}
+            maxLength={1000}
+            placeholder="e.g. vegetarian food, avoid long walks, one rest afternoon"
+            className="w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none"
+          />
+        </div>
+
         <div className="flex items-center justify-end gap-2 pt-2">
           <button
             type="submit"
@@ -260,20 +312,29 @@ export function AIPlannerPanel({
               <button
                 type="button"
                 onClick={() => handleApply('APPEND')}
-                className="px-3.5 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-700 text-xs font-bold hover:bg-indigo-50"
+                disabled={isApplying}
+                className="disabled:opacity-50 px-3.5 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-700 text-xs font-bold hover:bg-indigo-50"
               >
                 Append to Trip
               </button>
               <button
                 type="button"
                 onClick={() => handleApply('REPLACE')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14243A] text-white text-xs font-bold hover:bg-[#263F5B] shadow-sm"
+                disabled={isApplying}
+                className="disabled:opacity-50 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14243A] text-white text-xs font-bold hover:bg-[#263F5B] shadow-sm"
               >
                 <Check className="h-4 w-4" />
-                Apply to Trip
+                {isApplying ? 'Applying...' : 'Replace Trip Days'}
               </button>
             </div>
           </div>
+
+          {notice && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {notice}
+            </div>
+          )}
 
           {appliedBanner && (
             <div className="rounded-xl border border-emerald-200 bg-[#879786]/15 px-4 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
@@ -322,11 +383,21 @@ export function AIPlannerPanel({
 
                       <button
                         type="button"
-                        onClick={() => onAddSingleActivity(day.dayNumber, act)}
-                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-white border border-[#EAE5DA] text-[11px] font-semibold text-[#263F5B] hover:bg-[#F8F6F1]"
+                        onClick={() => handleAddOne(day.dayNumber, act)}
+                        disabled={addedIds.has(act.id) || addingId === act.id || isApplying}
+                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-white border border-[#EAE5DA] text-[11px] font-semibold text-[#263F5B] hover:bg-[#F8F6F1] disabled:opacity-60 disabled:hover:bg-white"
                       >
-                        <Plus className="h-3 w-3" />
-                        Add to Day {day.dayNumber}
+                        {addedIds.has(act.id) ? (
+                          <>
+                            <Check className="h-3 w-3" />
+                            Added to Day {day.dayNumber}
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-3 w-3" />
+                            {addingId === act.id ? 'Adding...' : `Add to Day ${day.dayNumber}`}
+                          </>
+                        )}
                       </button>
                     </div>
                   ))}

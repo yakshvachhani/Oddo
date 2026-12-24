@@ -1,10 +1,9 @@
 // ============================================================
 // AI Travel Assistant Service — Developer 1
 // ============================================================
-// Calls an optional OpenAI-compatible proxy endpoint if configured
-// via NEXT_PUBLIC_AI_PLANNER_URL; otherwise runs a rich,
-// deterministic structured itinerary generator so the feature
-// always works cleanly without requiring API keys.
+// Rich, deterministic structured itinerary generator. The live LLM
+// path lives in /api/ai/assistant, which falls back to this engine
+// so the feature always works without API keys.
 // ============================================================
 
 import type {
@@ -110,7 +109,11 @@ function buildGenericSlotActivity(
   }
 }
 
-function buildSmartItinerary(request: AIPlannerRequest): AIPlannerResponse {
+/**
+ * Deterministic structured itinerary generator. Used by /api/ai/assistant
+ * when no LLM key is configured or the LLM response fails validation.
+ */
+export function buildSmartItinerary(request: AIPlannerRequest): AIPlannerResponse {
   const cleanDests = request.destinations
     .map((d) => d.trim())
     .filter(Boolean)
@@ -201,46 +204,4 @@ function buildSmartItinerary(request: AIPlannerRequest): AIPlannerResponse {
     totalEstimatedCostUsd,
     days,
   }
-}
-
-/**
- * Generates a structured day-wise itinerary.
- * Uses optional remote AI endpoint if configured, otherwise falls back cleanly.
- */
-export async function generateAIItinerary(
-  request: AIPlannerRequest
-): Promise<AIPlannerResponse> {
-  if (!request.destinations.length || request.destinations.every((d) => !d.trim())) {
-    throw new Error('Please enter at least one destination.')
-  }
-  if (!Number.isFinite(request.durationDays) || request.durationDays < 1 || request.durationDays > 14) {
-    throw new Error('Trip duration must be between 1 and 14 days.')
-  }
-
-  const remoteUrl = process.env.NEXT_PUBLIC_AI_PLANNER_URL
-  if (remoteUrl) {
-    try {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 12_000)
-      const res = await fetch(remoteUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-        signal: controller.signal,
-      })
-      clearTimeout(timer)
-      if (res.ok) {
-        const json = await res.json()
-        if (json?.days && Array.isArray(json.days)) {
-          return { ...json, source: 'LIVE_AI' } as AIPlannerResponse
-        }
-      }
-    } catch {
-      // Fall through cleanly to local smart planner engine
-    }
-  }
-
-  // Slight delay gives smooth skeleton feedback in the UI
-  await new Promise((resolve) => setTimeout(resolve, 350))
-  return buildSmartItinerary(request)
 }
