@@ -17,7 +17,9 @@ import type { UserProfile } from '@/types'
 export class ApiError extends Error {
   constructor(
     public statusCode: number,
-    message: string
+    message: string,
+    /** Extra response headers, e.g. Retry-After on 429 */
+    public headers?: Record<string, string>
   ) {
     super(message)
     this.name = 'ApiError'
@@ -184,7 +186,7 @@ export function withErrorHandler<T = any>(
       if (error instanceof ApiError) {
         return NextResponse.json(
           { data: null, error: error.message },
-          { status: error.statusCode }
+          { status: error.statusCode, headers: error.headers }
         )
       }
 

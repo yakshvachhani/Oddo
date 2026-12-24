@@ -13,7 +13,9 @@ export class ApiClientError extends Error {
   constructor(
     message: string,
     public statusCode?: number,
-    public originalError?: unknown
+    public originalError?: unknown,
+    /** Seconds from the Retry-After header (429 responses) */
+    public retryAfterSeconds?: number
   ) {
     super(message)
     this.name = 'ApiClientError'
@@ -71,7 +73,9 @@ export async function apiClient<T>(
     if (!response.ok || json.error) {
       throw new ApiClientError(
         json.error || `HTTP Error ${response.status}: ${response.statusText}`,
-        response.status
+        response.status,
+        undefined,
+        Number(response.headers.get('Retry-After')) || undefined
       )
     }
 

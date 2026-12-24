@@ -14,6 +14,7 @@ import {
   ApiError,
 } from '@/lib/auth/helpers'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { enforceRateLimit, PHOTO_UPLOAD_LIMIT } from '@/lib/rateLimit'
 import { TRIP_PHOTOS_BUCKET, withSignedUrls } from '@/lib/storage/tripPhotos'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
@@ -28,6 +29,8 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
   const { userId } = tripId
     ? await requireTripOwnership(request, tripId)
     : await requireAuth(request)
+
+  await enforceRateLimit(userId, PHOTO_UPLOAD_LIMIT)
 
   if (!file) {
     throw new ApiError(400, 'Please select an image file to upload.')

@@ -15,7 +15,7 @@
     "db:test:stop": "node scripts/test-db.mjs stop",
     "db:validate": "dotenv -e .env.local -- prisma validate",
     "db:generate": "dotenv -e .env.local -- prisma generate",
-    "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
+    "db:migrate": "dotenv -e .env.local -- node scripts/db-migrate-dev.mjs",
     "db:migrate:deploy": "dotenv -e .env.local -- prisma migrate deploy",
     "db:migrate:status": "dotenv -e .env.local -- prisma migrate status",
     "db:seed": "dotenv -e .env.local -- ts-node -P prisma/tsconfig.json prisma/seed.ts",

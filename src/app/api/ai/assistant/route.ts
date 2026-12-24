@@ -10,6 +10,7 @@
 
 import { NextRequest } from 'next/server'
 import { requireAuth, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
+import { enforceRateLimit, AI_ASSISTANT_LIMIT } from '@/lib/rateLimit'
 import { parseBody } from '@/lib/validation/parseBody'
 import { aiPlannerRequestSchema, aiPlanSchema } from '@/lib/validation/tripModules.schema'
 import { buildSmartItinerary } from '@/services/aiPlannerService'
@@ -109,7 +110,8 @@ async function generateWithGemini(
 }
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
-  await requireAuth(request)
+  const { userId } = await requireAuth(request)
+  await enforceRateLimit(userId, AI_ASSISTANT_LIMIT)
   const req = await parseBody(request, aiPlannerRequestSchema)
 
   const apiKey = process.env.GEMINI_API_KEY
