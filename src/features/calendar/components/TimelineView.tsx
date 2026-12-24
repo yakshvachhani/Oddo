@@ -13,6 +13,7 @@ import {
   Star,
   Sparkles,
   Calendar,
+  CalendarPlus,
   Layers,
   Search,
 } from 'lucide-react'
@@ -20,6 +21,7 @@ import type { ItineraryDay, ActivityCategory } from '@/types'
 import { Badge } from '@/components/ui/Badge'
 import { formatLongDate, formatDisplayDate, formatTimeRange, formatDuration } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
+import { buildGoogleCalendarUrl, itineraryItemToEvent } from '@/lib/utils/calendarExport'
 import { CATEGORY_ICONS, CATEGORY_BG_GRADIENTS } from '@/features/itinerary/components/ItineraryItemCard'
 
 interface TimelineViewProps {
@@ -205,6 +207,24 @@ export function TimelineView({ days, currency = 'USD', selectedDayNumber }: Time
                                 {item.description}
                               </p>
                             )}
+
+                            <a
+                              href={buildGoogleCalendarUrl(itineraryItemToEvent({
+                                id: item.id,
+                                title: item.title,
+                                date: day.date,
+                                startTime: item.startTime,
+                                endTime: item.endTime,
+                                durationMinutes: item.durationMinutes,
+                                description: item.description,
+                              }))}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold text-[#14243A] hover:underline"
+                            >
+                              <CalendarPlus className="h-3 w-3 text-[#C6A66B]" />
+                              Add to Google Calendar
+                            </a>
 
                             {/* Duration or Notes */}
                             {(item.durationMinutes || item.notes) && (

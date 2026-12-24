@@ -8,6 +8,14 @@ export interface CalendarEventInput {
   location?: string | null
   startDate: Date
   endDate: Date
+  /** All-day event: dates are written as YYYYMMDD and the end day is exclusive (Google's rule) */
+  allDay?: boolean
+  /**
+   * Wall-clock time with no timezone: startDate/endDate hold the time in their UTC
+   * fields and Google applies the viewer's own calendar timezone. Use for
+   * itinerary times like "09:30", which have no zone of their own.
+   */
+  floating?: boolean
 }
 
 function formatIcsDate(date: Date): string {
@@ -59,8 +67,19 @@ export function downloadIcsFile(filename: string, content: string): void {
   URL.revokeObjectURL(url)
 }
 
+function formatGoogleDate(date: Date, event: CalendarEventInput, isEnd: boolean): string {
+  if (event.allDay) {
+    const d = new Date(date)
+    // Google treats the end of an all-day event as exclusive
+    if (isEnd) d.setUTCDate(d.getUTCDate() + 1)
+    return d.toISOString().slice(0, 10).replace(/-/g, '')
+  }
+  const stamp = formatIcsDate(date)
+  return event.floating ? stamp.replace(/Z$/, '') : stamp
+}
+
 export function buildGoogleCalendarUrl(event: CalendarEventInput): string {
-  const dates = `${formatIcsDate(event.startDate)}/${formatIcsDate(event.endDate)}`
+  const dates = `${formatGoogleDate(event.startDate, event, false)}/${formatGoogleDate(event.endDate, event, true)}`
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: event.title,
@@ -69,4 +88,30 @@ export function buildGoogleCalendarUrl(event: CalendarEventInput): string {
   if (event.description) params.set('details', event.description)
   if (event.location) params.set('location', event.location)
   return `https://calendar.google.com/calendar/render?${params.toString()}`
+}
+
+/** "YYYY-MM-DD" + optional "HH:MM" times → an event for buildGoogleCalendarUrl */
+export function itineraryItemToEvent(args: {
+  id: string
+  title: string
+  date: string
+  startTime?: string | null
+  endTime?: string | null
+  durationMinutes?: number | null
+  description?: string | null
+}): CalendarEventInput {
+  const day = args.date.slice(0, 10)
+  const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
+  if (!args.startTime || !HHMM.test(args.startTime)) {
+    const d = new Date(`${day}T00:00:00Z`)
+    return { id: args.id, title: args.title, description: args.description, startDate: d, endDate: d, allDay: true }
+  }
+  const start = new Date(`${day}T${args.startTime}:00Z`)
+  let end: Date
+  if (args.endTime && HHMM.test(args.endTime) && args.endTime > args.startTime) {
+    end = new Date(`${day}T${args.endTime}:00Z`)
+  } else {
+    end = new Date(start.getTime() + (args.durationMinutes && args.durationMinutes > 0 ? args.durationMinutes : 60) * 60_000)
+  }
+  return { id: args.id, title: args.title, description: args.description, startDate: start, endDate: end, floating: true }
 }

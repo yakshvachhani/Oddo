@@ -10,13 +10,13 @@ import React, { useState } from 'react'
 import { useParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
-import { ArrowLeft, CalendarDays, Clock, Download } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CalendarPlus, Clock, Download } from 'lucide-react'
 import type { ApiResponse, Trip } from '@/types'
 import { TripCalendar } from '@/features/calendar/components/TripCalendar'
 import { TimelineView } from '@/features/calendar/components/TimelineView'
 import { TripHubNav } from '@/features/trips/components/TripHubNav'
 import { Button } from '@/components/ui/Button'
-import { generateIcsContent, downloadIcsFile } from '@/lib/utils/calendarExport'
+import { generateIcsContent, downloadIcsFile, buildGoogleCalendarUrl } from '@/lib/utils/calendarExport'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -89,6 +89,23 @@ export default function TripCalendarPage() {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={buildGoogleCalendarUrl({
+            id: trip.id,
+            title: trip.title,
+            description: trip.description,
+            allDay: true,
+            startDate: new Date(`${trip.startDate}T00:00:00Z`),
+            endDate: new Date(`${trip.endDate}T00:00:00Z`),
+          })}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#EAE5DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#14243A] hover:bg-[#F8F6F1]"
+        >
+          <CalendarPlus className="h-4 w-4 text-[#C6A66B]" />
+          <span>Add trip to Google Calendar</span>
+        </a>
         <Button
           variant="secondary"
           size="sm"
@@ -107,6 +124,7 @@ export default function TripCalendarPage() {
           <Download className="h-4 w-4 text-[#C6A66B]" />
           <span>Export .ics</span>
         </Button>
+        </div>
       </div>
 
       <TripHubNav tripId={trip.id} activeTab="calendar" role={trip.myRole} />
