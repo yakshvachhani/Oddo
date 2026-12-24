@@ -3,7 +3,7 @@
 
 import { vi, afterAll } from 'vitest'
 import { assertSafeTestDatabaseUrl } from './safety'
-import { getSession } from './session'
+import { getSession, fakeBucket, ownsPath } from './session'
 
 assertSafeTestDatabaseUrl(process.env.DATABASE_URL ?? '')
 
@@ -18,10 +18,30 @@ vi.mock('@/lib/supabase/server', () => ({
       },
     },
     storage: {
-      from: () => ({
-        upload: async () => ({ error: { message: 'storage disabled in tests' } }),
-        getPublicUrl: () => ({ data: { publicUrl: '' } }),
-      }),
+      from: (bucket: string) => {
+        if (bucket !== 'trip-photos') throw new Error(`unexpected bucket ${bucket}`)
+        const denied = { message: 'new row violates row-level security policy' }
+        return {
+          upload: async (path: string, body: ArrayBuffer, opts: { contentType: string }) => {
+            if (!ownsPath(path)) return { data: null, error: denied }
+            fakeBucket.set(path, { contentType: opts.contentType, bytes: body.byteLength })
+            return { data: { path }, error: null }
+          },
+          createSignedUrls: async (paths: string[], expiresIn: number) => ({
+            data: paths.map((path) =>
+              ownsPath(path) && fakeBucket.has(path)
+                ? { path, signedUrl: `https://storage.test/sign/trip-photos/${path}?ttl=${expiresIn}`, error: null }
+                : { path, signedUrl: null, error: 'Object not found' }
+            ),
+            error: null,
+          }),
+          remove: async (paths: string[]) => {
+            if (!paths.every(ownsPath)) return { data: null, error: denied }
+            paths.forEach((p) => fakeBucket.delete(p))
+            return { data: paths.map((name) => ({ name })), error: null }
+          },
+        }
+      },
     },
   }),
 }))

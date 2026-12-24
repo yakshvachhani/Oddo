@@ -1,6 +1,7 @@
 // ============================================================
-// POST /api/photos/upload — Upload a place photo to Supabase Storage
-// and persist its metadata (PlacePhoto).
+// POST /api/photos/upload — Upload a place photo to the private
+// "trip-photos" bucket and persist its path (PlacePhoto).
+// Returns the photo with a short-lived signed URL.
 // ============================================================
 
 import { NextRequest } from 'next/server'
@@ -13,11 +14,10 @@ import {
   ApiError,
 } from '@/lib/auth/helpers'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
-import type { PlacePhoto } from '@/types'
+import { TRIP_PHOTOS_BUCKET, withSignedUrls } from '@/lib/storage/tripPhotos'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
-const BUCKET = 'trip-photos'
 
 export const POST = withErrorHandler(async (request: NextRequest) => {
   const formData = await request.formData()
@@ -43,41 +43,21 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
 
   const supabase = await createSupabaseServerClient()
   const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'jpg'
-  const filePath = `${userId}/${tripId ?? 'general'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  // First folder must be the caller's id: storage policies enforce it
+  const storagePath = `${userId}/${tripId ?? 'general'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
 
-  const arrayBuffer = await file.arrayBuffer()
   const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(filePath, arrayBuffer, {
-      contentType: file.type,
-      upsert: false,
-    })
+    .from(TRIP_PHOTOS_BUCKET)
+    .upload(storagePath, await file.arrayBuffer(), { contentType: file.type, upsert: false })
 
   if (uploadError) {
-    throw new ApiError(
-      500,
-      `Storage upload failed: ${uploadError.message}. Ensure the "${BUCKET}" bucket exists in Supabase Storage.`
-    )
+    throw new ApiError(500, `Storage upload failed: ${uploadError.message}`)
   }
-
-  const { data: publicUrlData } = supabase.storage.from(BUCKET).getPublicUrl(filePath)
 
   const photo = await prisma.placePhoto.create({
-    data: {
-      userId,
-      tripId,
-      placeName,
-      url: publicUrlData.publicUrl,
-      storagePath: filePath,
-    },
+    data: { userId, tripId, placeName, storagePath },
   })
 
-  const response: PlacePhoto = {
-    id: photo.id,
-    tripId: photo.tripId,
-    placeName: photo.placeName,
-    url: photo.url,
-    createdAt: photo.createdAt.toISOString(),
-  }
-  return apiSuccess(response, 201)
+  const [signed] = await withSignedUrls(supabase, [photo])
+  return apiSuccess(signed, 201)
 })

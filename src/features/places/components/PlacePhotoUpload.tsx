@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from 'react'
 import useSWR from 'swr'
-import { Camera, Upload, MapPin, X, AlertCircle } from 'lucide-react'
+import { Camera, Upload, MapPin, X, AlertCircle, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { apiClient } from '@/lib/api/client'
@@ -15,7 +15,25 @@ interface PlacePhotoUploadProps {
 
 export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadProps) {
   const photosUrl = tripId ? `/api/photos?tripId=${tripId}` : '/api/photos'
-  const { data: photos = [], mutate } = useSWR(photosUrl, (u: string) => apiClient<PlacePhoto[]>(u))
+  // Signed URLs live ~5 minutes; refresh before they expire
+  const { data: photos = [], mutate } = useSWR(photosUrl, (u: string) => apiClient<PlacePhoto[]>(u), {
+    refreshInterval: 4 * 60 * 1000,
+  })
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  const handleDelete = async (photo: PlacePhoto) => {
+    if (!window.confirm(`Delete the photo of "${photo.placeName}"?`)) return
+    setError(null)
+    setDeletingId(photo.id)
+    try {
+      await apiClient(`/api/photos/${photo.id}`, { method: 'DELETE' })
+      await mutate((prev = []) => prev.filter((p) => p.id !== photo.id), { revalidate: false })
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to delete photo.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
   const [placeName, setPlaceName] = useState('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -164,14 +182,29 @@ export function PlacePhotoUpload({ tripId, onPhotoUploaded }: PlacePhotoUploadPr
               key={photo.id}
               className="group rounded-xl border border-[#EAE5DA] overflow-hidden bg-[#F8F6F1]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.url}
-                alt={photo.placeName}
-                className="h-32 w-full object-cover group-hover:scale-[1.03] transition-transform"
-              />
-              <div className="p-2.5">
+              {photo.url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={photo.url}
+                  alt={photo.placeName}
+                  className="h-32 w-full object-cover group-hover:scale-[1.03] transition-transform"
+                />
+              ) : (
+                <div className="h-32 w-full flex items-center justify-center text-[11px] text-[#77808C]">
+                  Preview unavailable
+                </div>
+              )}
+              <div className="p-2.5 flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[#14243A] truncate">{photo.placeName}</p>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(photo)}
+                  disabled={deletingId === photo.id}
+                  aria-label={`Delete photo of ${photo.placeName}`}
+                  className="p-1 text-[#77808C] hover:text-red-600 disabled:opacity-50 shrink-0"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             </div>
           ))}

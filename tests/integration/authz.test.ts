@@ -9,7 +9,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest'
 import { prisma } from '@/lib/prisma'
-import { setSession } from './session'
+import { setSession, fakeBucket } from './session'
 import { call, resetDatabase, seedTrip, type TripFixture } from './fixtures'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -41,6 +41,7 @@ const R = {
   split: () => import('@/app/api/trips/[tripId]/expenses/splits/[splitId]/route'),
   share: () => import('@/app/api/trips/[tripId]/share/route'),
   photos: () => import('@/app/api/photos/route'),
+  photo: () => import('@/app/api/photos/[photoId]/route'),
 } satisfies Record<string, () => Promise<Mod>>
 
 type Ctx = { a: TripFixture; b: TripFixture }
@@ -140,6 +141,15 @@ const CASES: Case[] = [
   { name: 'DELETE packing item', route: 'packingItem', method: 'DELETE', nested: true, params: (o, n) => ({ tripId: o.tripId, itemId: n.packingId }), probe: (t) => prisma.packingItem.findUnique({ where: { id: t.packingId } }) },
   { name: 'DELETE journal entry', route: 'journalEntry', method: 'DELETE', nested: true, params: (o, n) => ({ tripId: o.tripId, entryId: n.journalId }), probe: (t) => prisma.journalEntry.findUnique({ where: { id: t.journalId } }) },
   { name: 'PATCH member', route: 'member', method: 'PATCH', nested: true, params: (o, n) => ({ tripId: o.tripId, memberId: n.memberId }), body: () => ({ role: 'VIEWER' }), probe: (t) => prisma.tripMember.findUnique({ where: { id: t.memberId } }) },
+  {
+    // Not under /trips: the photo id itself must belong to the caller
+    name: 'DELETE photo', route: 'photo', method: 'DELETE', nested: true,
+    params: (_o, n) => ({ photoId: n.photoId }),
+    probe: async (t) => ({
+      row: await prisma.placePhoto.findUnique({ where: { id: t.photoId } }),
+      file: fakeBucket.has(t.photoPath),
+    }),
+  },
   { name: 'PATCH split', route: 'split', method: 'PATCH', nested: true, params: (o, n) => ({ tripId: o.tripId, splitId: n.splitId }), body: () => ({ isSettled: true }), probe: (t) => prisma.expenseSplit.findUnique({ where: { id: t.splitId } }) },
 ]
 

@@ -1,8 +1,10 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { fakeBucket } from './session'
 
 /** Wipe every application table (keeps Prisma's own bookkeeping). */
 export async function resetDatabase() {
+  fakeBucket.clear()
   const tables = await prisma.$queryRaw<Array<{ tablename: string }>>`
     SELECT tablename FROM pg_tables
     WHERE schemaname = 'public' AND tablename NOT LIKE '_prisma%'`
@@ -76,6 +78,11 @@ export async function seedTrip(tag: string) {
     include: { splits: true },
   })
   const friendSplit = expense.splits.find((s) => s.memberEmail === friendEmail)!
+  const photoPath = `${user.id}/${trip.id}/fixture-${tag}.jpg`
+  fakeBucket.set(photoPath, { contentType: 'image/jpeg', bytes: 3 })
+  const photo = await prisma.placePhoto.create({
+    data: { userId: user.id, tripId: trip.id, placeName: `Place ${tag}`, storagePath: photoPath },
+  })
 
   return {
     session: { id: user.id, email },
@@ -93,10 +100,28 @@ export async function seedTrip(tag: string) {
     memberId: member.id,
     expenseId: expense.id,
     splitId: friendSplit.id,
+    photoId: photo.id,
+    photoPath,
   }
 }
 
 // ─── Calling route handlers ──────────────────────────────────
+
+/** POST multipart/form-data (photo upload). */
+export async function callForm(
+  handler: Handler,
+  fields: Record<string, string | Blob>,
+  filename = 'photo.jpg'
+) {
+  const form = new FormData()
+  for (const [key, value] of Object.entries(fields)) {
+    if (value instanceof Blob) form.append(key, value, filename)
+    else form.append(key, value)
+  }
+  const req = new NextRequest('http://localhost/api/photos/upload', { method: 'POST', body: form })
+  const res = await handler(req, { params: {} })
+  return { status: res.status, json: await res.json() }
+}
 
 type Handler = (req: NextRequest, ctx?: { params?: unknown }) => Promise<Response>
 

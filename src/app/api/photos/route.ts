@@ -1,11 +1,13 @@
 // ============================================================
-// GET /api/photos?tripId= — The caller's uploaded place photos
+// GET /api/photos?tripId= — The caller's place photos, with short-lived
+// signed URLs. With tripId, trip ownership is checked first.
 // ============================================================
 
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, requireTripOwnership, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
-import type { PlacePhoto } from '@/types'
+import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { withSignedUrls } from '@/lib/storage/tripPhotos'
 
 export const GET = withErrorHandler(async (request: NextRequest) => {
   const tripId = new URL(request.url).searchParams.get('tripId')?.trim() || null
@@ -14,17 +16,12 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
     : await requireAuth(request)
 
   const photos = await prisma.placePhoto.findMany({
-    where: tripId ? { tripId } : { userId },
+    // Always scope to the caller, even within an owned trip
+    where: tripId ? { tripId, userId } : { userId },
     orderBy: { createdAt: 'desc' },
     take: 60,
   })
 
-  const response: PlacePhoto[] = photos.map((p) => ({
-    id: p.id,
-    tripId: p.tripId,
-    placeName: p.placeName,
-    url: p.url,
-    createdAt: p.createdAt.toISOString(),
-  }))
-  return apiSuccess(response)
+  const supabase = await createSupabaseServerClient()
+  return apiSuccess(await withSignedUrls(supabase, photos))
 })

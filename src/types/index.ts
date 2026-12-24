@@ -450,6 +450,8 @@ export type PlacePhoto = {
   id: string
   tripId: string | null
   placeName: string
-  url: string
+  /** Short-lived signed URL (private bucket); null if signing failed */
+  url: string | null
+  urlExpiresAt: string
   createdAt: string
 }

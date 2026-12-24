@@ -5,8 +5,8 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
-import { setSession } from './session'
-import { call, resetDatabase, seedTrip, type TripFixture } from './fixtures'
+import { setSession, fakeBucket } from './session'
+import { call, callForm, resetDatabase, seedTrip, type TripFixture } from './fixtures'
 
 const applyPlan = () => import('@/app/api/trips/[tripId]/itinerary/apply-plan/route')
 const itemRoute = () => import('@/app/api/trips/[tripId]/itinerary/days/[dayId]/items/[itemId]/route')
@@ -155,6 +155,49 @@ describe('input hardening', () => {
     const { DELETE } = await memberRoute()
     const res = await call(DELETE, { method: 'DELETE', params: { tripId: a.tripId, memberId: a.memberId } })
     expect(res.status).toBe(409)
+  })
+})
+
+describe('private trip photos', () => {
+  const upload = () => import('@/app/api/photos/upload/route')
+  const list = () => import('@/app/api/photos/route')
+  const jpeg = () => new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' })
+
+  it('stores only the object path and returns a short-lived signed URL', async () => {
+    const { POST } = await upload()
+    const res = await callForm(POST, { file: jpeg(), placeName: 'Alfama', tripId: a.tripId })
+    expect(res.status, JSON.stringify(res.json)).toBe(201)
+
+    const row = await prisma.placePhoto.findUnique({ where: { id: res.json.data.id } })
+    expect(row!.storagePath).toMatch(new RegExp(`^${a.userId}/${a.tripId}/`))
+    expect(Object.keys(row!)).not.toContain('url') // no URL persisted
+    expect(fakeBucket.has(row!.storagePath)).toBe(true)
+    expect(res.json.data.url).toContain('ttl=300')
+  })
+
+  it("rejects uploading into another user's trip", async () => {
+    const { POST } = await upload()
+    const res = await callForm(POST, { file: jpeg(), placeName: 'x', tripId: b.tripId })
+    expect(res.status).toBe(403)
+    expect(await prisma.placePhoto.count({ where: { tripId: b.tripId } })).toBe(1)
+  })
+
+  it('rejects non-image uploads', async () => {
+    const { POST } = await upload()
+    const res = await callForm(POST, { file: new Blob(['<svg/>'], { type: 'image/svg+xml' }), placeName: 'x' }, 'x.svg')
+    expect(res.status).toBe(400)
+  })
+
+  it("lists signed URLs only for the caller's own photos in an owned trip", async () => {
+    // A photo row in Alice's trip that belongs to Bob must not be listed or signed
+    await prisma.placePhoto.create({
+      data: { userId: b.userId, tripId: a.tripId, placeName: 'Bob in Alice trip', storagePath: `${b.userId}/${a.tripId}/x.jpg` },
+    })
+    const { GET } = await list()
+    const res = await call(GET, { method: 'GET', path: `/api/photos?tripId=${a.tripId}` })
+    expect(res.status).toBe(200)
+    expect(res.json.data.map((p: { id: string }) => p.id)).toEqual([a.photoId])
+    expect(res.json.data[0].url).toContain(a.photoPath)
   })
 })
 

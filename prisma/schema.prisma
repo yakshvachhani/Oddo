@@ -364,7 +364,8 @@ model PlaceReview {
   @@map("place_reviews")
 }
 
-// ─── PlacePhoto (metadata for files in the "trip-photos" bucket) ─
+// ─── PlacePhoto (metadata for files in the private "trip-photos" bucket) ─
+// Only the storage path is stored; the API signs short-lived URLs on read.
 model PlacePhoto {
   id          String   @id @default(uuid())
   userId      String   @map("user_id")
@@ -372,7 +373,6 @@ model PlacePhoto {
   tripId      String?  @map("trip_id")
   trip        Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
   placeName   String   @map("place_name")
-  url         String
   storagePath String   @map("storage_path")
   createdAt   DateTime @default(now()) @map("created_at")
 
