@@ -209,3 +209,15 @@ Integration tests rebuild `oddo_test` from `prisma/migrations` on every run, stu
 ## ☁️ Supabase Storage
 
 `trip-photos` is a **private** bucket (5 MB, JPEG/PNG/WebP/HEIC). The database stores only each photo's storage path; `GET /api/photos` checks trip ownership and returns short-lived signed URLs. Objects live under `<userId>/<tripId|general>/...`.
+
+## Admin dashboard (`/admin`)
+
+Read-only counts (users, trips, photo uploads, AI requests in the last 24h) and the 10 most recent signups. No trip content is ever selected. The page and `/api/admin/stats` each check `users.is_admin` in the database on every request (the page answers 404, the API 401/403). Nothing in the app can set `is_admin`; profile updates ignore it.
+
+To make your own account admin, sign in once so your row exists, then run this in the Supabase SQL editor (or `psql` against the database you use), with your own email:
+
+```sql
+UPDATE users SET is_admin = true WHERE email = 'you@example.com' RETURNING id, email, is_admin;
+-- to revoke:
+UPDATE users SET is_admin = false WHERE email = 'you@example.com';
+```
