@@ -67,23 +67,21 @@ export function TripAIPlanner({ tripId, currency }: TripAIPlannerProps) {
       }
     }
 
+    // One request, one DB transaction: a failure leaves every day untouched.
+    // Sort orders are assigned server-side.
     let added = 0
     try {
-      for (const { planDay, day } of targets) {
-        if (mode === 'REPLACE') {
-          for (const item of day.items) {
-            await apiClient(`${itemsUrl(day.id)}/${item.id}`, { method: 'DELETE' })
-          }
-        }
-        let sortOrder = mode === 'REPLACE' ? 0 : nextSortOrder(day)
-        for (const act of planDay.activities) {
-          await apiClient(itemsUrl(day.id), {
-            method: 'POST',
-            body: JSON.stringify(aiActivityToItemRequest(act, currency, sortOrder++)),
-          })
-          added++
-        }
-      }
+      const result = await apiClient<{ added: number }>(`/api/trips/${tripId}/itinerary/apply-plan`, {
+        method: 'POST',
+        body: JSON.stringify({
+          mode,
+          days: targets.map(({ planDay }) => ({
+            dayNumber: planDay.dayNumber,
+            items: planDay.activities.map((act) => aiActivityToItemRequest(act, currency, 0)),
+          })),
+        }),
+      })
+      added = result.added
     } finally {
       await mutate()
     }

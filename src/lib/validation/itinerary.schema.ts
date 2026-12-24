@@ -67,6 +67,24 @@ export const updateItineraryDaySchema = z.object({
   notes: z.string().max(500).optional().nullable(),
 })
 
+/** Bulk write of a generated plan; applied atomically by /itinerary/apply-plan. */
+export const applyPlanSchema = z.object({
+  mode: z.enum(['APPEND', 'REPLACE']),
+  days: z
+    .array(
+      z.object({
+        dayNumber: z.number().int().min(1),
+        items: z.array(createItineraryItemSchema).max(12),
+      })
+    )
+    .min(1)
+    .max(31)
+    .refine(
+      (days) => new Set(days.map((d) => d.dayNumber)).size === days.length,
+      'Each day may appear only once'
+    ),
+})
+
 export type CreateItineraryItemInput = z.infer<typeof createItineraryItemSchema>
 export type UpdateItineraryItemInput = z.infer<typeof updateItineraryItemSchema>
 export type UpdateItineraryDayInput = z.infer<typeof updateItineraryDaySchema>

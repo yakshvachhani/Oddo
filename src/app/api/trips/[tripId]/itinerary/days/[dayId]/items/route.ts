@@ -13,6 +13,7 @@ import {
   ApiError,
 } from '@/lib/auth/helpers'
 import { createItineraryItemSchema } from '@/lib/validation/itinerary.schema'
+import { createItemWithBudget } from '@/lib/trips/itinerary'
 import type { ItineraryItem } from '@/types'
 
 function serializeItem(item: {
@@ -82,40 +83,20 @@ export const POST = withErrorHandler(
       throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
     }
 
-    const { estimatedCost, ...rest } = result.data
-
-    // Create item (and auto-create BudgetItem if cost provided) in a transaction
     const trip = await prisma.trip.findUnique({
       where: { id: params.tripId },
       select: { currency: true },
     })
 
-    const item = await prisma.$transaction(async (tx) => {
-      const newItem = await tx.itineraryItem.create({
-        data: {
-          dayId: params.dayId,
-          estimatedCost: estimatedCost ?? null,
-          ...rest,
-        },
-        include: { activity: { select: { id: true, name: true, rating: true } } },
+    // Create item (and auto-create BudgetItem if cost provided) in a transaction
+    const item = await prisma.$transaction((tx) =>
+      createItemWithBudget(tx, {
+        tripId: params.tripId,
+        dayId: params.dayId,
+        tripCurrency: trip?.currency ?? 'USD',
+        data: result.data,
       })
-
-      // BR-13: Auto-create budget item if cost provided
-      if (estimatedCost && estimatedCost > 0) {
-        await tx.budgetItem.create({
-          data: {
-            tripId: params.tripId,
-            itineraryItemId: newItem.id,
-            category: 'ACTIVITY',
-            label: newItem.title,
-            amount: estimatedCost,
-            currency: rest.currency ?? trip?.currency ?? 'USD',
-          },
-        })
-      }
-
-      return newItem
-    })
+    )
 
     return apiSuccess(serializeItem(item), 201)
   }
