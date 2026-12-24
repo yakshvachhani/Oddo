@@ -26,7 +26,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { ApiResponse, PublicTripView } from '@/types'
-import { ItineraryView } from '@/components/itinerary/ItineraryView'
+import { ItineraryView } from '@/features/itinerary/components/ItineraryView'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'

@@ -7,7 +7,7 @@ import { User, Mail, Lock, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { AuthShell, GoogleIcon, AppleIcon } from '@/components/auth/AuthShell'
+import { AuthShell, GoogleIcon, AppleIcon } from '@/features/authentication/components/AuthShell'
 
 export default function SignupPage() {
   const router = useRouter()

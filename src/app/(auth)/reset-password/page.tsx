@@ -6,7 +6,7 @@ import { Lock, AlertCircle, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { AuthShell } from '@/components/auth/AuthShell'
+import { AuthShell } from '@/features/authentication/components/AuthShell'
 
 export default function ResetPasswordPage() {
   const router = useRouter()

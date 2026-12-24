@@ -11,10 +11,10 @@ import {
   Plane,
   Building,
 } from 'lucide-react'
-import { CitySearch } from '@/components/discover/CitySearch'
-import { ActivitySearch } from '@/components/discover/ActivitySearch'
-import { PlacePhotoUpload } from '@/components/places/PlacePhotoUpload'
-import { CommunityReviews } from '@/components/places/CommunityReviews'
+import { CitySearch } from '@/features/destinations/components/CitySearch'
+import { ActivitySearch } from '@/features/destinations/components/ActivitySearch'
+import { PlacePhotoUpload } from '@/features/places/components/PlacePhotoUpload'
+import { CommunityReviews } from '@/features/places/components/CommunityReviews'
 
 export default function DiscoverPage() {
   const [activeTab, setActiveTab] = React.useState<'cities' | 'activities'>('cities')

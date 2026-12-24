@@ -20,7 +20,7 @@ import type { ItineraryDay, ActivityCategory } from '@/types'
 import { Badge } from '@/components/ui/Badge'
 import { formatLongDate, formatDisplayDate, formatTimeRange, formatDuration } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
-import { CATEGORY_ICONS, CATEGORY_BG_GRADIENTS } from '@/components/itinerary/ItineraryItemCard'
+import { CATEGORY_ICONS, CATEGORY_BG_GRADIENTS } from '@/features/itinerary/components/ItineraryItemCard'
 
 interface TimelineViewProps {
   days: ItineraryDay[]
