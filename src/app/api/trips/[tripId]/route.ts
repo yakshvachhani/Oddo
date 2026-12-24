@@ -10,6 +10,7 @@ import { prisma } from '@/lib/prisma'
 import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { requireTripAccess, type TripRole } from '@/lib/auth/tripAccess'
 import { updateTripSchema } from '@/lib/validation/trip.schema'
+import { assertValidTripRange, syncItineraryDays } from '@/lib/trips/tripDates'
 import type { Trip } from '@/types'
 
 function serializeTrip(trip: {
@@ -47,7 +48,7 @@ export const PATCH = withErrorHandler(
     const result = updateTripSchema.safeParse(body)
     if (!result.success) throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
 
-    const { startDate, endDate, totalBudget, coverImageUrl, ...rest } = result.data
+    const { startDate, endDate, totalBudget, coverImageUrl, confirmRemoveDays, ...rest } = result.data
 
     // Amounts are stored as bare numbers; only the currency label lives on the
     // trip. Changing it once amounts exist would relabel them (100 USD would
@@ -73,15 +74,41 @@ export const PATCH = withErrorHandler(
       }
     }
 
-    const trip = await prisma.trip.update({
-      where: { id: params.tripId },
-      data: {
-        ...rest,
-        ...(startDate ? { startDate: new Date(startDate) } : {}),
-        ...(endDate ? { endDate: new Date(endDate) } : {}),
-        ...(totalBudget !== undefined ? { totalBudget: totalBudget ?? null } : {}),
-        ...(coverImageUrl !== undefined ? { coverImageUrl } : {}),
-      },
+    // Dates: validate the resulting range, then change the trip and its
+    // itinerary days in one transaction (all or nothing).
+    let nextRange: { start: string; end: string } | null = null
+    if (startDate || endDate) {
+      const cur = await prisma.trip.findUnique({
+        where: { id: params.tripId },
+        select: { startDate: true, endDate: true },
+      })
+      if (!cur) throw new ApiError(404, 'Trip not found.')
+      const start = startDate ?? cur.startDate.toISOString().split('T')[0]
+      const end = endDate ?? cur.endDate.toISOString().split('T')[0]
+      assertValidTripRange(start, end)
+      if (start !== cur.startDate.toISOString().split('T')[0] || end !== cur.endDate.toISOString().split('T')[0]) {
+        nextRange = { start, end }
+      }
+    }
+
+    const trip = await prisma.$transaction(async (tx) => {
+      if (nextRange) {
+        await syncItineraryDays(tx, {
+          tripId: params.tripId,
+          startDate: nextRange.start,
+          endDate: nextRange.end,
+          confirmRemoveDays: confirmRemoveDays === true,
+        })
+      }
+      return tx.trip.update({
+        where: { id: params.tripId },
+        data: {
+          ...rest,
+          ...(nextRange ? { startDate: new Date(nextRange.start), endDate: new Date(nextRange.end) } : {}),
+          ...(totalBudget !== undefined ? { totalBudget: totalBudget ?? null } : {}),
+          ...(coverImageUrl !== undefined ? { coverImageUrl } : {}),
+        },
+      })
     })
     return apiSuccess(serializeTrip(trip, role))
   }

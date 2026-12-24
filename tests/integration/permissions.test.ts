@@ -282,6 +282,84 @@ describe('Edit Trip Details form payload (PATCH /api/trips/[tripId])', () => {
   })
 })
 
+describe('Changing trip dates (PATCH /api/trips/[tripId])', () => {
+  const dayRows = () => prisma.itineraryDay.findMany({ where: { tripId: t.tripId }, orderBy: { dayNumber: 'asc' } })
+  const patch = async (p: Persona, body: object) => {
+    const { PATCH } = await R.trip()
+    setSession(who[p])
+    return call(PATCH, { method: 'PATCH', params: { tripId: t.tripId }, body })
+  }
+
+  it('a longer trip adds empty days; existing days and activities stay', async () => {
+    const res = await patch('editor', { endDate: '2027-06-04' })
+    expect(res.status, JSON.stringify(res.json)).toBe(200)
+    const days = await dayRows()
+    expect(days.map((d) => d.dayNumber)).toEqual([1, 2, 3, 4])
+    expect(days.map((d) => d.date.toISOString().slice(0, 10))).toEqual(['2027-06-01', '2027-06-02', '2027-06-03', '2027-06-04'])
+    expect(days[0].id).toBe(t.day1Id)
+    expect(await prisma.itineraryItem.count({ where: { id: t.itemId } })).toBe(1)
+  })
+
+  it('moving the start shifts every day but keeps day numbers and activities', async () => {
+    const res = await patch('owner', { startDate: '2027-07-10', endDate: '2027-07-11' })
+    expect(res.status, JSON.stringify(res.json)).toBe(200)
+    const days = await dayRows()
+    expect(days.map((d) => d.date.toISOString().slice(0, 10))).toEqual(['2027-07-10', '2027-07-11'])
+    expect(days[0].id).toBe(t.day1Id)
+    expect((await prisma.itineraryItem.findUniqueOrThrow({ where: { id: t.itemId } })).dayId).toBe(t.day1Id)
+  })
+
+  it('removing a day that has activities needs confirmation, then removes it with its budget rows, atomically', async () => {
+    await prisma.itineraryDay.deleteMany({ where: { tripId: t.tripId, dayNumber: { gt: 2 } } })
+    await patch('owner', { endDate: '2027-06-03' }) // 3 days
+    const day3 = (await dayRows())[2]
+    const extra = await prisma.itineraryItem.create({ data: { dayId: day3.id, title: 'Doomed', estimatedCost: 40 } })
+    await prisma.budgetItem.create({ data: { tripId: t.tripId, itineraryItemId: extra.id, category: 'ACTIVITY', label: 'Doomed', amount: 40 } })
+
+    const warn = await patch('editor', { endDate: '2027-06-02' })
+    expect(warn.status).toBe(409)
+    expect(warn.json.error).toMatch(/day 3/i)
+    expect(warn.json.error).toMatch(/1 activity/)
+    expect(warn.headers.get('X-Error-Code')).toBe('CONFIRM_REMOVE_DAYS')
+    expect(await dayRows()).toHaveLength(3)
+    expect(await prisma.itineraryItem.count({ where: { id: extra.id } })).toBe(1)
+    expect((await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })).endDate.toISOString().slice(0, 10)).toBe('2027-06-03')
+
+    const ok = await patch('editor', { endDate: '2027-06-02', confirmRemoveDays: true })
+    expect(ok.status, JSON.stringify(ok.json)).toBe(200)
+    expect(await dayRows()).toHaveLength(2)
+    expect(await prisma.itineraryItem.count({ where: { id: extra.id } })).toBe(0)
+    expect(await prisma.budgetItem.count({ where: { label: 'Doomed' } })).toBe(0)
+    expect(await prisma.itineraryItem.count({ where: { id: t.itemId } })).toBe(1) // other days untouched
+  })
+
+  it('removing only empty days needs no confirmation', async () => {
+    await patch('owner', { endDate: '2027-06-05' })
+    const res = await patch('owner', { endDate: '2027-06-02' })
+    expect(res.status).toBe(200)
+    expect(await dayRows()).toHaveLength(2)
+  })
+
+  it.each([
+    [{ startDate: '2027-06-05', endDate: '2027-06-01' }],
+    [{ startDate: '2027-06-01', endDate: '2027-06-01' }],
+    [{ endDate: '2027-06-01' }],
+    [{ endDate: '2029-01-01' }],
+    [{ startDate: '2027-02-31' }],
+  ])('rejects an invalid range %j and changes nothing', async (body) => {
+    const res = await patch('owner', body)
+    expect(res.status).toBe(400)
+    expect(await dayRows()).toHaveLength(2)
+    expect((await prisma.trip.findUniqueOrThrow({ where: { id: t.tripId } })).startDate.toISOString().slice(0, 10)).toBe('2027-06-01')
+  })
+
+  it.each(['viewer', 'pending', 'removed', 'outsider'] as const)('%s cannot change dates', async (p) => {
+    const res = await patch(p, { endDate: '2027-06-09' })
+    expect(res.status).toBe(p === 'viewer' ? 403 : 404)
+    expect(await dayRows()).toHaveLength(2)
+  })
+})
+
 describe('trip photos and members', () => {
   it('accepted members see the owner\'s trip photos (private bucket, signed server-side)', async () => {
     const { GET } = await R.photos()

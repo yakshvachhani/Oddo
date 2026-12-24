@@ -65,6 +65,8 @@ export const updateTripSchema = z.object({
   currency: z.enum(SUPPORTED_CURRENCIES).optional(),
   status: z.enum(TRIP_STATUSES).optional(),
   coverImageUrl: z.string().url().optional().nullable(),
+  /** Set after the user confirmed that days holding activities may be removed */
+  confirmRemoveDays: z.boolean().optional(),
 })
 
 export type CreateTripInput = z.infer<typeof createTripSchema>

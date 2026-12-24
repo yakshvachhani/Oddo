@@ -8,7 +8,7 @@
 
 import React, { useEffect, useMemo, useState, Suspense } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import useSWR from 'swr'
+import useSWR, { mutate as mutateKeys } from 'swr'
 import Link from 'next/link'
 import {
   Calendar as CalendarIcon,
@@ -119,6 +119,8 @@ function TripDetailContent() {
   const handleSaveTrip = async (input: TripFormInput) => {
     await apiClient(`/api/trips/${tripId}`, { method: 'PATCH', body: JSON.stringify(input) })
     await mutateTrip()
+    // Dates can add or remove itinerary days, so refresh everything for this trip
+    await mutateKeys((key) => typeof key === 'string' && key.startsWith(`/api/trips/${tripId}`))
   }
 
   // Share Modal state

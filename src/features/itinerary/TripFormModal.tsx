@@ -3,13 +3,14 @@
 // ============================================================
 // TripFormModal — edit a trip's details (PATCH /api/trips/[tripId]).
 // Shown to owners and editors only. Fields match updateTripSchema.
-// Dates are shown but locked: itinerary days are generated from them and
-// the API doesn't re-create days when they change.
+// Changing dates adds/removes itinerary days on the server in one
+// transaction. Removing days that hold activities needs a confirmation.
 // ============================================================
 
 import React, { useEffect, useState } from 'react'
 import { X, AlertCircle } from 'lucide-react'
 import type { Trip, TripStatus } from '@/types'
+import { ApiClientError } from '@/lib/api/client'
 
 export type TripFormInput = {
   title: string
@@ -18,6 +19,11 @@ export type TripFormInput = {
   currency: string
   totalBudget: number | null
   status: TripStatus
+  /** Only sent when changed */
+  startDate?: string
+  endDate?: string
+  /** Set after the user confirmed removing days that hold activities */
+  confirmRemoveDays?: boolean
 }
 
 interface TripFormModalProps {
@@ -47,12 +53,18 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
   const [currency, setCurrency] = useState('USD')
   const [totalBudget, setTotalBudget] = useState('')
   const [status, setStatus] = useState<TripStatus>('DRAFT')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return
     setError(null)
+    setConfirmMessage(null)
+    setStartDate(trip.startDate)
+    setEndDate(trip.endDate)
     setTitle(trip.title)
     setDescription(trip.description ?? '')
     setCoverImageUrl(trip.coverImageUrl ?? '')
@@ -63,14 +75,18 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
 
   if (!isOpen) return null
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const datesChanged = startDate !== trip.startDate || endDate !== trip.endDate
+
+  const handleSubmit = async (e: React.FormEvent, confirmRemoveDays = false) => {
     e.preventDefault()
+    if (!startDate || !endDate || endDate <= startDate) return setError('End date must be after the start date.')
     if (!title.trim()) return setError('Trip title is required.')
     const budget = totalBudget.trim() ? Number(totalBudget) : null
     if (budget !== null && (!Number.isFinite(budget) || budget <= 0)) {
       return setError('Budget must be a positive number, or leave it empty.')
     }
     setError(null)
+    setConfirmMessage(null)
     setIsSaving(true)
     try {
       await onSubmit({
@@ -80,9 +96,15 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
         currency,
         totalBudget: budget,
         status,
+        ...(datesChanged ? { startDate, endDate } : {}),
+        ...(confirmRemoveDays ? { confirmRemoveDays: true } : {}),
       })
       onClose()
     } catch (err) {
+      if (err instanceof ApiClientError && err.code === 'CONFIRM_REMOVE_DAYS') {
+        setConfirmMessage(err.message)
+        return
+      }
       setError(err instanceof Error ? err.message : 'Could not save the trip.')
     } finally {
       setIsSaving(false)
@@ -119,6 +141,21 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
             </div>
           )}
 
+          {confirmMessage && (
+            <div role="alert" className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 space-y-2">
+              <p className="font-semibold">{confirmMessage}</p>
+              <p>This can't be undone.</p>
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={(e) => handleSubmit(e as unknown as React.FormEvent, true)}
+                className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 disabled:opacity-60"
+              >
+                Remove those days and save
+              </button>
+            </div>
+          )}
+
           <div>
             <label htmlFor="trip-title" className="block text-xs font-semibold text-[#252A31] mb-1">Trip Title *</label>
             <input id="trip-title" type="text" value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} className={field} />
@@ -127,14 +164,14 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="trip-start" className="block text-xs font-semibold text-[#252A31] mb-1">Start Date</label>
-              <input id="trip-start" type="date" value={trip.startDate} disabled className={`${field} bg-[#F8F6F1] text-[#77808C]`} />
+              <input id="trip-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={field} />
             </div>
             <div>
               <label htmlFor="trip-end" className="block text-xs font-semibold text-[#252A31] mb-1">End Date</label>
-              <input id="trip-end" type="date" value={trip.endDate} disabled className={`${field} bg-[#F8F6F1] text-[#77808C]`} />
+              <input id="trip-end" type="date" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} className={field} />
             </div>
             <p className="sm:col-span-2 text-[11px] text-[#77808C]">
-              Dates are locked: the itinerary days are generated from them. To change dates, create a new trip.
+              Day numbers stay the same: moving the start shifts every day, a longer trip adds empty days at the end, and a shorter one removes the last days.
             </p>
           </div>
 

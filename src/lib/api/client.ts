@@ -15,7 +15,9 @@ export class ApiClientError extends Error {
     public statusCode?: number,
     public originalError?: unknown,
     /** Seconds from the Retry-After header (429 responses) */
-    public retryAfterSeconds?: number
+    public retryAfterSeconds?: number,
+    /** Machine-readable X-Error-Code header, e.g. CONFIRM_REMOVE_DAYS */
+    public code?: string
   ) {
     super(message)
     this.name = 'ApiClientError'
@@ -75,7 +77,8 @@ export async function apiClient<T>(
         json.error || `HTTP Error ${response.status}: ${response.statusText}`,
         response.status,
         undefined,
-        Number(response.headers.get('Retry-After')) || undefined
+        Number(response.headers.get('Retry-After')) || undefined,
+        response.headers.get('X-Error-Code') || undefined
       )
     }
 

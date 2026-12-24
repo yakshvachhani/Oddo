@@ -174,5 +174,5 @@ export async function call(
   })
   const res = await handler(req, { params: opts.params ?? {} })
   const json = res.status === 204 ? null : await res.json()
-  return { status: res.status, json }
+  return { status: res.status, json, headers: res.headers }
 }
