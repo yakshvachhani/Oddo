@@ -6,6 +6,7 @@
 //   - never who paid or who owes what (only category totals)
 //   - booking confirmation codes only for owners and editors
 // Any accepted member may read it (view level); everyone else gets 404.
+// ?offline=1 (used for the saved-offline copy) drops confirmation codes for every role.
 // ============================================================
 
 import { NextRequest } from 'next/server'
@@ -63,6 +64,7 @@ const day = (d: Date) => d.toISOString().split('T')[0]
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
     const { role } = await requireTripAccess(request, params.tripId, 'view')
+    const hideCodes = role === 'VIEWER' || request.nextUrl.searchParams.get('offline') === '1'
 
     const [trip, days, bookings, budgetItems] = await Promise.all([
       prisma.trip.findUnique({ where: { id: params.tripId } }),
@@ -117,7 +119,7 @@ export const GET = withErrorHandler(
         type: b.type,
         title: b.title,
         provider: b.provider,
-        confirmationNumber: role === 'VIEWER' ? null : b.confirmationNumber,
+        confirmationNumber: hideCodes ? null : b.confirmationNumber,
         startDateTime: b.startDateTime,
         endDateTime: b.endDateTime,
         location: b.location,

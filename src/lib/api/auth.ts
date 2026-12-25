@@ -6,6 +6,7 @@
 // ============================================================
 
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
+import { clearAllOffline } from '@/lib/offline/offlineStore'
 import type { SignUpInput, SignInInput } from '@/lib/validation/user.schema'
 
 export type OAuthProvider = 'google' | 'apple'
@@ -67,6 +68,8 @@ export async function signInWithOAuthProvider(provider: OAuthProvider, next = '/
 }
 
 export async function signOutUser() {
+  // Offline copies must not outlive the session, even if sign-out itself fails
+  await clearAllOffline()
   const supabase = createSupabaseBrowserClient()
   const { error } = await supabase.auth.signOut()
   if (error) throw error

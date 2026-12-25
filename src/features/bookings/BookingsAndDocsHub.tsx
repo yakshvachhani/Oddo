@@ -5,7 +5,8 @@
 // Backed by /api/trips/[tripId]/bookings and /documents
 // ============================================================
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
 import useSWR from 'swr';
 import { Pencil, Trash2 } from 'lucide-react';
 import type {
@@ -25,8 +26,6 @@ interface BookingsAndDocsHubProps {
   /** Viewers: no add/edit/delete of reservations (and the API hides confirmation codes from them) */
   readOnly?: boolean;
 }
-
-const OFFLINE_CACHE_KEY_PREFIX = 'trip_offline_cache_';
 
 const BOOKING_TYPE_LABELS: Record<BookingType, string> = {
   FLIGHT: 'Flight',
@@ -62,7 +61,6 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
   const bookings = bookingsQuery.data?.bookings ?? [];
   const documents = documentsQuery.data?.documents ?? [];
 
-  const [offlineSavedAt, setOfflineSavedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -85,18 +83,6 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
   const [docTitle, setDocTitle] = useState('');
   const [docUrl, setDocUrl] = useState('');
 
-  useEffect(() => {
-    try {
-      const cached = localStorage.getItem(`${OFFLINE_CACHE_KEY_PREFIX}${trip.id}`);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (parsed.savedAt) setOfflineSavedAt(parsed.savedAt);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, [trip.id]);
-
   const run = async (action: () => Promise<unknown>) => {
     setError(null);
     setIsSaving(true);
@@ -106,19 +92,6 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
       setError(err instanceof Error ? err.message : 'Something went wrong.');
     } finally {
       setIsSaving(false);
-    }
-  };
-
-  const handleSaveOffline = () => {
-    try {
-      const savedAt = new Date().toLocaleString();
-      localStorage.setItem(
-        `${OFFLINE_CACHE_KEY_PREFIX}${trip.id}`,
-        JSON.stringify({ trip, bookings, documents, savedAt })
-      );
-      setOfflineSavedAt(savedAt);
-    } catch {
-      // ignore storage errors
     }
   };
 
@@ -242,19 +215,16 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
             Offline Access & Exports
           </h2>
           <p className="text-xs text-[#77808C]">
-            {offlineSavedAt
-              ? `Cached offline at ${offlineSavedAt}`
-              : 'Save this trip locally for offline access without internet.'}
+            Save a read-only copy on this device from the print page. Booking codes are never saved offline.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleSaveOffline}
+          <Link
+            href={`/trips/${trip.id}/print`}
             className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
           >
-            Save Offline
-          </button>
+            Offline copy
+          </Link>
           <button
             type="button"
             onClick={handleExportIcs}
@@ -263,13 +233,12 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
           >
             Export Calendar (.ics)
           </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
+          <Link
+            href={`/trips/${trip.id}/print`}
             className="rounded-lg border border-[#EAE5DA] bg-white px-3 py-1.5 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1]"
           >
             Print / Save PDF
-          </button>
+          </Link>
         </div>
       </div>
 

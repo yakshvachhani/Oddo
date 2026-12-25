@@ -7,7 +7,7 @@
 // follows the caller's role); the app chrome is hidden when printing.
 // ============================================================
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
@@ -18,11 +18,24 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { formatDisplayDate, formatLongDate, formatTimeRange } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
+import {
+  clearAllOffline, findOfflineTripForDevice, removeOfflineTripForDevice, type SavedTrip,
+} from '@/lib/offline/offlineStore'
+import { refreshOfflineTrip } from '@/lib/offline/sync'
+import { enableOfflineShell } from '@/lib/offline/enable'
+import { removeOfflineTrip } from '@/lib/offline/offlineStore'
 
+class LoadError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message)
+  }
+}
+
+// A network failure (no status) is what triggers the offline copy; a 401/403/404 never does.
 const fetcher = async (url: string) => {
   const res = await fetch(url)
-  const json: ApiResponse<PrintableTrip> = await res.json()
-  if (!res.ok || json.error || !json.data) throw new Error(json.error || 'Failed to load the itinerary')
+  const json: ApiResponse<PrintableTrip> = await res.json().catch(() => ({ data: null, error: 'Failed to load the itinerary' }))
+  if (!res.ok || json.error || !json.data) throw new LoadError(json.error || 'Failed to load the itinerary', res.status)
   return json.data
 }
 
@@ -36,7 +49,55 @@ function when(iso: string) {
 export default function PrintTripPage() {
   const params = useParams()
   const tripId = typeof params?.tripId === 'string' ? params.tripId : ''
-  const { data, error, isLoading, mutate } = useSWR(tripId ? `/api/trips/${tripId}/print` : null, fetcher)
+  const { data: live, error, isLoading, mutate } = useSWR(tripId ? `/api/trips/${tripId}/print` : null, fetcher, {
+    shouldRetryOnError: false,
+  })
+
+  // Offline copy (opt-in, this device only, read-only, no booking codes)
+  const [saved, setSaved] = useState<SavedTrip | null>(null)
+  const [offlineBusy, setOfflineBusy] = useState(false)
+  const [offlineNote, setOfflineNote] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!tripId) return
+    setSaved(findOfflineTripForDevice(tripId))
+    fetch('/api/users/me').then((r) => (r.ok ? r.json() : null)).then((j) => setUserId(j?.data?.id ?? null)).catch(() => {})
+  }, [tripId, live])
+
+  const status = error instanceof LoadError ? error.status : undefined
+  // The server told us this user can't see the trip any more: forget the copy
+  useEffect(() => {
+    if (status === 403 || status === 404) {
+      removeOfflineTripForDevice(tripId)
+      setSaved(null)
+    } else if (status === 401) {
+      void clearAllOffline()
+      setSaved(null)
+    }
+  }, [status, tripId])
+  const offline = Boolean(error) && status === undefined && saved !== null
+  const data = offline ? saved!.data : live
+
+  const saveOffline = async () => {
+    if (!userId) return
+    setOfflineBusy(true)
+    setOfflineNote(null)
+    const result = await refreshOfflineTrip(userId, tripId)
+    if (result === 'saved') {
+      const ok = await enableOfflineShell()
+      setOfflineNote(ok ? 'Saved on this device.' : 'Saved the data, but this browser could not keep the page itself for offline use.')
+      setSaved(findOfflineTripForDevice(tripId))
+    } else {
+      setOfflineNote('Could not save right now. Check your connection and try again.')
+    }
+    setOfflineBusy(false)
+  }
+  const removeOffline = () => {
+    if (userId) removeOfflineTrip(userId, tripId)
+    removeOfflineTripForDevice(tripId)
+    setSaved(null)
+    setOfflineNote('Removed from this device.')
+  }
 
   if (isLoading) {
     return (
@@ -45,7 +106,7 @@ export default function PrintTripPage() {
       </div>
     )
   }
-  if (error || !data) {
+  if (!data) {
     return (
       <div className="max-w-4xl mx-auto py-12 px-4">
         <ErrorState title="Trip Not Found" description={error ? error.message : 'Could not load the itinerary.'} retry={() => mutate()} />
@@ -72,9 +133,32 @@ export default function PrintTripPage() {
           Print / Save as PDF
         </button>
       </div>
+      {offline && (
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 print:hidden">
+          You are offline. Showing the copy saved on this device on {new Date(saved!.savedAt).toLocaleString()} (read-only, no booking codes).
+        </p>
+      )}
+      {!offline && live && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-xs print:hidden">
+          <span className="text-[#77808C]">
+            {saved
+              ? `Saved for offline use on this device (${new Date(saved.savedAt).toLocaleString()}). Removed automatically after 7 days, on logout, or if you lose access.`
+              : 'Offline copy: read-only, saved only on this device, without booking codes.'}
+          </span>
+          <button type="button" onClick={saveOffline} disabled={offlineBusy || !userId} className="rounded-lg border border-[#EAE5DA] px-2.5 py-1 font-semibold text-[#14243A] hover:bg-[#F8F6F1] disabled:opacity-50">
+            {offlineBusy ? 'Saving…' : saved ? 'Refresh offline copy' : 'Save for offline'}
+          </button>
+          {saved && (
+            <button type="button" onClick={removeOffline} className="rounded-lg px-2.5 py-1 font-semibold text-red-700 hover:bg-red-50">
+              Remove from this device
+            </button>
+          )}
+          {offlineNote && <span role="status" className="text-[#4D5D4C]">{offlineNote}</span>}
+        </div>
+      )}
       <p className="text-[11px] text-[#77808C] print:hidden">
         In the print dialog choose <strong>Save as PDF</strong> as the destination.
-        {trip.myRole === 'VIEWER' && ' Booking confirmation codes are not shown to viewers.'}
+        {(trip.myRole === 'VIEWER' || offline) && ' Booking confirmation codes are not shown here.'}
       </p>
 
       <header className="border-b border-[#EAE5DA] pb-4">
@@ -125,7 +209,7 @@ export default function PrintTripPage() {
                 <th className="py-1 pr-2">Booking</th>
                 <th className="py-1 pr-2">When</th>
                 <th className="py-1 pr-2">Where</th>
-                {trip.myRole !== 'VIEWER' && <th className="py-1">Confirmation</th>}
+                {trip.myRole !== 'VIEWER' && !offline && <th className="py-1">Confirmation</th>}
               </tr>
             </thead>
             <tbody>
@@ -137,7 +221,7 @@ export default function PrintTripPage() {
                   </td>
                   <td className="py-1 pr-2">{when(b.startDateTime)}{b.endDateTime ? ` → ${when(b.endDateTime)}` : ''}</td>
                   <td className="py-1 pr-2">{b.location ?? ''}</td>
-                  {trip.myRole !== 'VIEWER' && <td className="py-1 font-mono">{b.confirmationNumber ?? ''}</td>}
+                  {trip.myRole !== 'VIEWER' && !offline && <td className="py-1 font-mono">{b.confirmationNumber ?? ''}</td>}
                 </tr>
               ))}
             </tbody>

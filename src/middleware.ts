@@ -88,6 +88,6 @@ export const config = {
      * - /share/** (public itinerary view)
      * - /api/share/** (public share API)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|share|api/share).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|share|api/share|sw\\.js).*)',
   ],
 }

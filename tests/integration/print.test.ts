@@ -11,10 +11,10 @@ import { call, resetDatabase, seedTrip, seedPersonas, type TripFixture, type Per
 let t: TripFixture
 let who: Record<Persona, TestSessionData>
 
-const get = async (p: Persona | null) => {
+const get = async (p: Persona | null, query = '') => {
   const { GET } = await import('@/app/api/trips/[tripId]/print/route')
   setSession(p ? who[p] : null)
-  return call(GET, { method: 'GET', params: { tripId: t.tripId } })
+  return call(GET, { method: 'GET', path: `/api/trips/${t.tripId}/print${query}`, params: { tripId: t.tripId } })
 }
 
 beforeEach(async () => {
@@ -76,5 +76,33 @@ describe('printable itinerary', () => {
     const { GET } = await import('@/app/api/trips/[tripId]/print/route')
     setSession(who.owner)
     expect((await call(GET, { method: 'GET', params: { tripId: '00000000-0000-0000-0000-000000000000' } })).status).toBe(404)
+  })
+})
+
+describe('offline copy payload (?offline=1)', () => {
+  it.each(['owner', 'editor', 'viewer'] as const)('%s gets the itinerary but no booking codes', async (p) => {
+    const res = await get(p, '?offline=1')
+    expect(res.status).toBe(200)
+    expect(res.json.data.bookings[0]).toMatchObject({ title: 'Booking alice', confirmationNumber: null })
+    expect(res.json.data.days[0].items).toHaveLength(1)
+    expect(JSON.stringify(res.json)).not.toContain('CONF-alice')
+  })
+
+  it('without the flag, owners and editors still get codes (the normal print page)', async () => {
+    expect((await get('owner')).json.data.bookings[0].confirmationNumber).toBe('CONF-alice')
+  })
+
+  it.each(['pending', 'removed', 'outsider'] as const)('%s is told 404 (the client then deletes its saved copy)', async (p) => {
+    expect((await get(p, '?offline=1')).status).toBe(404)
+  })
+
+  it('a member who is removed after saving gets 404 on the next refresh', async () => {
+    expect((await get('editor', '?offline=1')).status).toBe(200)
+    await prisma.tripMember.updateMany({ where: { userId: who.editor.id }, data: { status: 'REMOVED', removedAt: new Date() } })
+    expect((await get('editor', '?offline=1')).status).toBe(404)
+  })
+
+  it('a signed-out request is 401 (the client then deletes everything)', async () => {
+    expect((await get(null, '?offline=1')).status).toBe(401)
   })
 })
