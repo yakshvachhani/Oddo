@@ -7,6 +7,7 @@
 // ============================================================
 
 import { z } from 'zod'
+import { ifUpdatedAtField } from '@/lib/trips/concurrency'
 
 const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'] as const
 const TRIP_STATUSES = ['DRAFT', 'PLANNED', 'ONGOING', 'COMPLETED', 'CANCELLED'] as const
@@ -67,6 +68,8 @@ export const updateTripSchema = z.object({
   coverImageUrl: z.string().url().optional().nullable(),
   /** Set after the user confirmed that days holding activities may be removed */
   confirmRemoveDays: z.boolean().optional(),
+  /** updated_at of the trip as the form last saw it; a mismatch is a 409 EDIT_CONFLICT */
+  ifUpdatedAt: ifUpdatedAtField,
 })
 
 export type CreateTripInput = z.infer<typeof createTripSchema>

@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import type { UserProfile } from '@/types'
+import { notifyTripChanged, scopeForPath } from '@/lib/realtime/notify'
 
 // ─── Custom Error Classes ─────────────────────────────────────
 
@@ -164,7 +165,14 @@ export function withErrorHandler<T = any>(
     context?: { params?: T }
   ): Promise<NextResponse> => {
     try {
-      return await handler(request, (context ?? { params: {} as T }) as { params: T })
+      const response = await handler(request, (context ?? { params: {} as T }) as { params: T })
+      // Tell other members' open pages that something changed (contentless, best effort)
+      const tripId = (context?.params as { tripId?: unknown } | undefined)?.tripId
+      if (typeof tripId === 'string' && response.status < 400) {
+        const scope = scopeForPath(new URL(request.url).pathname, request.method)
+        if (scope) notifyTripChanged(tripId, scope)
+      }
+      return response
     } catch (error: any) {
       // Allow Next.js dynamic server usage error to propagate for proper dynamic route detection
       if (error?.digest === 'DYNAMIC_SERVER_USAGE' || error?.message?.includes('DYNAMIC_SERVER_USAGE')) {

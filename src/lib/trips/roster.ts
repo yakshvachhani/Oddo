@@ -16,6 +16,7 @@ export async function getTripRoster(
   const trip = await prisma.trip.findUnique({
     where: { id: tripId },
     select: {
+      userId: true,
       user: { select: { email: true, fullName: true } },
       members: {
         where: opts.includeFormer ? {} : { status: { not: 'REMOVED' } },
@@ -32,6 +33,7 @@ export async function getTripRoster(
     name: trip.user.fullName || ownerEmail.split('@')[0],
     role: 'OWNER',
     status: 'ACCEPTED',
+    userId: trip.userId,
   }
 
   return [
@@ -45,6 +47,7 @@ export async function getTripRoster(
         role: (m.role === 'EDITOR' ? 'EDITOR' : 'VIEWER') as TripRosterRole,
         status: (m.status === 'ACCEPTED' ? 'ACCEPTED' : m.status === 'REMOVED' ? 'REMOVED' : 'PENDING') as
           TripRosterMember['status'],
+        userId: m.status === 'ACCEPTED' ? m.userId : null,
       })),
   ]
 }

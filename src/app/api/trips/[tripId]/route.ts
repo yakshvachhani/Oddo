@@ -11,6 +11,7 @@ import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { requireTripAccess, type TripRole } from '@/lib/auth/tripAccess'
 import { updateTripSchema } from '@/lib/validation/trip.schema'
 import { assertValidTripRange, syncItineraryDays } from '@/lib/trips/tripDates'
+import { editConflict, versionGuard } from '@/lib/trips/concurrency'
 import type { Trip } from '@/types'
 
 function serializeTrip(trip: {
@@ -48,7 +49,7 @@ export const PATCH = withErrorHandler(
     const result = updateTripSchema.safeParse(body)
     if (!result.success) throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
 
-    const { startDate, endDate, totalBudget, coverImageUrl, confirmRemoveDays, ...rest } = result.data
+    const { startDate, endDate, totalBudget, coverImageUrl, confirmRemoveDays, ifUpdatedAt, ...rest } = result.data
 
     // Amounts are stored as bare numbers; only the currency label lives on the
     // trip. Changing it once amounts exist would relabel them (100 USD would
@@ -92,6 +93,17 @@ export const PATCH = withErrorHandler(
     }
 
     const trip = await prisma.$transaction(async (tx) => {
+      // Write only if the trip is still the version the form was opened on
+      const { count } = await tx.trip.updateMany({
+        where: { id: params.tripId, ...versionGuard(ifUpdatedAt) },
+        data: {
+          ...rest,
+          ...(nextRange ? { startDate: new Date(nextRange.start), endDate: new Date(nextRange.end) } : {}),
+          ...(totalBudget !== undefined ? { totalBudget: totalBudget ?? null } : {}),
+          ...(coverImageUrl !== undefined ? { coverImageUrl } : {}),
+        },
+      })
+      if (count === 0) throw editConflict()
       if (nextRange) {
         await syncItineraryDays(tx, {
           tripId: params.tripId,
@@ -100,15 +112,7 @@ export const PATCH = withErrorHandler(
           confirmRemoveDays: confirmRemoveDays === true,
         })
       }
-      return tx.trip.update({
-        where: { id: params.tripId },
-        data: {
-          ...rest,
-          ...(nextRange ? { startDate: new Date(nextRange.start), endDate: new Date(nextRange.end) } : {}),
-          ...(totalBudget !== undefined ? { totalBudget: totalBudget ?? null } : {}),
-          ...(coverImageUrl !== undefined ? { coverImageUrl } : {}),
-        },
-      })
+      return tx.trip.findUniqueOrThrow({ where: { id: params.tripId } })
     })
     return apiSuccess(serializeTrip(trip, role))
   }

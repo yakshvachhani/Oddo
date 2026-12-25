@@ -24,6 +24,7 @@ function serializeItem(item: {
   durationMinutes: number | null; estimatedCost: object | null
   currency: string; sortOrder: number; notes: string | null
   latitude: object | null; longitude: object | null; placeId: string | null
+  updatedAt: Date
 }): ItineraryItem {
   return {
     id: item.id, dayId: item.dayId, activityId: item.activityId,
@@ -40,6 +41,7 @@ function serializeItem(item: {
     latitude: item.latitude?.toString() ?? null,
     longitude: item.longitude?.toString() ?? null,
     placeId: item.placeId,
+    updatedAt: item.updatedAt.toISOString(),
   }
 }
 

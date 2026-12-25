@@ -9,6 +9,7 @@ import { requireTripAccess } from '@/lib/auth/tripAccess'
 import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { updateBookingSchema } from '@/lib/validation/tripModules.schema'
+import { editConflict, versionGuard } from '@/lib/trips/concurrency'
 
 type Params = { params: { tripId: string; bookingId: string } }
 
@@ -23,12 +24,14 @@ async function findBooking({ params }: Params) {
 export const PATCH = withErrorHandler(async (request: NextRequest, ctx: Params) => {
   await requireTripAccess(request, ctx.params.tripId, 'edit')
   await findBooking(ctx)
-  const data = await parseBody(request, updateBookingSchema)
+  const { ifUpdatedAt, ...data } = await parseBody(request, updateBookingSchema)
 
-  const booking = await prisma.booking.update({
-    where: { id: ctx.params.bookingId },
+  const { count } = await prisma.booking.updateMany({
+    where: { id: ctx.params.bookingId, ...versionGuard(ifUpdatedAt) },
     data,
   })
+  if (count === 0) throw editConflict()
+  const booking = await prisma.booking.findUniqueOrThrow({ where: { id: ctx.params.bookingId } })
 
   return apiSuccess({ booking })
 })

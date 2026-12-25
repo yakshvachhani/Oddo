@@ -4,6 +4,7 @@
 // ============================================================
 
 import { z } from 'zod'
+import { ifUpdatedAtField } from '@/lib/trips/concurrency'
 
 /** http(s) URLs only — these render as links/images, so reject javascript: and friends. */
 const httpUrl = (message = 'Must be a valid http(s) URL') =>
@@ -26,7 +27,7 @@ export const bookingSchema = z.object({
   notes: z.string().max(2000).optional(),
 })
 
-export const updateBookingSchema = bookingSchema.partial()
+export const updateBookingSchema = bookingSchema.partial().extend({ ifUpdatedAt: ifUpdatedAtField })
 
 // ─── Travel documents ────────────────────────────────────────
 export const DOCUMENT_CATEGORIES = ['PASSPORT', 'VISA', 'TICKET', 'INSURANCE', 'EMERGENCY', 'OTHER'] as const
@@ -51,6 +52,7 @@ export const updateNoteSchema = z.object({
   content: z.string().min(1).max(10_000).optional(),
   folder: z.string().max(100).optional(),
   isPinned: z.boolean().optional(),
+  ifUpdatedAt: ifUpdatedAtField,
 })
 
 // ─── Packing ─────────────────────────────────────────────────

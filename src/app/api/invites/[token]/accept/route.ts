@@ -9,6 +9,7 @@ import { withErrorHandler, apiSuccess, ApiError, requireVerifiedIdentity } from 
 import { findPendingInvite, assertInviteeIdentity } from '@/lib/trips/inviteLookup'
 import { hashInviteToken } from '@/lib/trips/invites'
 import { enforceRateLimit, INVITE_RESPONSE_LIMIT } from '@/lib/rateLimit'
+import { notifyTripChanged } from '@/lib/realtime/notify'
 
 export const POST = withErrorHandler(
   async (request: NextRequest, { params }: { params: { token: string } }) => {
@@ -31,6 +32,7 @@ export const POST = withErrorHandler(
     })
     if (count === 0) throw new ApiError(409, 'This invite was already used.')
 
+    notifyTripChanged(invite.tripId, 'members')
     return apiSuccess({ tripId: invite.tripId, role: invite.role })
   }
 )

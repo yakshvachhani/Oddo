@@ -4,6 +4,7 @@
 // ============================================================
 
 import { z } from 'zod'
+import { ifUpdatedAtField } from '@/lib/trips/concurrency'
 
 const ACTIVITY_CATEGORIES = [
   'SIGHTSEEING', 'FOOD', 'ADVENTURE', 'CULTURE',
@@ -60,11 +61,12 @@ export const createItineraryItemSchema = baseItineraryItemSchema.refine(
   }
 )
 
-export const updateItineraryItemSchema = baseItineraryItemSchema.partial()
+export const updateItineraryItemSchema = baseItineraryItemSchema.partial().extend({ ifUpdatedAt: ifUpdatedAtField })
 
 export const updateItineraryDaySchema = z.object({
   cityId: z.string().uuid().optional().nullable(),
   notes: z.string().max(500).optional().nullable(),
+  ifUpdatedAt: ifUpdatedAtField,
 })
 
 /** Bulk write of a generated plan; applied atomically by /itinerary/apply-plan. */

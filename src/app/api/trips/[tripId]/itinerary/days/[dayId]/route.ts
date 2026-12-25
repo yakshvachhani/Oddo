@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth/helpers'
 import { updateItineraryDaySchema } from '@/lib/validation/itinerary.schema'
 import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
+import { editConflict, versionGuard } from '@/lib/trips/concurrency'
 
 export const PATCH = withErrorHandler(
   async (
@@ -34,13 +35,15 @@ export const PATCH = withErrorHandler(
     })
     if (!day) throw new ApiError(404, 'Itinerary day not found.')
 
-    const updated = await prisma.itineraryDay.update({
-      where: { id: params.dayId },
+    const { count } = await prisma.itineraryDay.updateMany({
+      where: { id: params.dayId, ...versionGuard(result.data.ifUpdatedAt) },
       data: {
         cityId: result.data.cityId,
         notes: result.data.notes,
       },
     })
+    if (count === 0) throw editConflict()
+    const updated = await prisma.itineraryDay.findUniqueOrThrow({ where: { id: params.dayId } })
 
     return apiSuccess({
       id: updated.id,
@@ -49,6 +52,7 @@ export const PATCH = withErrorHandler(
       date: updated.date.toISOString().split('T')[0],
       cityId: updated.cityId,
       notes: updated.notes,
+      updatedAt: updated.updatedAt.toISOString(),
     })
   }
 )

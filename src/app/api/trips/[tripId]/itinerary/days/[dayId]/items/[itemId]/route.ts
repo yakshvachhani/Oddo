@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth/helpers'
 import { updateItineraryItemSchema } from '@/lib/validation/itinerary.schema'
 import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
+import { editConflict, versionGuard } from '@/lib/trips/concurrency'
 
 export const PATCH = withErrorHandler(
   async (
@@ -34,15 +35,20 @@ export const PATCH = withErrorHandler(
       throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
     }
 
-    const { estimatedCost, ...rest } = result.data
+    const { estimatedCost, ifUpdatedAt, ...rest } = result.data
 
     const updated = await prisma.$transaction(async (tx) => {
-      const updatedItem = await tx.itineraryItem.update({
-        where: { id: params.itemId },
+      // Only writes if the item is still the version the form was opened on
+      const { count } = await tx.itineraryItem.updateMany({
+        where: { id: params.itemId, ...versionGuard(ifUpdatedAt) },
         data: {
           ...rest,
           ...(estimatedCost !== undefined ? { estimatedCost } : {}),
         },
+      })
+      if (count === 0) throw editConflict()
+      const updatedItem = await tx.itineraryItem.findUniqueOrThrow({
+        where: { id: params.itemId },
         include: { activity: { select: { id: true, name: true, rating: true } } },
       })
 
@@ -84,6 +90,7 @@ export const PATCH = withErrorHandler(
       latitude: updated.latitude?.toString() ?? null,
       longitude: updated.longitude?.toString() ?? null,
       placeId: updated.placeId,
+      updatedAt: updated.updatedAt.toISOString(),
     })
   }
 )

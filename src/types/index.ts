@@ -123,6 +123,8 @@ export type ItineraryDay = {
   cityId?: string | null
   city: City | null
   notes: string | null
+  /** Send back as ifUpdatedAt when saving, so edits made by someone else aren't silently overwritten */
+  updatedAt?: string
   items: ItineraryItem[]
 }
 
@@ -144,6 +146,7 @@ export type ItineraryItem = {
   latitude: string | null   // Decimal as string
   longitude: string | null
   placeId: string | null
+  updatedAt?: string
 }
 
 export type BudgetItem = {
@@ -354,6 +357,7 @@ export type TripBooking = {
   location: string | null
   notes: string | null
   createdAt: string
+  updatedAt?: string
 }
 
 export type DocumentCategory = 'PASSPORT' | 'VISA' | 'TICKET' | 'INSURANCE' | 'EMERGENCY' | 'OTHER'
@@ -411,6 +415,8 @@ export type TripRosterMember = {
   role: TripRosterRole
   /** PENDING = invited, no access yet · REMOVED = former member (kept for past expenses) */
   status: 'ACCEPTED' | 'PENDING' | 'REMOVED'
+  /** Account id once the person has accepted (null before). Used to match realtime presence to a name. */
+  userId?: string | null
 }
 
 export type GroupExpenseSplit = {

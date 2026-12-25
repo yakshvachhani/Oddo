@@ -129,6 +129,7 @@ model ItineraryDay {
   date      DateTime @db.Date
   notes     String?
   createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   items ItineraryItem[]
 
@@ -317,6 +318,7 @@ model Booking {
   location           String?
   notes              String?
   createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@index([tripId])
   @@map("bookings")

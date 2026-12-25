@@ -47,6 +47,7 @@ export const GET = withErrorHandler(
           } as City)
         : null,
       notes: day.notes,
+      updatedAt: day.updatedAt.toISOString(),
       items: day.items.map(
         (item): ItineraryItem => ({
           id: item.id,
@@ -72,6 +73,7 @@ export const GET = withErrorHandler(
           latitude: item.latitude?.toString() ?? null,
           longitude: item.longitude?.toString() ?? null,
           placeId: item.placeId,
+          updatedAt: item.updatedAt.toISOString(),
         })
       ),
     }))
