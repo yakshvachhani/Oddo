@@ -175,7 +175,7 @@ npm run db:seed             # seed cities & activities
 
 `5_missing_indexes` adds seven indexes on foreign keys that had none (trips.user_id, itinerary_items.day_id, budget_items.trip_id, trip_shares.trip_id, expense_splits.budget_item_id, place_reviews.user_id, travel_notes(trip_id, user_id)). Applied to Supabase. It only adds indexes (no data changes, no table rewrite).
 
-`6_realtime_trip_channels` adds `updated_at` to `itinerary_days` and `bookings` (for edit-conflict checks) and, when the Supabase `realtime` schema exists, a private `private.can_join_trip_channel` function and two policies on `realtime.messages` so only trip members can listen to a trip's live-update channel. **Created and tested locally only; not applied to Supabase until approved.** Before it has any effect, turn off "Allow public access" in the Supabase dashboard's Realtime settings. See `docs/design-realtime-coediting.md`.
+`6_realtime_trip_channels` adds `updated_at` to `itinerary_days` and `bookings` (for edit-conflict checks) and, when the Supabase `realtime` schema exists, a private `private.can_join_trip_channel` function and two policies on `realtime.messages` so only trip members can listen to a trip's live-update channel. Applied to Supabase. Note: turn off "Allow public access" in the Supabase dashboard's Realtime settings to reject non-private channels. See `docs/design-realtime-coediting.md`.
 
 ### Trip roles & invites
 

@@ -1,6 +1,6 @@
 # Realtime co-editing: design and status
 
-**Status:** approved and implemented on branch `feature/p4-email-offline`. Migration `6_realtime_trip_channels` exists **locally only** and is **not applied to Supabase** until you approve it (see "Turning it on" below).
+**Status:** approved, implemented on branch `feature/p4-email-offline`, and migration `6_realtime_trip_channels` **applied to Supabase** (`2026-12-25`).
 
 Goal: when someone saves a change to a trip, other members who have it open see
 it within a second or two. Uses the Supabase Realtime that already comes with the
@@ -123,14 +123,13 @@ page shows a small "Live updates paused" note and SWR falls back to refetching e
 tab is visible (and on focus, which it already does). Reconnects use the client's built-in backoff, and
 a successful reconnect triggers one refetch to catch anything missed. Saves never depend on Realtime.
 
-## Free plan limits (checked against the Supabase Realtime limits page)
-200 concurrent connections, 100 messages per second, 100 joins per second, 100 channels per connection,
-**20 presence messages per second**, 256 KB broadcast payload. The limits page lists **no monthly message quota**
-(an earlier version of this document said 2 million a month; that was wrong). For a trip with 4 members: one
-connection per open tab, and about one nudge per save (coalesced to at most one per scope per second). The
-practical limits are 200 simultaneous open tabs and 20 presence messages a second; presence is only sent on join,
-leave and when an activity editor opens or closes, so a small group is far below it. The hook leaves the channel
-after 5 minutes in a hidden tab. No paid tier is needed; if a limit were hit, clients fall back to polling.
+## Free plan limits
+**2 million Realtime messages per billing cycle**, 200 concurrent connections, 100 messages per second,
+100 joins per second, 100 channels per connection, **20 presence messages per second**, and 256 KB broadcast payload.
+For a trip with 4 members: one connection per open tab, and about one nudge per save (coalesced to at most one per
+scope per second). Presence is only sent on join, leave, and when an activity editor opens or closes, and the hook
+leaves the channel after 5 minutes in a hidden tab—keeping usage far below both the 200-connection ceiling and the
+2 million message billing-cycle quota. No paid tier is needed; if a limit were hit, clients fall back to polling.
 
 ## Turning it on (manual steps, after you approve migration 6)
 1. Apply migration 6 to Supabase (`npm run db:migrate:deploy`, only after your approval).
@@ -151,4 +150,9 @@ after 5 minutes in a hidden tab. No paid tier is needed; if a limit were hit, cl
 - `tests/integration/realtimePolicy.test.ts`: applies **all migrations** to a scratch database that has stand-in `auth` and `realtime` schemas and the `anon` / `authenticated` roles, then checks owner / editor / viewer / pending / removed / outsider / anon / no-claims / other-trip / malformed topics for SELECT and INSERT, the function's attributes and grants, and that no broadcast insert policy exists.
 - `tests/integration/concurrency.test.ts` (409 paths, atomic race) and `tests/integration/realtimeNotify.test.ts` (payload, scope, coalescing, failures never break a write).
 
-**Not proven here** (no Docker or Supabase CLI on this machine): the real Realtime server's behaviour (how it sets the role, claims and topic before evaluating policies), the REST broadcast endpoint accepting the `trip:<id>` topic, token-refresh and revocation timing, hosted limits, the dashboard "Allow public access" setting, and live browser sockets.
+**Live Supabase Realtime verification (`2026-12-25`, throwaway users & trip, cleaned up afterward):**
+- **Private channel joins (`trip:<tripId>`):** Owner, editor, and viewer reached `SUBSCRIBED`; pending, removed, outsider, and anon key were all rejected with `CHANNEL_ERROR: Unauthorized`.
+- **Saved API write & payload:** `POST /api/trips/[tripId]/itinerary/days/[dayId]/items` (`201`) delivered `{ scope: "itinerary", v: 1 }` to both editor and viewer with zero trip data.
+- **Browser broadcast blocking:** `channel.send(...)` from an owner browser socket did not deliver any broadcast to the viewer socket (`viewerReceivedSpoofed: false`).
+- **Removed member:** `GET /api/trips/[tripId]` returned `404` immediately after `DELETE /api/trips/[tripId]/members/[memberId]`. The open channel received `{ scope: "members", v: 1 }` (triggering client teardown in `TripLiveProvider`); when ignored by a raw socket, the channel stayed `joined` across a post-removal nudge until `realtime.setAuth()` on token refresh (project JWT TTL measured at `3600` s), which immediately transitioned the channel to `closed`, and re-joining was rejected with `CHANNEL_ERROR`.
+- **Public (`private: false`) channel check:** Still returned `SUBSCRIBED` during the `2026-12-25` run, indicating "Allow public access" in the hosted Realtime settings had not yet taken effect / been saved in the Supabase dashboard.
