@@ -173,7 +173,9 @@ npm run db:seed             # seed cities & activities
 
 `4_trip_member_access` turns trip members into real collaborators (status, linked user, hashed invite token). Applied to Supabase. Existing list-only members become `PENDING` with no access until the owner sends an invite link and they accept it.
 
-`5_missing_indexes` adds seven indexes on foreign keys that had none (trips.user_id, itinerary_items.day_id, budget_items.trip_id, trip_shares.trip_id, expense_splits.budget_item_id, place_reviews.user_id, travel_notes(trip_id, user_id)). **Created and tested locally only; not applied to Supabase.** It only adds indexes (no data changes, no table rewrite).
+`5_missing_indexes` adds seven indexes on foreign keys that had none (trips.user_id, itinerary_items.day_id, budget_items.trip_id, trip_shares.trip_id, expense_splits.budget_item_id, place_reviews.user_id, travel_notes(trip_id, user_id)). Applied to Supabase. It only adds indexes (no data changes, no table rewrite).
+
+`6_realtime_trip_channels` adds `updated_at` to `itinerary_days` and `bookings` (for edit-conflict checks) and, when the Supabase `realtime` schema exists, a private `private.can_join_trip_channel` function and two policies on `realtime.messages` so only trip members can listen to a trip's live-update channel. **Created and tested locally only; not applied to Supabase until approved.** Before it has any effect, turn off "Allow public access" in the Supabase dashboard's Realtime settings. See `docs/design-realtime-coediting.md`.
 
 ### Trip roles & invites
 

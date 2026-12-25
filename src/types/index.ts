@@ -250,11 +250,15 @@ export type CreateItineraryItemRequest = {
   placeId?: string
 }
 
-export type UpdateItineraryItemRequest = Partial<CreateItineraryItemRequest>
+export type UpdateItineraryItemRequest = Partial<CreateItineraryItemRequest> & {
+  /** updated_at of the item as the form last saw it (omit to overwrite whatever is there) */
+  ifUpdatedAt?: string
+}
 
 export type UpdateItineraryDayRequest = {
   cityId?: string | null
   notes?: string | null
+  ifUpdatedAt?: string
 }
 
 export type CreateBudgetItemRequest = {

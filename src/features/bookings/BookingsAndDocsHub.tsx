@@ -20,6 +20,8 @@ import { apiClient } from '@/lib/api/client';
 import { downloadTextFile, generateIcsCalendar } from '@/services/exportService';
 import { Spinner } from '@/components/ui/Spinner';
 import type { ParsedConfirmation } from '@/lib/bookings/parseConfirmation';
+import { EditConflictNotice } from '@/components/ui/EditConflictNotice';
+import { isEditConflict } from '@/lib/api/conflict';
 
 interface BookingsAndDocsHubProps {
   trip: Pick<Trip, 'id' | 'title'>;
@@ -66,6 +68,9 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
 
   // Booking form (also used for editing)
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The booking's version when editing started, and a conflict if someone saved it first
+  const [editingVersion, setEditingVersion] = useState<string | undefined>(undefined);
+  const [conflict, setConflict] = useState<string | null>(null);
   const [bType, setBType] = useState<BookingType>('FLIGHT');
   const [bTitle, setBTitle] = useState('');
   const [bProvider, setBProvider] = useState('');
@@ -126,6 +131,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
 
   const resetBookingForm = () => {
     setEditingId(null);
+    setEditingVersion(undefined);
+    setConflict(null);
     setBType('FLIGHT');
     setBTitle('');
     setBProvider('');
@@ -138,6 +145,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
 
   const startEditing = (b: TripBooking) => {
     setEditingId(b.id);
+    setEditingVersion(b.updatedAt);
+    setConflict(null);
     setBType(b.type);
     setBTitle(b.title);
     setBProvider(b.provider ?? '');
@@ -150,7 +159,13 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
 
   const handleSubmitBooking = (e: React.FormEvent) => {
     e.preventDefault();
+    submitBooking(false);
+  };
+
+  /** overwrite = "Overwrite with mine" after a conflict: no version check */
+  const submitBooking = (overwrite: boolean) => {
     if (!bTitle.trim() || !bStart) return;
+    setConflict(null);
     const payload = {
       type: bType,
       title: bTitle.trim(),
@@ -159,12 +174,22 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
       startDateTime: bStart,
       endDateTime: bEnd || undefined,
       location: bLocation.trim() || undefined,
+      ...(editingId && !overwrite && editingVersion ? { ifUpdatedAt: editingVersion } : {}),
     };
     run(async () => {
-      await apiClient(editingId ? `${bookingsUrl}/${editingId}` : bookingsUrl, {
-        method: editingId ? 'PATCH' : 'POST',
-        body: JSON.stringify(payload),
-      });
+      try {
+        await apiClient(editingId ? `${bookingsUrl}/${editingId}` : bookingsUrl, {
+          method: editingId ? 'PATCH' : 'POST',
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        if (isEditConflict(err)) {
+          setConflict(err.message); // keep the form and everything typed
+          await bookingsQuery.mutate(); // the list now shows their version
+          return;
+        }
+        throw err;
+      }
       resetBookingForm();
       await bookingsQuery.mutate();
     });
@@ -285,6 +310,16 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
         <h3 className="mb-3 text-base font-semibold text-[#14243A]">
           {editingId ? 'Edit Reservation' : 'Add Reservation'}
         </h3>
+        {conflict && (
+          <div className="mb-3">
+            <EditConflictNotice
+              message={conflict}
+              busy={isSaving}
+              onOverwrite={() => submitBooking(true)}
+              onDiscard={resetBookingForm}
+            />
+          </div>
+        )}
         {importPreview && (
           <div role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             Imported from your pasted text. These are guesses: check every field, then press Save Booking.

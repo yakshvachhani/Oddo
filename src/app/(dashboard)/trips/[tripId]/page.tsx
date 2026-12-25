@@ -61,6 +61,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
+import { TripLiveProvider, TripLiveBar } from '@/components/trips/TripLive'
 
 const TABS = ['itinerary', 'ai', 'budget', 'calendar', 'map', 'bookings', 'packing', 'notes', 'journal', 'overview'] as const
 type HubTab = (typeof TABS)[number]
@@ -218,6 +219,7 @@ function TripDetailContent() {
   const statusLabel = TRIP_STATUS_LABELS[trip.status] || trip.status
 
   return (
+    <TripLiveProvider tripId={tripId}>
     <div className="min-h-screen pb-20">
       {/* Top Breadcrumb & Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -231,6 +233,7 @@ function TripDetailContent() {
           </Link>
 
           <div className="flex items-center gap-2">
+            <TripLiveBar />
             {!isOwner && (
               <span className="rounded-full bg-[#F1EDE4] px-3 py-1 text-xs font-semibold text-[#14243A]">
                 {myRole === 'EDITOR' ? 'Editor' : 'View only'}
@@ -704,6 +707,7 @@ function TripDetailContent() {
         </div>
       </Modal>
     </div>
+    </TripLiveProvider>
   )
 }
 

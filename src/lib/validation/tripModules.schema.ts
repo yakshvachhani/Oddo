@@ -4,7 +4,7 @@
 // ============================================================
 
 import { z } from 'zod'
-import { ifUpdatedAtField } from '@/lib/trips/concurrency'
+import { ifUpdatedAtField } from '@/lib/trips/ifUpdatedAt'
 
 /** http(s) URLs only — these render as links/images, so reject javascript: and friends. */
 const httpUrl = (message = 'Must be a valid http(s) URL') =>

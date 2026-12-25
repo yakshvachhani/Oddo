@@ -14,6 +14,7 @@ import {
   Luggage,
   BookOpen,
 } from 'lucide-react'
+import { TripLiveBar } from '@/components/trips/TripLive'
 
 interface TripHubNavProps {
   tripId: string
@@ -39,6 +40,8 @@ export function TripHubNav({ tripId, activeTab, role }: TripHubNavProps) {
   const visibleTabs = tabs.filter((tab) => !(tab.key === 'ai' && role === 'VIEWER'))
 
   return (
+    <div className="space-y-2">
+    <TripLiveBar />
     <nav
       aria-label="Trip sections"
       className="border-b border-[#EAE5DA] bg-white rounded-xl px-2 sm:px-4 shadow-luxury overflow-x-auto"
@@ -72,5 +75,6 @@ export function TripHubNav({ tripId, activeTab, role }: TripHubNavProps) {
         })}
       </div>
     </nav>
+    </div>
   )
 }

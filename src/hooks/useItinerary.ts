@@ -6,6 +6,7 @@
 // ============================================================
 
 import useSWR from 'swr'
+import { apiClient } from '@/lib/api/client'
 import type {
   ApiResponse,
   ItineraryDay,
@@ -63,19 +64,14 @@ export function useItinerary(tripId: string | undefined | null) {
   ): Promise<ItineraryItem> => {
     if (!tripId) throw new Error('Trip ID is required')
 
-    const res = await fetch(`/api/trips/${tripId}/itinerary/days/${dayId}/items/${itemId}`, {
+    // apiClient keeps the server's error code (EDIT_CONFLICT) on the thrown error
+    const updated = await apiClient<ItineraryItem>(`/api/trips/${tripId}/itinerary/days/${dayId}/items/${itemId}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
     })
 
-    const json: ApiResponse<ItineraryItem> = await res.json()
-    if (!res.ok || json.error || !json.data) {
-      throw new Error(json.error || 'Failed to update item')
-    }
-
     await mutate()
-    return json.data
+    return updated
   }
 
   /**
@@ -102,16 +98,10 @@ export function useItinerary(tripId: string | undefined | null) {
   const updateDay = async (dayId: string, updates: UpdateItineraryDayRequest): Promise<void> => {
     if (!tripId) throw new Error('Trip ID is required')
 
-    const res = await fetch(`/api/trips/${tripId}/itinerary/days/${dayId}`, {
+    await apiClient(`/api/trips/${tripId}/itinerary/days/${dayId}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updates),
     })
-
-    const json: ApiResponse<unknown> = await res.json()
-    if (!res.ok || json.error) {
-      throw new Error(json.error || 'Failed to update day')
-    }
 
     await mutate()
   }

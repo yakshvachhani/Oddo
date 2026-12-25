@@ -4,7 +4,7 @@
 // ============================================================
 
 import { z } from 'zod'
-import { ifUpdatedAtField } from '@/lib/trips/concurrency'
+import { ifUpdatedAtField } from '@/lib/trips/ifUpdatedAt'
 
 const ACTIVITY_CATEGORIES = [
   'SIGHTSEEING', 'FOOD', 'ADVENTURE', 'CULTURE',

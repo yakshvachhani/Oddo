@@ -5,6 +5,8 @@
 // Owner: Dhruv (Itinerary + UI/UX + QA Developer)
 // ============================================================
 
+import { EditConflictNotice } from '@/components/ui/EditConflictNotice'
+import { isEditConflict } from '@/lib/api/conflict'
 import React, { useState } from 'react'
 import {
   Calendar,
@@ -59,6 +61,10 @@ export function DayCard({
   const [isEditingNotes, setIsEditingNotes] = useState(false)
   const [notesText, setNotesText] = useState(day.notes || '')
   const [isSavingNotes, setIsSavingNotes] = useState(false)
+  // The day's version when editing started; sent so we never silently overwrite someone else's change
+  const [notesBaseVersion, setNotesBaseVersion] = useState<string | undefined>(undefined)
+  const [notesConflict, setNotesConflict] = useState<string | null>(null)
+  const [dayError, setDayError] = useState<string | null>(null)
 
   // Total cost for this day
   const dayTotalCost = day.items.reduce((sum, item) => {
@@ -101,16 +107,30 @@ export function DayCard({
 
   // Select a city
   const handleSelectCity = async (city: City | null) => {
-    await onUpdateDay(day.id, { cityId: city?.id ?? null })
-    setIsCityModalOpen(false)
+    setDayError(null)
+    try {
+      await onUpdateDay(day.id, { cityId: city?.id ?? null, ...(day.updatedAt ? { ifUpdatedAt: day.updatedAt } : {}) })
+      setIsCityModalOpen(false)
+    } catch (err) {
+      setIsCityModalOpen(false)
+      // The page has already refreshed to their version, so choosing again will work
+      setDayError(isEditConflict(err) ? err.message : err instanceof Error ? err.message : 'Could not change the city.')
+    }
   }
 
   // Save notes
-  const handleSaveNotes = async () => {
+  const handleSaveNotes = async (overwrite = false) => {
     setIsSavingNotes(true)
+    setNotesConflict(null)
     try {
-      await onUpdateDay(day.id, { notes: notesText.trim() || null })
+      await onUpdateDay(day.id, {
+        notes: notesText.trim() || null,
+        ...(!overwrite && notesBaseVersion ? { ifUpdatedAt: notesBaseVersion } : {}),
+      })
       setIsEditingNotes(false)
+    } catch (err) {
+      if (isEditConflict(err)) setNotesConflict(err.message) // keep the form and the text
+      else setDayError(err instanceof Error ? err.message : 'Could not save the note.')
     } finally {
       setIsSavingNotes(false)
     }
@@ -242,7 +262,14 @@ export function DayCard({
               {!readOnly && !isEditingNotes && (
                 <button
                   type="button"
-                  onClick={() => setIsEditingNotes(true)}
+                  onClick={() => {
+                    // start from the note as it is now, and remember which version that is
+                    setNotesText(day.notes || '')
+                    setNotesBaseVersion(day.updatedAt)
+                    setNotesConflict(null)
+                    setDayError(null)
+                    setIsEditingNotes(true)
+                  }}
                   className="text-xs font-medium text-[#14243A] hover:text-[#263F5B]"
                 >
                   {day.notes ? 'Edit note' : '+ Add note'}
@@ -250,8 +277,22 @@ export function DayCard({
               )}
             </div>
 
+            {dayError && (
+              <p role="alert" className="mb-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] text-amber-900">{dayError}</p>
+            )}
             {isEditingNotes ? (
               <div className="space-y-2 mt-2">
+                {notesConflict && (
+                  <EditConflictNotice
+                    message={notesConflict}
+                    busy={isSavingNotes}
+                    onOverwrite={() => void handleSaveNotes(true)}
+                    onDiscard={() => {
+                      setNotesConflict(null)
+                      setIsEditingNotes(false)
+                    }}
+                  />
+                )}
                 <textarea
                   value={notesText}
                   onChange={(e) => setNotesText(e.target.value)}
@@ -274,7 +315,7 @@ export function DayCard({
                   <Button
                     size="sm"
                     isLoading={isSavingNotes}
-                    onClick={handleSaveNotes}
+                    onClick={() => void handleSaveNotes(false)}
                     className="h-7 text-xs px-3"
                   >
                     <Check className="h-3.5 w-3.5" />

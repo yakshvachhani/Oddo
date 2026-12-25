@@ -6,6 +6,9 @@
 // ============================================================
 
 import React, { useState, useEffect } from 'react'
+import { EditConflictNotice } from '@/components/ui/EditConflictNotice'
+import { isEditConflict } from '@/lib/api/conflict'
+import { useTripLive } from '@/components/trips/TripLive'
 import {
   Search,
   Plus,
@@ -91,6 +94,16 @@ export function AddItemModal({
   // Validation & Loading
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // Set when someone else saved this activity first; the form and its text stay as they are
+  const [conflict, setConflict] = useState<string | null>(null)
+
+  // Let others see which activity I'm editing (informational only)
+  const { setEditing } = useTripLive()
+  const editingId = isOpen ? itemToEdit?.id ?? null : null
+  useEffect(() => {
+    setEditing(editingId)
+    return () => setEditing(null)
+  }, [editingId, setEditing])
 
   // Populate when editing or opening
   useEffect(() => {
@@ -123,6 +136,11 @@ export function AddItemModal({
       setFormErrors({})
     }
   }, [itemToEdit, isOpen])
+
+  // A new edit session starts clean
+  useEffect(() => {
+    if (isOpen) setConflict(null)
+  }, [isOpen, itemToEdit])
 
   // Search activities on query/filter change
   useEffect(() => {
@@ -212,13 +230,19 @@ export function AddItemModal({
   }
 
   // Handle submit
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    void submit(false)
+  }
+
+  /** overwrite = the user chose "Overwrite with mine" after a conflict: skip the version check */
+  const submit = async (overwrite: boolean) => {
     if (!validate()) return
 
     setIsSubmitting(true)
+    setConflict(null)
     try {
-      const payload: CreateItineraryItemRequest = {
+      const payload: CreateItineraryItemRequest & { ifUpdatedAt?: string } = {
         activityId: activityId || undefined,
         title: title.trim(),
         description: description.trim() || undefined,
@@ -231,11 +255,17 @@ export function AddItemModal({
         notes: notes.trim() || undefined,
         latitude: latitude ? parseFloat(latitude) : undefined,
         longitude: longitude ? parseFloat(longitude) : undefined,
+        // the version this form was opened on
+        ...(isEditing && !overwrite && itemToEdit?.updatedAt ? { ifUpdatedAt: itemToEdit.updatedAt } : {}),
       }
 
       await onSave(payload)
       onClose()
     } catch (err: unknown) {
+      if (isEditConflict(err)) {
+        setConflict(err.message)
+        return
+      }
       const msg = err instanceof Error ? err.message : 'Failed to save activity'
       setFormErrors({ submit: msg })
     } finally {
@@ -432,6 +462,14 @@ export function AddItemModal({
         {/* TAB 2: Custom / Activity Details Form */}
         {(activeTab === 'custom' || isEditing) && (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {conflict && (
+              <EditConflictNotice
+                message={conflict}
+                busy={isSubmitting}
+                onOverwrite={() => void submit(true)}
+                onDiscard={onClose}
+              />
+            )}
             {formErrors.submit && (
               <div className="p-3 text-xs bg-red-50 text-red-700 rounded-lg border border-red-200">
                 {formErrors.submit}

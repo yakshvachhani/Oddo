@@ -7,10 +7,12 @@
 // transaction. Removing days that hold activities needs a confirmation.
 // ============================================================
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { X, AlertCircle } from 'lucide-react'
 import type { Trip, TripStatus } from '@/types'
 import { ApiClientError } from '@/lib/api/client'
+import { EditConflictNotice } from '@/components/ui/EditConflictNotice'
+import { isEditConflict } from '@/lib/api/conflict'
 
 export type TripFormInput = {
   title: string
@@ -24,6 +26,8 @@ export type TripFormInput = {
   endDate?: string
   /** Set after the user confirmed removing days that hold activities */
   confirmRemoveDays?: boolean
+  /** The trip's updated_at when the form opened; left out when the user chose "Overwrite with mine" */
+  ifUpdatedAt?: string
 }
 
 interface TripFormModalProps {
@@ -58,27 +62,38 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
   const [confirmMessage, setConfirmMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [conflict, setConflict] = useState<string | null>(null)
+  // The fields are filled in only when the form opens. A background refresh (someone else
+  // saving) must never replace what the user is typing, and the version we send is the one
+  // the form was opened on.
+  const tripRef = useRef(trip)
+  tripRef.current = trip
+  const [base, setBase] = useState({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt })
 
   useEffect(() => {
     if (!isOpen) return
+    const t = tripRef.current
     setError(null)
     setConfirmMessage(null)
-    setStartDate(trip.startDate)
-    setEndDate(trip.endDate)
-    setTitle(trip.title)
-    setDescription(trip.description ?? '')
-    setCoverImageUrl(trip.coverImageUrl ?? '')
-    setCurrency(trip.currency)
-    setTotalBudget(trip.totalBudget ?? '')
-    setStatus(trip.status)
-  }, [isOpen, trip])
+    setConflict(null)
+    setBase({ startDate: t.startDate, endDate: t.endDate, updatedAt: t.updatedAt })
+    setStartDate(t.startDate)
+    setEndDate(t.endDate)
+    setTitle(t.title)
+    setDescription(t.description ?? '')
+    setCoverImageUrl(t.coverImageUrl ?? '')
+    setCurrency(t.currency)
+    setTotalBudget(t.totalBudget ?? '')
+    setStatus(t.status)
+  }, [isOpen])
 
   if (!isOpen) return null
 
-  const datesChanged = startDate !== trip.startDate || endDate !== trip.endDate
+  const datesChanged = startDate !== base.startDate || endDate !== base.endDate
 
-  const handleSubmit = async (e: React.FormEvent, confirmRemoveDays = false) => {
-    e.preventDefault()
+  /** overwrite = "Overwrite with mine" after a conflict: no version check */
+  const handleSubmit = async (e: React.FormEvent | null, confirmRemoveDays = false, overwrite = false) => {
+    e?.preventDefault()
     if (!startDate || !endDate || endDate <= startDate) return setError('End date must be after the start date.')
     if (!title.trim()) return setError('Trip title is required.')
     const budget = totalBudget.trim() ? Number(totalBudget) : null
@@ -87,6 +102,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
     }
     setError(null)
     setConfirmMessage(null)
+    setConflict(null)
     setIsSaving(true)
     try {
       await onSubmit({
@@ -98,9 +114,14 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
         status,
         ...(datesChanged ? { startDate, endDate } : {}),
         ...(confirmRemoveDays ? { confirmRemoveDays: true } : {}),
+        ...(!overwrite && base.updatedAt ? { ifUpdatedAt: base.updatedAt } : {}),
       })
       onClose()
     } catch (err) {
+      if (isEditConflict(err)) {
+        setConflict(err.message) // everything typed stays in the form
+        return
+      }
       if (err instanceof ApiClientError && err.code === 'CONFIRM_REMOVE_DAYS') {
         setConfirmMessage(err.message)
         return
@@ -139,6 +160,15 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
+          )}
+
+          {conflict && (
+            <EditConflictNotice
+              message={conflict}
+              busy={isSaving}
+              onOverwrite={() => void handleSubmit(null, false, true)}
+              onDiscard={onClose}
+            />
           )}
 
           {confirmMessage && (

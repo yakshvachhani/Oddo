@@ -14,6 +14,7 @@ import { ImportPlacesPanel } from '@/features/itinerary/components/ImportPlacesP
 import { useItinerary } from '@/hooks/useItinerary'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
+import { TripLiveProvider, TripLiveBar } from '@/components/trips/TripLive'
 
 const fetchTrip = async (url: string) => {
   const res = await fetch(url)
@@ -62,6 +63,7 @@ export default function TripItineraryPage() {
   }
 
   return (
+    <TripLiveProvider tripId={tripId}>
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="flex items-center justify-between">
         <Link
@@ -133,5 +135,6 @@ export default function TripItineraryPage() {
         </div>
       </div>
     </div>
+    </TripLiveProvider>
   )
 }

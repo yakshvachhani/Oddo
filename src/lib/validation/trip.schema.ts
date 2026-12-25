@@ -7,7 +7,7 @@
 // ============================================================
 
 import { z } from 'zod'
-import { ifUpdatedAtField } from '@/lib/trips/concurrency'
+import { ifUpdatedAtField } from '@/lib/trips/ifUpdatedAt'
 
 const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'] as const
 const TRIP_STATUSES = ['DRAFT', 'PLANNED', 'ONGOING', 'COMPLETED', 'CANCELLED'] as const
