@@ -169,7 +169,7 @@ npm run db:seed             # seed cities & activities
 
 `1_lock_down_client_roles` revokes the Supabase `anon` / `authenticated` grants and enables RLS on every table. The app reads and writes only through Prisma (`postgres`, which bypasses RLS), never through the Supabase Data API. New tables need RLS enabled in their migration too.
 
-`3_rate_limits` adds the per-user counters behind `/api/ai/assistant` (10 / 10 min) and photo uploads (20 / hour). Limits are in `src/lib/rateLimit.ts`; exceeding one returns `429` with `Retry-After`. It is **not yet applied to Supabase**; until `db:migrate:deploy` runs there, those two routes will fail.
+`3_rate_limits` adds the per-user counters behind `/api/ai/assistant` (10 / 10 min) and photo uploads (20 / hour). Limits are in `src/lib/rateLimit.ts`; exceeding one returns `429` with `Retry-After`. Applied to Supabase.
 
 `4_trip_member_access` turns trip members into real collaborators (status, linked user, hashed invite token). Applied to Supabase. Existing list-only members become `PENDING` with no access until the owner sends an invite link and they accept it.
 
