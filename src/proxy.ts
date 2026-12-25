@@ -1,5 +1,5 @@
 // ============================================================
-// Next.js Middleware — Route Protection
+// Next.js Proxy — Route Protection (migrated from middleware.ts for Next 16)
 // Owner: Yaksh
 // ============================================================
 // Protected routes: /(dashboard)/**, /admin/**
@@ -10,7 +10,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import type { CookieOptions } from '@supabase/ssr'
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL

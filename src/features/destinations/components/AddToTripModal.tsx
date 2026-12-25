@@ -57,11 +57,15 @@ export function AddToTripModal({
   const [successTripId, setSuccessTripId] = React.useState<string | null>(null)
 
   // Reset when modal opens with new item
-  React.useEffect(() => {
-    if (isOpen) {
+  const openKey = isOpen ? `${city?.id ?? ''}:${activity?.id ?? ''}` : null
+  const [prevOpenKey, setPrevOpenKey] = React.useState<string | null>(null)
+  if (openKey !== prevOpenKey) {
+    setPrevOpenKey(openKey)
+    if (openKey !== null) {
       setError(null)
       setSuccessTripId(null)
       setSelectedDayId('')
+      setIsLoadingTrips(true)
 
       if (activity) {
         setTitle(activity.name)
@@ -71,43 +75,68 @@ export function AddToTripModal({
         setStartTime('')
         setEndTime('')
       }
+    }
+  }
 
-      // Fetch user's trips
-      setIsLoadingTrips(true)
-      fetch('/api/trips')
-        .then((res) => res.json())
-        .then((json: ApiResponse<{ trips: Trip[] }>) => {
-          if (json.data?.trips) {
-            setTrips(json.data.trips)
-            if (json.data.trips.length > 0) {
-              setSelectedTripId(json.data.trips[0].id)
-            }
+  React.useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    fetch('/api/trips')
+      .then((res) => res.json())
+      .then((json: ApiResponse<{ trips: Trip[] }>) => {
+        if (cancelled) return
+        if (json.data?.trips) {
+          setTrips(json.data.trips)
+          if (json.data.trips.length > 0) {
+            setSelectedTripId(json.data.trips[0].id)
           }
-        })
-        .catch(() => setError('Failed to load your trips. Please check your connection.'))
-        .finally(() => setIsLoadingTrips(false))
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setError('Failed to load your trips. Please check your connection.')
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingTrips(false)
+      })
+    return () => {
+      cancelled = true
     }
   }, [isOpen, city, activity])
 
   // Fetch days when selectedTripId changes
-  React.useEffect(() => {
+  const [prevTripId, setPrevTripId] = React.useState('')
+  if (selectedTripId !== prevTripId) {
+    setPrevTripId(selectedTripId)
     if (selectedTripId) {
       setIsLoadingDays(true)
       setSelectedDayId('')
-      fetch(`/api/trips/${selectedTripId}/itinerary`)
-        .then((res) => res.json())
-        .then((json: ApiResponse<{ days: ItineraryDay[] }>) => {
-          if (json.data?.days) {
-            setDays(json.data.days)
-            if (json.data.days.length > 0) {
-              setSelectedDayId(json.data.days[0].id)
-            }
-          }
-        })
-        .catch(() => setError('Failed to load itinerary days for this trip.'))
-        .finally(() => setIsLoadingDays(false))
     } else {
       setDays([])
+    }
+  }
+
+  React.useEffect(() => {
+    if (!selectedTripId) return
+    let cancelled = false
+    fetch(`/api/trips/${selectedTripId}/itinerary`)
+      .then((res) => res.json())
+      .then((json: ApiResponse<{ days: ItineraryDay[] }>) => {
+        if (cancelled) return
+        if (json.data?.days) {
+          setDays(json.data.days)
+          if (json.data.days.length > 0) {
+            setSelectedDayId(json.data.days[0].id)
+          }
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setError('Failed to load itinerary days for this trip.')
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingDays(false)
+      })
+    return () => {
+      cancelled = true
     }
   }, [selectedTripId])
 

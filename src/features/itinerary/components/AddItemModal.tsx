@@ -105,8 +105,14 @@ export function AddItemModal({
     return () => setEditing(null)
   }, [editingId, setEditing])
 
-  // Populate when editing or opening
-  useEffect(() => {
+  // Populate when editing or opening and start each edit session clean
+  const modalSyncKey = isOpen ? `open:${itemToEdit?.id ?? 'new'}:${itemToEdit?.updatedAt ?? ''}` : 'closed'
+  const [prevModalSyncKey, setPrevModalSyncKey] = useState('')
+  if (modalSyncKey !== prevModalSyncKey) {
+    setPrevModalSyncKey(modalSyncKey)
+    if (isOpen) {
+      setConflict(null)
+    }
     if (itemToEdit) {
       setActiveTab('custom')
       setActivityId(itemToEdit.activityId ?? undefined)
@@ -135,12 +141,7 @@ export function AddItemModal({
       setLongitude('')
       setFormErrors({})
     }
-  }, [itemToEdit, isOpen])
-
-  // A new edit session starts clean
-  useEffect(() => {
-    if (isOpen) setConflict(null)
-  }, [isOpen, itemToEdit])
+  }
 
   // Search activities on query/filter change
   useEffect(() => {

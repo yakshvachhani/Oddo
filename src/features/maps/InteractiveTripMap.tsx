@@ -73,17 +73,29 @@ export function InteractiveTripMap({
 
   // Auto-fit when pinned activity set changes
   const pinSignature = pinnedActivities.map((a) => `${a.id}:${a.coordinates.lat}:${a.coordinates.lng}`).join('|')
-  useEffect(() => {
-    fitBounds()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pinSignature])
+  const [prevPinSignature, setPrevPinSignature] = useState<string | null>(null)
+  if (pinSignature !== prevPinSignature) {
+    setPrevPinSignature(pinSignature)
+    const pts = pinnedActivities.map((a) => a.coordinates)
+    if (pts.length === 0) {
+      setCenter(fallbackCenter)
+      setZoom(11)
+    } else {
+      const fit = computeBoundsCenterAndZoom(pts, MAP_WIDTH, MAP_HEIGHT)
+      setCenter(fit.center)
+      setZoom(fit.zoom)
+    }
+  }
 
   // Smoothly pan to highlighted item when clicked from itinerary
-  useEffect(() => {
-    if (!highlightedActivityId) return
-    const match = pinnedActivities.find((a) => a.id === highlightedActivityId)
-    if (match) setCenter(match.coordinates)
-  }, [highlightedActivityId, pinnedActivities])
+  const [prevHighlightedId, setPrevHighlightedId] = useState<string | null | undefined>(highlightedActivityId)
+  if (highlightedActivityId !== prevHighlightedId) {
+    setPrevHighlightedId(highlightedActivityId)
+    if (highlightedActivityId) {
+      const match = pinnedActivities.find((a) => a.id === highlightedActivityId)
+      if (match) setCenter(match.coordinates)
+    }
+  }
 
   const centerWorld = latLngToWorldPixel(center.lat, center.lng, zoom)
   const topLeftX = centerWorld.x - MAP_WIDTH / 2

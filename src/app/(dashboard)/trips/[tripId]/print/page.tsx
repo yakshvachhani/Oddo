@@ -60,19 +60,38 @@ export default function PrintTripPage() {
   const [userId, setUserId] = useState<string | null>(null)
   useEffect(() => {
     if (!tripId) return
-    setSaved(findOfflineTripForDevice(tripId))
-    fetch('/api/users/me').then((r) => (r.ok ? r.json() : null)).then((j) => setUserId(j?.data?.id ?? null)).catch(() => {})
+    let cancelled = false
+    void Promise.resolve().then(() => {
+      if (!cancelled) setSaved(findOfflineTripForDevice(tripId))
+    })
+    fetch('/api/users/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled) setUserId(j?.data?.id ?? null)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [tripId, live])
 
   const status = error instanceof LoadError ? error.status : undefined
   // The server told us this user can't see the trip any more: forget the copy
   useEffect(() => {
+    let cancelled = false
     if (status === 403 || status === 404) {
       removeOfflineTripForDevice(tripId)
-      setSaved(null)
+      void Promise.resolve().then(() => {
+        if (!cancelled) setSaved(null)
+      })
     } else if (status === 401) {
       void clearAllOffline()
-      setSaved(null)
+      void Promise.resolve().then(() => {
+        if (!cancelled) setSaved(null)
+      })
+    }
+    return () => {
+      cancelled = true
     }
   }, [status, tripId])
   const offline = Boolean(error) && status === undefined && saved !== null

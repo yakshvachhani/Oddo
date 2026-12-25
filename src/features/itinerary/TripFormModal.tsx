@@ -66,26 +66,26 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
   // The fields are filled in only when the form opens. A background refresh (someone else
   // saving) must never replace what the user is typing, and the version we send is the one
   // the form was opened on.
-  const tripRef = useRef(trip)
-  tripRef.current = trip
   const [base, setBase] = useState({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt })
+  const [wasOpen, setWasOpen] = useState(false)
 
-  useEffect(() => {
-    if (!isOpen) return
-    const t = tripRef.current
+  if (isOpen && !wasOpen) {
+    setWasOpen(true)
     setError(null)
     setConfirmMessage(null)
     setConflict(null)
-    setBase({ startDate: t.startDate, endDate: t.endDate, updatedAt: t.updatedAt })
-    setStartDate(t.startDate)
-    setEndDate(t.endDate)
-    setTitle(t.title)
-    setDescription(t.description ?? '')
-    setCoverImageUrl(t.coverImageUrl ?? '')
-    setCurrency(t.currency)
-    setTotalBudget(t.totalBudget ?? '')
-    setStatus(t.status)
-  }, [isOpen])
+    setBase({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt })
+    setStartDate(trip.startDate)
+    setEndDate(trip.endDate)
+    setTitle(trip.title)
+    setDescription(trip.description ?? '')
+    setCoverImageUrl(trip.coverImageUrl ?? '')
+    setCurrency(trip.currency)
+    setTotalBudget(trip.totalBudget ?? '')
+    setStatus(trip.status)
+  } else if (!isOpen && wasOpen) {
+    setWasOpen(false)
+  }
 
   if (!isOpen) return null
 

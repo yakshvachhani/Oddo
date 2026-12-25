@@ -11,7 +11,6 @@ import { prisma } from '@/lib/prisma'
 import { setSession, setAdminEnabled, fakeBucket } from './session'
 import { call, callForm, resetDatabase, seedTrip, seedPersonas, type TripFixture, type Persona, type TestSessionData } from './fixtures'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type Mod = Record<string, any>
 const R = {
   trip: () => import('@/app/api/trips/[tripId]/route'),

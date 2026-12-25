@@ -76,13 +76,21 @@ export function AIPlannerPanel({
   const storeName = `ai-plan:${tripId ?? 'new'}`
   const restoredFor = useRef<string | null>(null)
   useEffect(() => {
-    if (!userId || restoredFor.current === `${userId}:${storeName}`) return
-    restoredFor.current = `${userId}:${storeName}`
-    const saved = getUserLocal<SavedPlan>(userId, storeName)
-    if (saved?.plan?.days) {
-      setPlan(saved.plan)
-      setAddedIds(new Set(saved.addedIds ?? []))
-      setNotice(saved.notice ?? null)
+    const key = `${userId}:${storeName}`
+    if (!userId || restoredFor.current === key) return
+    let cancelled = false
+    void Promise.resolve().then(() => {
+      if (cancelled) return
+      restoredFor.current = key
+      const saved = getUserLocal<SavedPlan>(userId, storeName)
+      if (saved?.plan?.days) {
+        setPlan(saved.plan)
+        setAddedIds(new Set(saved.addedIds ?? []))
+        setNotice(saved.notice ?? null)
+      }
+    })
+    return () => {
+      cancelled = true
     }
   }, [userId, storeName])
   useEffect(() => {

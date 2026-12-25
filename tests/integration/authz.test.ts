@@ -12,7 +12,6 @@ import { prisma } from '@/lib/prisma'
 import { setSession, fakeBucket } from './session'
 import { call, resetDatabase, seedTrip, type TripFixture } from './fixtures'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyHandler = any
 type Mod = Record<string, AnyHandler>
 

@@ -9,7 +9,6 @@ import { prisma } from '@/lib/prisma'
 import { setSession } from './session'
 import { call, resetDatabase, seedTrip, seedPersonas, type TripFixture, type Persona, type TestSessionData } from './fixtures'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 let t: TripFixture
 let who: Record<Persona, TestSessionData>
 

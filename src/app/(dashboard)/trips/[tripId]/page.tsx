@@ -87,10 +87,12 @@ function TripDetailContent() {
 
   // Current tab mirrors the ?tab= search param (default: itinerary)
   const tabParam = searchParams?.get('tab')
+  const [prevTabParam, setPrevTabParam] = useState(tabParam)
   const [activeTab, setActiveTab] = useState<HubTab>(() => parseTab(tabParam))
-  useEffect(() => {
+  if (tabParam !== prevTabParam) {
+    setPrevTabParam(tabParam)
     setActiveTab(parseTab(tabParam))
-  }, [tabParam])
+  }
   const [highlightedPinId, setHighlightedPinId] = useState<string | null>(null)
 
   // Fetch Trip Details

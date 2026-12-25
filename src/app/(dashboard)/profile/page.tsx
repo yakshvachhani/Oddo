@@ -53,14 +53,14 @@ export default function ProfilePage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isDeletingAccount, setIsDeletingAccount] = useState(false)
 
-  useEffect(() => {
-    if (profile) {
-      setFullName(profile.fullName || '')
-      setBio(profile.bio || '')
-      setPreferredCurrency((profile.preferredCurrency as SupportedCurrency) || 'USD')
-      setAvatarUrl(profile.avatarUrl || '')
-    }
-  }, [profile])
+  const [syncedProfile, setSyncedProfile] = useState<typeof profile>(null)
+  if (profile && profile !== syncedProfile) {
+    setSyncedProfile(profile)
+    setFullName(profile.fullName || '')
+    setBio(profile.bio || '')
+    setPreferredCurrency((profile.preferredCurrency as SupportedCurrency) || 'USD')
+    setAvatarUrl(profile.avatarUrl || '')
+  }
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()

@@ -36,7 +36,9 @@ export function useTripChannel({ tripId, userId, enabled, onNudge }: Options) {
   const [visibleForLong, setVisibleForLong] = useState(true)
 
   const onNudgeRef = useRef(onNudge)
-  onNudgeRef.current = onNudge
+  useEffect(() => {
+    onNudgeRef.current = onNudge
+  })
   const channelRef = useRef<RealtimeChannel | null>(null)
   const editingRef = useRef<string | null>(null)
 
@@ -57,13 +59,12 @@ export function useTripChannel({ tripId, userId, enabled, onNudge }: Options) {
     }
   }, [])
 
+  const isReady = Boolean(tripId && userId && enabled && visibleForLong)
+  const effectiveStatus: ChannelStatus = isReady ? status : 'paused'
+
   useEffect(() => {
-    if (!tripId || !userId || !enabled || !visibleForLong) {
-      setStatus('paused')
-      return
-    }
+    if (!isReady || !userId) return
     let cancelled = false
-    setStatus('connecting')
     const supabase = createSupabaseBrowserClient()
     const channel = supabase.channel(`trip:${tripId}`, {
       config: { private: true, broadcast: { self: false }, presence: { key: crypto.randomUUID() } },
@@ -81,6 +82,9 @@ export function useTripChannel({ tripId, userId, enabled, onNudge }: Options) {
 
     void (async () => {
       try {
+        await Promise.resolve()
+        if (cancelled) return
+        setStatus('connecting')
         await supabase.realtime.setAuth() // private channels need the signed-in user's token
         if (cancelled) return
         channel.subscribe(async (s) => {
@@ -104,27 +108,27 @@ export function useTripChannel({ tripId, userId, enabled, onNudge }: Options) {
       void supabase.removeChannel(channel)
       setPayloads([])
     }
-  }, [tripId, userId, enabled, visibleForLong])
+  }, [isReady, tripId, userId])
 
   // Realtime unavailable: fall back to refreshing every 30 s while the tab is visible
   useEffect(() => {
-    if (status === 'live' || !enabled) return
+    if (effectiveStatus === 'live' || !enabled) return
     const id = setInterval(() => {
       if (!document.hidden) onNudgeRef.current('all')
     }, POLL_MS)
     return () => clearInterval(id)
-  }, [status, enabled])
+  }, [effectiveStatus, enabled])
 
   /** Tell others which item I'm editing (informational only; it never blocks saving). */
   const setEditing = useCallback(
     (itemId: string | null) => {
       editingRef.current = itemId
-      if (userId && channelRef.current && status === 'live') {
+      if (userId && channelRef.current && effectiveStatus === 'live') {
         void channelRef.current.track({ userId, editing: itemId } satisfies PresencePayload)
       }
     },
-    [userId, status]
+    [userId, effectiveStatus]
   )
 
-  return { status, payloads, setEditing }
+  return { status: effectiveStatus, payloads, setEditing }
 }

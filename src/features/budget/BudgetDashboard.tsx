@@ -58,12 +58,14 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
 
   // Default the form once the roster loads (and when members change)
   const memberKey = activeMembers.map((m) => m.email).join('|');
-  useEffect(() => {
+  const defaultsKey = `${memberKey}::${tripCurrency}`;
+  const [prevDefaultsKey, setPrevDefaultsKey] = useState('');
+  if (defaultsKey !== prevDefaultsKey) {
+    setPrevDefaultsKey(defaultsKey);
     setCurrency(tripCurrency);
     setPaidBy((prev) => (activeMembers.some((m) => m.email === prev) ? prev : activeMembers[0]?.email ?? ''));
     setParticipants(activeMembers.map((m) => m.email));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [memberKey, tripCurrency]);
+  }
 
   const nameOf = (email: string) => members.find((m) => m.email === email)?.name ?? email;
 

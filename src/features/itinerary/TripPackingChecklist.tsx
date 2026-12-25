@@ -33,9 +33,19 @@ export function TripPackingChecklist({ tripId, readOnly = false }: { tripId: str
 
   const userId = useUserId()
   useEffect(() => {
-    if (!userId) return setSavedTemplates([])
-    const stored = getUserLocal<PackingListTemplate[]>(userId, TEMPLATES_NAME, { maxAgeMs: null })
-    setSavedTemplates(Array.isArray(stored) ? stored : [])
+    let cancelled = false
+    void Promise.resolve().then(() => {
+      if (cancelled) return
+      if (!userId) {
+        setSavedTemplates([])
+        return
+      }
+      const stored = getUserLocal<PackingListTemplate[]>(userId, TEMPLATES_NAME, { maxAgeMs: null })
+      setSavedTemplates(Array.isArray(stored) ? stored : [])
+    })
+    return () => {
+      cancelled = true
+    }
   }, [userId])
   const storeSavedTemplates = (templates: PackingListTemplate[]) => {
     if (userId) setUserLocal(userId, TEMPLATES_NAME, templates)
