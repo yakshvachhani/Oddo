@@ -76,12 +76,12 @@ describe('/admin page', () => {
 
   it.each(['owner', 'viewer', 'outsider'] as const)('is a 404 for non-admin %s', async (p) => {
     setSession(who[p])
-    await expect(page()).rejects.toMatchObject({ digest: expect.stringContaining('NEXT_NOT_FOUND') })
+    await expect(page()).rejects.toMatchObject({ digest: expect.stringMatching(/NEXT_HTTP_ERROR_FALLBACK;404/) })
   })
 
   it('is a 404 when signed out', async () => {
     setSession(null)
-    await expect(page()).rejects.toMatchObject({ digest: expect.stringContaining('NEXT_NOT_FOUND') })
+    await expect(page()).rejects.toMatchObject({ digest: expect.stringMatching(/NEXT_HTTP_ERROR_FALLBACK;404/) })
   })
 })
 

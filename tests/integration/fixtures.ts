@@ -157,11 +157,11 @@ export async function callForm(
     else form.append(key, value)
   }
   const req = new NextRequest('http://localhost/api/photos/upload', { method: 'POST', body: form })
-  const res = await handler(req, { params: {} })
+  const res = await handler(req, { params: Promise.resolve({}) })
   return { status: res.status, json: await res.json() }
 }
 
-type Handler = (req: NextRequest, ctx?: { params?: unknown }) => Promise<Response>
+type Handler = (req: NextRequest, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>
 
 export async function call(
   handler: Handler,
@@ -172,7 +172,7 @@ export async function call(
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     headers: { 'Content-Type': 'application/json' },
   })
-  const res = await handler(req, { params: opts.params ?? {} })
+  const res = await handler(req, { params: Promise.resolve(opts.params ?? {}) })
   const json = res.status === 204 ? null : await res.json()
   return { status: res.status, json, headers: res.headers }
 }

@@ -157,17 +157,18 @@ export async function requireAdmin(
  *     return apiSuccess(data)
  *   })
  */
-export function withErrorHandler<T = any>(
+export function withErrorHandler<T = Record<string, string>>(
   handler: (request: NextRequest, context: { params: T }) => Promise<NextResponse>
 ) {
   return async (
     request: NextRequest,
-    context?: { params?: T }
+    context: { params: Promise<T> }
   ): Promise<NextResponse> => {
     try {
-      const response = await handler(request, (context ?? { params: {} as T }) as { params: T })
+      const resolvedParams = (context?.params ? await context.params : {}) as T
+      const response = await handler(request, { params: resolvedParams })
       // Tell other members' open pages that something changed (contentless, best effort)
-      const tripId = (context?.params as { tripId?: unknown } | undefined)?.tripId
+      const tripId = (resolvedParams as { tripId?: unknown } | undefined)?.tripId
       if (typeof tripId === 'string' && response.status < 400) {
         const scope = scopeForPath(new URL(request.url).pathname, request.method)
         if (scope) notifyTripChanged(tripId, scope)
