@@ -3,7 +3,8 @@
 // ============================================================
 // TripPackingChecklist — connects PackingChecklist to
 // /api/trips/[tripId]/packing. Items are persisted per trip;
-// user-saved templates are a per-browser convenience (localStorage).
+// user-saved templates are a per-browser convenience (localStorage), keyed by
+// user id and deleted on logout and when another user signs in.
 // ============================================================
 
 import React, { useEffect, useMemo, useState } from 'react'
@@ -12,28 +13,12 @@ import type { TripPackingItem } from '@/types'
 import type { PackingCategory, PackingList, PackingListTemplate } from '@/types/trip'
 import { apiClient } from '@/lib/api/client'
 import { Spinner } from '@/components/ui/Spinner'
+import { useUserId } from '@/hooks/useUserId'
+import { getUserLocal, setUserLocal } from '@/lib/offline/userLocal'
 import { PackingChecklist } from './PackingChecklist'
 import { DEFAULT_PACKING_TEMPLATES, PACKING_CATEGORIES, createId } from './itineraryUtils'
 
-const TEMPLATE_STORAGE_KEY = 'packing_templates_v1'
-
-function loadSavedTemplates(): PackingListTemplate[] {
-  try {
-    const raw = localStorage.getItem(TEMPLATE_STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function storeSavedTemplates(templates: PackingListTemplate[]) {
-  try {
-    localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(templates))
-  } catch {
-    // storage unavailable (private mode etc.) — templates just won't persist
-  }
-}
+const TEMPLATES_NAME = 'packing-templates'
 
 const toCategory = (value: string): PackingCategory =>
   (PACKING_CATEGORIES as string[]).includes(value) ? (value as PackingCategory) : 'OTHER'
@@ -46,7 +31,15 @@ export function TripPackingChecklist({ tripId, readOnly = false }: { tripId: str
   const [savedTemplates, setSavedTemplates] = useState<PackingListTemplate[]>([])
   const [actionError, setActionError] = useState<string | null>(null)
 
-  useEffect(() => setSavedTemplates(loadSavedTemplates()), [])
+  const userId = useUserId()
+  useEffect(() => {
+    if (!userId) return setSavedTemplates([])
+    const stored = getUserLocal<PackingListTemplate[]>(userId, TEMPLATES_NAME, { maxAgeMs: null })
+    setSavedTemplates(Array.isArray(stored) ? stored : [])
+  }, [userId])
+  const storeSavedTemplates = (templates: PackingListTemplate[]) => {
+    if (userId) setUserLocal(userId, TEMPLATES_NAME, templates)
+  }
 
   const items = useMemo(() => data?.items ?? [], [data])
   const packingList: PackingList = useMemo(

@@ -4,7 +4,7 @@
 // AIPlannerPanel — Module C: AI Travel Assistant
 // ============================================================
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   Sparkles,
   Check,
@@ -22,6 +22,15 @@ import type {
   TravelStyle,
 } from '@/types/trip'
 import { apiClient } from '@/lib/api/client'
+import { useUserId } from '@/hooks/useUserId'
+import { getUserLocal, setUserLocal } from '@/lib/offline/userLocal'
+
+/** What survives a refresh: the generated plan and which suggestions were already added. */
+interface SavedPlan {
+  plan: AIPlannerResponse
+  addedIds: string[]
+  notice: string | null
+}
 
 interface AIPlannerPanelProps {
   defaultDestinations: string[]
@@ -61,6 +70,26 @@ export function AIPlannerPanel({
   const [isApplying, setIsApplying] = useState(false)
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set())
   const [addingId, setAddingId] = useState<string | null>(null)
+
+  // Keep the plan across refreshes, for this user and this trip only (7 days, wiped on logout)
+  const userId = useUserId()
+  const storeName = `ai-plan:${tripId ?? 'new'}`
+  const restoredFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!userId || restoredFor.current === `${userId}:${storeName}`) return
+    restoredFor.current = `${userId}:${storeName}`
+    const saved = getUserLocal<SavedPlan>(userId, storeName)
+    if (saved?.plan?.days) {
+      setPlan(saved.plan)
+      setAddedIds(new Set(saved.addedIds ?? []))
+      setNotice(saved.notice ?? null)
+    }
+  }, [userId, storeName])
+  useEffect(() => {
+    // Only write once the restore above has run, so an empty state never overwrites a saved plan
+    if (!userId || !plan || restoredFor.current !== `${userId}:${storeName}`) return
+    setUserLocal<SavedPlan>(userId, storeName, { plan, addedIds: Array.from(addedIds), notice })
+  }, [userId, storeName, plan, addedIds, notice])
 
   const handleGenerate = async (e?: React.FormEvent) => {
     e?.preventDefault()

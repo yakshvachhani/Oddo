@@ -10,6 +10,7 @@
 // ============================================================
 
 import type { PrintableTrip } from '@/app/api/trips/[tripId]/print/route'
+import { pruneUserLocal } from '@/lib/offline/userLocal'
 
 export const OFFLINE_PREFIX = 'gt_offline:v1:'
 /** The old "Save Offline" button stored full bookings and documents here, never cleared. */
@@ -96,10 +97,10 @@ export function listOfflineTrips(userId: string, now = Date.now(), storage: Stor
   return out
 }
 
-/** Remove everything saved by anyone else, expired copies, and the legacy cache. Returns how many entries were removed. */
+/** Remove everything saved by anyone else, expired copies, the legacy cache, and other users' local data. Returns how many entries were removed. */
 export function pruneOffline(currentUserId: string | null, now = Date.now(), storage: StorageLike | null = browserStorage()): number {
   if (!storage) return 0
-  let removed = 0
+  let removed = pruneUserLocal(currentUserId, storage) // packing templates, saved AI plan, ...
   for (const k of keys(storage)) {
     const legacy = LEGACY_PREFIXES.some((p) => k.startsWith(p))
     if (!legacy && !k.startsWith(OFFLINE_PREFIX)) continue
