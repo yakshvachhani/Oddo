@@ -47,6 +47,13 @@ export const INVITE_RESPONSE_LIMIT: RateLimitRule = {
   label: 'invite lookups',
 }
 
+export const BOOKING_PARSE_LIMIT: RateLimitRule = {
+  name: 'booking-parse',
+  limit: 30,
+  windowSeconds: 60 * 60,
+  label: 'confirmation imports',
+}
+
 export function formatWait(seconds: number): string {
   if (seconds < 60) return `${seconds} second${seconds === 1 ? '' : 's'}`
   const minutes = Math.ceil(seconds / 60)

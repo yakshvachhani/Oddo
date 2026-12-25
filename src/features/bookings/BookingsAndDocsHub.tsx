@@ -18,6 +18,7 @@ import type {
 import { apiClient } from '@/lib/api/client';
 import { downloadTextFile, generateIcsCalendar } from '@/services/exportService';
 import { Spinner } from '@/components/ui/Spinner';
+import type { ParsedConfirmation } from '@/lib/bookings/parseConfirmation';
 
 interface BookingsAndDocsHubProps {
   trip: Pick<Trip, 'id' | 'title'>;
@@ -72,8 +73,12 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
   const [bProvider, setBProvider] = useState('');
   const [bConfirm, setBConfirm] = useState('');
   const [bStart, setBStart] = useState('');
+  const [bEnd, setBEnd] = useState('');
   const [bLocation, setBLocation] = useState('');
   const [rawImportText, setRawImportText] = useState('');
+  const [isParsing, setIsParsing] = useState(false);
+  /** Set after Auto-Fill: what was found, shown above the (editable) form until it is saved or cancelled */
+  const [importPreview, setImportPreview] = useState<ParsedConfirmation['found'] | null>(null);
 
   // Document form
   const [docType, setDocType] = useState<DocumentCategory>('PASSPORT');
@@ -117,15 +122,33 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
     }
   };
 
-  const handleParseConfirmation = () => {
-    if (!rawImportText.trim()) return;
-    const pnrMatch = rawImportText.match(/(?:PNR|Confirmation|Ref)[:\s#]*([A-Z0-9]{5,10})/i);
-    if (pnrMatch) setBConfirm(pnrMatch[1].toUpperCase());
-    if (!bTitle) {
-      const firstLine = rawImportText.split('\n')[0]?.trim().slice(0, 50);
-      if (firstLine) setBTitle(firstLine);
+  // Auto-Fill: the server reads the pasted text (rate limited, nothing stored or logged),
+  // and the result only fills the form below. Nothing is saved until the user presses Save.
+  const handleParseConfirmation = async () => {
+    const text = rawImportText.trim();
+    if (!text) return;
+    setError(null);
+    setIsParsing(true);
+    try {
+      const { parsed } = await apiClient<{ parsed: ParsedConfirmation }>(`${bookingsUrl}/parse`, {
+        method: 'POST',
+        body: JSON.stringify({ text }),
+      });
+      setEditingId(null);
+      setBType(parsed.type);
+      setBTitle(parsed.title ?? '');
+      setBProvider(parsed.provider ?? '');
+      setBConfirm(parsed.confirmationNumber ?? '');
+      setBStart(parsed.startDateTime ?? '');
+      setBEnd(parsed.endDateTime ?? '');
+      setBLocation(parsed.location ?? '');
+      setImportPreview(parsed.found);
+      setRawImportText(''); // the pasted email is not kept in the page either
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not read that text.');
+    } finally {
+      setIsParsing(false);
     }
-    setRawImportText('');
   };
 
   const resetBookingForm = () => {
@@ -135,7 +158,9 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
     setBProvider('');
     setBConfirm('');
     setBStart('');
+    setBEnd('');
     setBLocation('');
+    setImportPreview(null);
   };
 
   const startEditing = (b: TripBooking) => {
@@ -145,6 +170,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
     setBProvider(b.provider ?? '');
     setBConfirm(b.confirmationNumber ?? '');
     setBStart(toLocalInput(b.startDateTime));
+    setBEnd(b.endDateTime ? toLocalInput(b.endDateTime) : '');
+    setImportPreview(null);
     setBLocation(b.location ?? '');
   };
 
@@ -157,6 +184,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
       provider: bProvider.trim() || undefined,
       confirmationNumber: bConfirm.trim() || undefined,
       startDateTime: bStart,
+      endDateTime: bEnd || undefined,
       location: bLocation.trim() || undefined,
     };
     run(async () => {
@@ -258,6 +286,9 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
         <h3 className="mb-2 text-sm font-semibold text-[#14243A]">
           Quick Import from Confirmation Email / Text
         </h3>
+        <p className="mb-2 text-[11px] text-[#77808C]">
+          Paste the email text. We suggest the details; you check them and press Save. The pasted text is not saved.
+        </p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <textarea
             rows={2}
@@ -269,9 +300,10 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
           <button
             type="button"
             onClick={handleParseConfirmation}
-            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B]"
+            disabled={isParsing || !rawImportText.trim()}
+            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
           >
-            Auto-Fill
+            {isParsing ? 'Reading…' : 'Auto-Fill'}
           </button>
         </div>
       </div>
@@ -284,6 +316,15 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
         <h3 className="mb-3 text-base font-semibold text-[#14243A]">
           {editingId ? 'Edit Reservation' : 'Add Reservation'}
         </h3>
+        {importPreview && (
+          <div role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            Imported from your pasted text. These are guesses: check every field, then press Save Booking.
+            {importPreview.length === 0
+              ? ' Nothing could be read, so fill the form in by hand.'
+              : ` Found: ${importPreview.join(', ')}.`}
+            {!importPreview.includes('startDateTime') && ' The start date and time still need filling in.'}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <select
             value={bType}
@@ -325,6 +366,16 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
             onChange={(e) => setBStart(e.target.value)}
             className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
             required
+            aria-label="Start date and time"
+            title="Start"
+          />
+          <input
+            type="datetime-local"
+            aria-label="End date and time (optional)"
+            title="End (optional)"
+            value={bEnd}
+            onChange={(e) => setBEnd(e.target.value)}
+            className="rounded-lg border border-[#EAE5DA] px-3 py-2 text-sm"
           />
           <input
             type="text"
