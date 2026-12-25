@@ -112,6 +112,7 @@ model Trip {
   roadTrips     RoadTripRoute[]
   placePhotos   PlacePhoto[]
 
+  @@index([userId])
   @@map("trips")
 }
 
@@ -164,6 +165,7 @@ model ItineraryItem {
 
   budgetItem BudgetItem?
 
+  @@index([dayId])
   @@map("itinerary_items")
 }
 
@@ -189,6 +191,7 @@ model BudgetItem {
 
   splits            ExpenseSplit[]
 
+  @@index([tripId])
   @@map("budget_items")
 }
 
@@ -204,6 +207,7 @@ model TripShare {
   createdAt  DateTime  @default(now()) @map("created_at")
   expiresAt  DateTime? @map("expires_at")
 
+  @@index([tripId])
   @@map("trip_shares")
 }
 
@@ -261,6 +265,7 @@ model ExpenseSplit {
   isSettled    Boolean    @default(false) @map("is_settled")
   createdAt    DateTime   @default(now()) @map("created_at")
 
+  @@index([budgetItemId])
   @@map("expense_splits")
 }
 
@@ -278,6 +283,7 @@ model TravelNote {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([userId])
+  @@index([tripId, userId])
   @@map("travel_notes")
 }
 
@@ -377,6 +383,7 @@ model PlaceReview {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([placeName])
+  @@index([userId])
   @@map("place_reviews")
 }
 
