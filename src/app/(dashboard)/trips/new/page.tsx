@@ -190,8 +190,7 @@ export default function CreateTripPage() {
               className="w-full rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="DRAFT">Draft</option>
-              <option value="PLANNED">Planned</option>
-              <option value="ONGOING">Ongoing</option>
+              <option value="PLANNED">Planned (then Ongoing and Completed by date)</option>
             </select>
           </div>
         </div>

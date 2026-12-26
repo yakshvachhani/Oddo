@@ -12,6 +12,7 @@ import { CheckCircle2, Circle, Trash2, Users } from 'lucide-react';
 import type { BudgetCategory, GroupExpense, GroupExpensesResponse } from '@/types';
 import type { SplitType } from '@/types/trip';
 import { apiClient } from '@/lib/api/client';
+import { optimisticToggle } from '@/lib/utils/optimistic';
 import { convertCurrency, formatCurrency, SUPPORTED_CURRENCIES } from '@/services/currencyService';
 import { Spinner } from '@/components/ui/Spinner';
 import { buildExpenseSplits, calculateSimplifiedDebts, validateSplitInput } from './debtCalculator';
@@ -56,6 +57,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
   const [customValues, setCustomValues] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [settleError, setSettleError] = useState<string | null>(null);
 
   // Default the form once the roster loads (and when members change)
   const memberKey = activeMembers.map((m) => m.email).join('|');
@@ -144,25 +146,21 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
   };
 
   const toggleSettled = async (splitId: string, isSettled: boolean) => {
-    // Optimistic update; revalidate afterwards either way
-    await mutate(
-      (prev) =>
-        prev && {
-          ...prev,
-          expenses: prev.expenses.map((exp) => ({
-            ...exp,
-            splits: exp.splits.map((s) => (s.id === splitId ? { ...s, isSettled } : s)),
-          })),
-        },
-      { revalidate: false }
-    );
+    setSettleError(null);
+    const setSettled = (value: boolean) => (prev: GroupExpensesResponse): GroupExpensesResponse => ({
+      ...prev,
+      expenses: prev.expenses.map((exp) => ({
+        ...exp,
+        splits: exp.splits.map((s) => (s.id === splitId ? { ...s, isSettled: value } : s)),
+      })),
+    });
     try {
-      await apiClient(`${expensesUrl}/splits/${splitId}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isSettled }),
-      });
-    } finally {
-      await mutate();
+      await optimisticToggle<GroupExpensesResponse>(mutate, setSettled(isSettled), setSettled(!isSettled), () =>
+        apiClient(`${expensesUrl}/splits/${splitId}`, { method: 'PATCH', body: JSON.stringify({ isSettled }) })
+      );
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'Please try again.';
+      setSettleError(`Not saved, so the change was undone. ${reason}`);
     }
   };
 
@@ -376,6 +374,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
         {/* Expense list */}
         <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
           <h3 className="mb-3 text-base font-semibold text-[#14243A]">Shared Expenses</h3>
+          {settleError && <p role="alert" className="text-sm text-red-600 break-words">{settleError}</p>}
           {expenses.length === 0 ? (
             <p className="text-sm text-muted">No shared expenses logged yet.</p>
           ) : (

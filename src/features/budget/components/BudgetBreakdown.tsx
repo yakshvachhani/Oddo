@@ -66,6 +66,15 @@ export function BudgetBreakdown({
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL')
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PAID' | 'UNPAID'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+  const [paidError, setPaidError] = useState<string | null>(null)
+
+  const handleTogglePaid = (item: BudgetItem) => {
+    setPaidError(null)
+    onTogglePaidStatus?.(item).catch((err: unknown) => {
+      const reason = err instanceof Error ? err.message : 'Please try again.'
+      setPaidError(`"${item.label}" was not saved, so the change was undone. ${reason}`)
+    })
+  }
 
   // Filter items
   const filteredItems = summary.items.filter((item) => {
@@ -185,6 +194,12 @@ export function BudgetBreakdown({
           </div>
         </div>
 
+        {paidError && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 break-words">
+            {paidError}
+          </p>
+        )}
+
         {/* Expenses List */}
         {filteredItems.length === 0 ? (
           <div className="py-12 text-center rounded-xl border border-dashed border-[#EAE5DA] bg-[#F8F6F1]/50 space-y-2">
@@ -254,7 +269,7 @@ export function BudgetBreakdown({
                       <td data-label="Status" className="py-3 px-3 text-center">
                         <button
                           type="button"
-                          onClick={() => onTogglePaidStatus?.(item)}
+                          onClick={() => handleTogglePaid(item)}
                           disabled={readOnly}
                           className={`
                             inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all justify-center

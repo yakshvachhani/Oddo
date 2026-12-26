@@ -173,7 +173,7 @@ export default function MyTripsPage() {
               >
                 <div className="p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tripStatus={trip.status}>{trip.status}</Badge>
+                    <Badge tripStatus={trip.status} />
                     <span className="text-xs font-semibold text-muted">
                       {duration} Days
                     </span>

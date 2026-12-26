@@ -112,27 +112,4 @@ export function formatDuration(minutes: number | null): string {
   return `${h}h ${m}m`
 }
 
-/**
- * Computes the computed TripStatus based on current date vs trip dates.
- * Overrides DB-stored status for display purposes.
- */
-export function computeTripStatus(
-  startDate: string,
-  endDate: string,
-  storedStatus: string
-): string {
-  if (storedStatus === 'CANCELLED' || storedStatus === 'DRAFT') {
-    return storedStatus
-  }
-  const now = new Date()
-  const start = parseISO(startDate)
-  const end = parseISO(endDate)
-
-  if (isAfter(now, end)) return 'COMPLETED'
-  if (isSameDay(now, start) || (isAfter(now, start) && isBefore(now, end))) {
-    return 'ONGOING'
-  }
-  return storedStatus
-}
-
 export { isAfter, isBefore, isSameDay, parseISO, isValid, format, addDays }

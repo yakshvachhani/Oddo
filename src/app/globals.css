@@ -181,3 +181,23 @@ body {
     content: none;
   }
 }
+
+/* Public share page on paper or as a PDF: plain black on white. It prints only
+   what the page shows; the buttons and sign-up panels are left out. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  .share-page,
+  .share-page * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .share-page {
+    background: #fff !important;
+  }
+}

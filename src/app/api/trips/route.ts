@@ -10,11 +10,13 @@ import {
   requireAuth,
   withErrorHandler,
   apiSuccess,
+  ApiError,
 } from '@/lib/auth/helpers'
 import { accessibleTripsWhere, type TripRole } from '@/lib/auth/tripAccess'
 import { parseBody } from '@/lib/validation/parseBody'
 import { createTripSchema } from '@/lib/validation/trip.schema'
 import { dayNumberToDate, tripDurationDays } from '@/lib/utils/date'
+import { ZONE_DAYS, effectiveStatus, storedStatusesFor } from '@/lib/trips/status'
 import type { Trip } from '@/types'
 
 function serializeTrip(trip: {
@@ -30,6 +32,7 @@ function serializeTrip(trip: {
   currency: string
   createdAt: Date
   updatedAt: Date
+  itineraryDays?: Array<{ city: { timezone: string | null } | null }>
 }, myRole?: TripRole): Trip {
   return {
     ...(myRole ? { myRole } : {}),
@@ -38,7 +41,7 @@ function serializeTrip(trip: {
     title: trip.title,
     description: trip.description,
     coverImageUrl: trip.coverImageUrl,
-    status: trip.status as Trip['status'],
+    status: effectiveStatus(trip),
     startDate: trip.startDate.toISOString().split('T')[0],
     endDate: trip.endDate.toISOString().split('T')[0],
     totalBudget: trip.totalBudget ? trip.totalBudget.toString() : null,
@@ -48,29 +51,58 @@ function serializeTrip(trip: {
   }
 }
 
+/** 20 when not given, never more than 50. */
+function parseLimit(raw: string | null): number {
+  if (raw === null) return 20
+  if (!/^\d+$/.test(raw) || Number(raw) < 1) throw new ApiError(400, 'limit must be a whole number from 1 to 50.')
+  return Math.min(Number(raw), 50)
+}
+
 export const GET = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
 
   const { searchParams } = new URL(request.url)
   const status = searchParams.get('status') ?? undefined
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 50)
+  const limit = parseLimit(searchParams.get('limit'))
   const cursor = searchParams.get('cursor') ?? undefined
 
   // Trips I own plus trips where I'm an accepted member
-  const where = {
-    ...accessibleTripsWhere(userId),
-    ...(status ? { status } : {}),
+  const mine = accessibleTripsWhere(userId)
+  const orderBy = [{ createdAt: 'desc' as const }, { id: 'asc' as const }]
+  const include = {
+    members: { where: { userId, status: 'ACCEPTED' }, select: { role: true }, take: 1 },
+    itineraryDays: ZONE_DAYS,
+  }
+
+  // The shown status depends on today's date, so a status filter is applied
+  // here rather than in the database, before the page is cut
+  let matching: string[] | null = null
+  if (status) {
+    const candidates = await prisma.trip.findMany({
+      where: { ...mine, status: { in: storedStatusesFor(status) } },
+      orderBy,
+      select: { id: true, status: true, startDate: true, endDate: true, itineraryDays: ZONE_DAYS },
+    })
+    matching = candidates.filter((t) => effectiveStatus(t) === status).map((t) => t.id)
+  }
+
+  let pageIds: string[] = []
+  if (matching) {
+    const from = cursor ? matching.indexOf(cursor) + 1 : 0
+    if (!cursor || from > 0) pageIds = matching.slice(from, from + limit + 1)
   }
 
   const [trips, total] = await Promise.all([
-    prisma.trip.findMany({
-      where,
-      take: limit + 1,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: 'desc' },
-      include: { members: { where: { userId, status: 'ACCEPTED' }, select: { role: true }, take: 1 } },
-    }),
-    prisma.trip.count({ where }),
+    matching
+      ? prisma.trip.findMany({ where: { id: { in: pageIds } }, orderBy, include })
+      : prisma.trip.findMany({
+          where: mine,
+          take: limit + 1,
+          ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+          orderBy,
+          include,
+        }),
+    matching ? matching.length : prisma.trip.count({ where: mine }),
   ])
 
   const hasMore = trips.length > limit

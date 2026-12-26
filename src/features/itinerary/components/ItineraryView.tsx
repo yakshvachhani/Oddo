@@ -56,7 +56,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
   return (
     <div className="space-y-6">
       {/* View Toolbar */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-xl border border-[#EAE5DA]/80 shadow-sm">
+      <div className="print:hidden flex items-center justify-between bg-white p-4 rounded-xl border border-[#EAE5DA]/80 shadow-sm">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-[#252A31]">
             {days.length} Days Schedule
@@ -93,7 +93,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
           return (
             <div
               key={day.id}
-              className="rounded-2xl border border-[#EAE5DA]/80 bg-white shadow-sm overflow-hidden"
+              className="rounded-2xl border border-[#EAE5DA]/80 bg-white shadow-sm overflow-hidden print:overflow-visible"
             >
               {/* Day Header */}
               <div
@@ -132,8 +132,8 @@ export function ItineraryView({ days }: ItineraryViewProps) {
               </div>
 
               {/* Day Activities */}
-              {isExpanded && (
-                <div className="p-4 sm:p-6 space-y-4">
+              {/* A collapsed day is hidden on screen but still printed */}
+                <div className={`p-4 sm:p-6 space-y-4 ${isExpanded ? '' : 'hidden print:block'}`}>
                   {day.items.length === 0 ? (
                     <p className="text-sm text-muted italic text-center py-6">
                       No activities planned for this day.
@@ -149,7 +149,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                         return (
                           <div
                             key={item.id}
-                            className={`p-4 rounded-xl border border-[#EAE5DA]/80 bg-white shadow-xs border-l-4 ${gradientClass}`}
+                            className={`p-4 rounded-xl border border-[#EAE5DA]/80 bg-white shadow-xs border-l-4 print:break-inside-avoid ${gradientClass}`}
                           >
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <Badge activityCategory={item.category as ActivityCategory}>
@@ -192,7 +192,6 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                     </div>
                   )}
                 </div>
-              )}
             </div>
           )
         })}

@@ -13,18 +13,20 @@ import { parseBody } from '@/lib/validation/parseBody'
 import { updateTripSchema } from '@/lib/validation/trip.schema'
 import { assertValidTripRange, syncItineraryDays } from '@/lib/trips/tripDates'
 import { editConflict, versionGuard } from '@/lib/trips/concurrency'
+import { ZONE_DAYS, effectiveStatus } from '@/lib/trips/status'
 import type { Trip } from '@/types'
 
 function serializeTrip(trip: {
   id: string; userId: string; title: string; description: string | null
   coverImageUrl: string | null; status: string; startDate: Date; endDate: Date
   totalBudget: object | null; currency: string; createdAt: Date; updatedAt: Date
+  itineraryDays?: Array<{ city: { timezone: string | null } | null }>
 }, myRole?: TripRole): Trip {
   return {
     ...(myRole ? { myRole } : {}),
     id: trip.id, userId: trip.userId, title: trip.title,
     description: trip.description, coverImageUrl: trip.coverImageUrl,
-    status: trip.status as Trip['status'],
+    status: effectiveStatus(trip),
     startDate: trip.startDate.toISOString().split('T')[0],
     endDate: trip.endDate.toISOString().split('T')[0],
     totalBudget: trip.totalBudget ? trip.totalBudget.toString() : null,
@@ -37,7 +39,7 @@ function serializeTrip(trip: {
 export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
     const { role } = await requireTripAccess(request, params.tripId, 'view')
-    const trip = await prisma.trip.findUnique({ where: { id: params.tripId } })
+    const trip = await prisma.trip.findUnique({ where: { id: params.tripId }, include: { itineraryDays: ZONE_DAYS } })
     if (!trip) throw new ApiError(404, 'Trip not found.')
     return apiSuccess(serializeTrip(trip, role))
   }
@@ -110,7 +112,7 @@ export const PATCH = withErrorHandler(
           confirmRemoveDays: confirmRemoveDays === true,
         })
       }
-      return tx.trip.findUniqueOrThrow({ where: { id: params.tripId } })
+      return tx.trip.findUniqueOrThrow({ where: { id: params.tripId }, include: { itineraryDays: ZONE_DAYS } })
     })
     return apiSuccess(serializeTrip(trip, role))
   }

@@ -12,6 +12,7 @@ import useSWR from 'swr'
 import type { TripPackingItem } from '@/types'
 import type { PackingCategory, PackingList, PackingListTemplate } from '@/types/trip'
 import { apiClient } from '@/lib/api/client'
+import { optimisticToggle } from '@/lib/utils/optimistic'
 import { Spinner } from '@/components/ui/Spinner'
 import { useUserId } from '@/hooks/useUserId'
 import { getUserLocal, setUserLocal } from '@/lib/offline/userLocal'
@@ -83,15 +84,16 @@ export function TripPackingChecklist({ tripId, readOnly = false }: { tripId: str
   const handleToggle = (itemId: string) => {
     const item = items.find((i) => i.id === itemId)
     if (!item) return
-    // Optimistic toggle so the checkbox responds instantly
-    mutate(
-      (prev) =>
-        prev && { items: prev.items.map((i) => (i.id === itemId ? { ...i, isPacked: !i.isPacked } : i)) },
-      { revalidate: false }
-    )
-    run(() =>
+    const setPacked = (isPacked: boolean) => (prev: { items: TripPackingItem[] }) => ({
+      items: prev.items.map((i) => (i.id === itemId ? { ...i, isPacked } : i)),
+    })
+    setActionError(null)
+    optimisticToggle(mutate, setPacked(!item.isPacked), setPacked(item.isPacked), () =>
       apiClient(`${url}/${itemId}`, { method: 'PATCH', body: JSON.stringify({ isPacked: !item.isPacked }) })
-    )
+    ).catch((err: unknown) => {
+      const reason = err instanceof Error ? err.message : 'Please try again.'
+      setActionError(`"${item.name}" was not saved, so the change was undone. ${reason}`)
+    })
   }
 
   const handleSaveTemplate = (name: string, description?: string) => {

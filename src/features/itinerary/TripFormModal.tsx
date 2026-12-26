@@ -22,7 +22,8 @@ export type TripFormInput = {
   coverImageUrl: string | null
   currency: string
   totalBudget: number | null
-  status: TripStatus
+  /** Only sent when changed, so a status that follows the dates keeps following them */
+  status?: TripStatus
   /** Only sent when changed */
   startDate?: string
   endDate?: string
@@ -43,11 +44,13 @@ interface TripFormModalProps {
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD']
 const STATUSES: Array<{ value: TripStatus; label: string }> = [
   { value: 'DRAFT', label: 'Draft' },
-  { value: 'PLANNED', label: 'Planned' },
-  { value: 'ONGOING', label: 'Ongoing' },
+  { value: 'PLANNED', label: 'Planned / Ongoing (follows the dates)' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
+
+/** "Ongoing" is not a choice of its own: it follows from the dates. */
+const formStatus = (status: TripStatus): TripStatus => (status === 'ONGOING' ? 'PLANNED' : status)
 
 const field =
   'w-full rounded-xl border border-[#EAE5DA] px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none'
@@ -68,7 +71,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
   // The fields are filled in only when the form opens. A background refresh (someone else
   // saving) must never replace what the user is typing, and the version we send is the one
   // the form was opened on.
-  const [base, setBase] = useState({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt })
+  const [base, setBase] = useState({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt, status: formStatus(trip.status) })
   const [wasOpen, setWasOpen] = useState(false)
 
   if (isOpen && !wasOpen) {
@@ -76,7 +79,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
     setError(null)
     setConfirmMessage(null)
     setConflict(null)
-    setBase({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt })
+    setBase({ startDate: trip.startDate, endDate: trip.endDate, updatedAt: trip.updatedAt, status: formStatus(trip.status) })
     setStartDate(trip.startDate)
     setEndDate(trip.endDate)
     setTitle(trip.title)
@@ -84,7 +87,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
     setCoverImageUrl(trip.coverImageUrl ?? '')
     setCurrency(trip.currency)
     setTotalBudget(trip.totalBudget ?? '')
-    setStatus(trip.status)
+    setStatus(formStatus(trip.status))
   } else if (!isOpen && wasOpen) {
     setWasOpen(false)
   }
@@ -113,7 +116,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
         coverImageUrl: coverImageUrl.trim() || null,
         currency,
         totalBudget: budget,
-        status,
+        ...(status !== base.status ? { status } : {}),
         ...(datesChanged ? { startDate, endDate } : {}),
         ...(confirmRemoveDays ? { confirmRemoveDays: true } : {}),
         ...(!overwrite && base.updatedAt ? { ifUpdatedAt: base.updatedAt } : {}),

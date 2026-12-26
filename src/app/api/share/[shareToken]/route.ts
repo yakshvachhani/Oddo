@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { isValidShareToken } from '@/lib/utils/share'
+import { effectiveStatus } from '@/lib/trips/status'
 import type { ItineraryDay, City, ItineraryItem } from '@/types'
 
 export const GET = withErrorHandler(
@@ -96,7 +97,7 @@ export const GET = withErrorHandler(
       trip: {
         id: trip.id, userId: trip.userId, title: trip.title,
         description: trip.description, coverImageUrl: trip.coverImageUrl,
-        status: trip.status, currency: trip.currency,
+        status: effectiveStatus(trip), currency: trip.currency,
         startDate: trip.startDate.toISOString().split('T')[0],
         endDate: trip.endDate.toISOString().split('T')[0],
         totalBudget: null, // hidden in public view

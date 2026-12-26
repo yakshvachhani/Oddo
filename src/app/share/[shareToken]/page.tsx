@@ -24,6 +24,7 @@ import {
   ArrowRight,
   ExternalLink,
   ShieldCheck,
+  Printer,
 } from 'lucide-react'
 import type { ApiResponse, PublicTripView } from '@/types'
 import { ItineraryView } from '@/features/itinerary/components/ItineraryView'
@@ -116,9 +117,9 @@ export default function PublicSharePage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#F8F6F1] text-[#14243A]">
+    <div className="share-page min-h-screen bg-[#F8F6F1] text-[#14243A]">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#EAE5DA] shadow-xs">
+      <header className="print:hidden sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#EAE5DA] shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="flex items-center gap-2 font-black text-lg sm:text-xl text-[#14243A]">
             <Compass className="h-6 w-6" />
@@ -158,7 +159,7 @@ export default function PublicSharePage() {
       </header>
 
       {/* Hero Banner */}
-      <section className="bg-gradient-to-br from-slate-950 via-primary-950 to-slate-900 text-white py-12 sm:py-16">
+      <section className="bg-gradient-to-br from-slate-950 via-primary-950 to-slate-900 text-white py-12 sm:py-16 print:py-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
@@ -210,9 +211,9 @@ export default function PublicSharePage() {
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 print:py-4 print:space-y-4">
         {/* Share & Social Row */}
-        <div className="bg-white p-5 rounded-2xl border border-[#EAE5DA]/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="print:hidden bg-white p-5 rounded-2xl border border-[#EAE5DA]/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-[#F8F6F1] text-[#14243A] flex items-center justify-center shrink-0">
               <Share2 className="h-5 w-5" />
@@ -249,6 +250,15 @@ export default function PublicSharePage() {
             >
               <span>X (Twitter)</span>
             </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => window.print()}
+              className="text-xs font-semibold h-8 px-3"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Print / PDF</span>
+            </Button>
           </div>
         </div>
 
@@ -268,7 +278,7 @@ export default function PublicSharePage() {
         </div>
 
         {/* Bottom CTA Card */}
-        <div className="rounded-3xl bg-gradient-to-r from-primary-600 via-primary-700 to-indigo-700 p-8 sm:p-10 text-white shadow-xl text-center space-y-4">
+        <div className="print:hidden rounded-3xl bg-gradient-to-r from-primary-600 via-primary-700 to-indigo-700 p-8 sm:p-10 text-white shadow-xl text-center space-y-4">
           <div className="inline-flex h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md items-center justify-center mx-auto text-white shrink-0">
             <Sparkles className="h-6 w-6" />
           </div>
@@ -293,7 +303,7 @@ export default function PublicSharePage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#EAE5DA] bg-white py-8 text-center text-xs text-muted">
+      <footer className="print:hidden border-t border-[#EAE5DA] bg-white py-8 text-center text-xs text-muted">
         <p>© 2025 GlobeTrotter — Empowering Personalized Travel Planning</p>
       </footer>
     </div>
