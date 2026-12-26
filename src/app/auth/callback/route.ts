@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { safeRedirectPath } from '@/lib/utils/redirect'
+import { siteUrl } from '@/lib/utils/siteUrl'
 
-// The address is relative on purpose: behind a proxy (e.g. Render) request.url
-// names the server's own host (localhost), not the site's.
-const redirect = (path: string) => new NextResponse(null, { status: 307, headers: { Location: path } })
+// Never built from request.url: see lib/utils/siteUrl.ts
+const redirect = (path: string) => new NextResponse(null, { status: 307, headers: { Location: siteUrl(path) } })
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)

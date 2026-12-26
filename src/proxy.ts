@@ -9,6 +9,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import type { CookieOptions } from '@supabase/ssr'
+import { safeRedirectPath } from '@/lib/utils/redirect'
+import { publicOrigin } from '@/lib/utils/siteUrl'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -46,7 +48,9 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
+  const { pathname, search, searchParams } = request.nextUrl
+  // The proxy needs a full address; in development that is the request's own
+  const redirect = (path: string) => NextResponse.redirect(new URL(path, publicOrigin() ?? request.url))
 
   // ── Redirect unauthenticated users to login ──────────────────
   const isProtectedRoute =
@@ -58,10 +62,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/admin')
 
   if (isProtectedRoute && !user) {
-    const loginUrl = request.nextUrl.clone()
-    loginUrl.pathname = '/login'
-    loginUrl.searchParams.set('redirectTo', pathname)
-    return NextResponse.redirect(loginUrl)
+    return redirect(`/login?${new URLSearchParams({ redirectTo: pathname + search })}`)
   }
 
   // ── Redirect authenticated users away from auth pages ────────
@@ -69,9 +70,7 @@ export async function proxy(request: NextRequest) {
     pathname === '/login' || pathname === '/signup'
 
   if (isAuthRoute && user) {
-    const dashboardUrl = request.nextUrl.clone()
-    dashboardUrl.pathname = '/dashboard'
-    return NextResponse.redirect(dashboardUrl)
+    return redirect(safeRedirectPath(searchParams.get('redirectTo')))
   }
 
   return supabaseResponse

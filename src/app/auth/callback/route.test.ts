@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 const exchange = vi.fn()
@@ -45,4 +45,45 @@ describe('GET /auth/callback', () => {
     exchange.mockResolvedValue({ error: new Error('bad code') })
     expect(await go('?code=abc')).toBe('/login?error=auth_callback_failed')
   })
+})
+
+// Render: the server only knows itself as localhost:10000; the public address is configured
+describe('GET /auth/callback behind Render', () => {
+  const SITE = 'https://tripweave.example.test'
+  const onRender = async (query: string, headers: Record<string, string> = {}) =>
+    (await GET(new NextRequest(`http://localhost:10000/auth/callback${query}`, { headers }))).headers.get('location')
+
+  beforeEach(() => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', `${SITE}/`)
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('success: goes to the public address', async () => {
+    expect(await onRender('?code=abc')).toBe(`${SITE}/dashboard`)
+    expect(await onRender('?code=abc&next=%2Ftrips%2F1%3Ftab%3Dpacking')).toBe(`${SITE}/trips/1?tab=packing`)
+  })
+
+  it('cancel: goes to the public login page', async () => {
+    expect(await onRender('?error=access_denied&next=%2Ftrips')).toBe(`${SITE}/login?error=auth_cancelled&redirectTo=%2Ftrips`)
+  })
+
+  it('error: goes to the public login page', async () => {
+    expect(await onRender('?error=server_error')).toBe(`${SITE}/login?error=auth_callback_failed`)
+    exchange.mockResolvedValue({ error: new Error('bad code') })
+    expect(await onRender('?code=abc')).toBe(`${SITE}/login?error=auth_callback_failed`)
+  })
+
+  it('ignores Host headers and outside "next" addresses', async () => {
+    const hostile = { host: 'evil.example', 'x-forwarded-host': 'evil.example', 'x-forwarded-proto': 'http' }
+    expect(await onRender('?code=abc&next=%2F%2Fevil.example', hostile)).toBe(`${SITE}/dashboard`)
+  })
+
+  it.each([undefined, '', 'http://localhost:3000', 'not a url'])(
+    'never names localhost when NEXT_PUBLIC_APP_URL is %j',
+    async (value) => {
+      vi.stubEnv('NEXT_PUBLIC_APP_URL', value)
+      expect(await onRender('?code=abc')).toBe('/dashboard')
+    }
+  )
 })
