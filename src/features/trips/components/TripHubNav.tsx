@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import {
   Layers,
   Calendar,
+  CalendarCheck,
   MapPin,
   Wallet,
   FileText,
@@ -18,7 +19,7 @@ import { TripLiveBar } from '@/components/trips/TripLive'
 
 interface TripHubNavProps {
   tripId: string
-  activeTab?: 'itinerary' | 'ai' | 'calendar' | 'map' | 'budget' | 'bookings' | 'packing' | 'notes' | 'journal'
+  activeTab?: 'today' | 'itinerary' | 'ai' | 'calendar' | 'map' | 'budget' | 'bookings' | 'packing' | 'notes' | 'journal'
   /** Viewers can't use the AI planner, so its link is hidden for them */
   role?: 'OWNER' | 'EDITOR' | 'VIEWER'
 }
@@ -27,6 +28,7 @@ export function TripHubNav({ tripId, activeTab, role }: TripHubNavProps) {
   const pathname = usePathname()
 
   const tabs = [
+    { key: 'today', label: 'Today', href: `/trips/${tripId}?tab=today`, icon: CalendarCheck },
     { key: 'itinerary', label: 'Itinerary', href: `/trips/${tripId}/itinerary`, icon: Layers },
     { key: 'ai', label: 'AI Planner', href: `/trips/${tripId}?tab=ai`, icon: Sparkles },
     { key: 'calendar', label: 'Calendar', href: `/trips/${tripId}/calendar`, icon: Calendar },

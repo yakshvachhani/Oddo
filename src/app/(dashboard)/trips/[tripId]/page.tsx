@@ -23,6 +23,7 @@ import {
   Trash2,
   Eye,
   SlidersHorizontal,
+  CalendarCheck,
   CalendarDays,
   Receipt,
   Sparkles,
@@ -46,6 +47,7 @@ import { TimelineView } from '@/features/calendar/components/TimelineView'
 import { InteractiveTripMap } from '@/features/maps/InteractiveTripMap'
 import { itineraryFallbackCenter, itineraryToMapActivities } from '@/features/maps/itineraryAdapter'
 import { BookingsAndDocsHub } from '@/features/bookings/BookingsAndDocsHub'
+import { TodayView } from '@/features/trips/components/TodayView'
 import { TripNotesPanel } from '@/features/notes/components/TripNotesPanel'
 import { TripPackingChecklist } from '@/features/itinerary/TripPackingChecklist'
 import { CollaborationAndJournal } from '@/features/collaboration/CollaborationAndJournal'
@@ -64,7 +66,7 @@ import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
 import { TripLiveProvider, TripLiveBar } from '@/components/trips/TripLive'
 
-const TABS = ['itinerary', 'ai', 'budget', 'calendar', 'map', 'bookings', 'packing', 'notes', 'journal', 'overview'] as const
+const TABS = ['today', 'itinerary', 'ai', 'budget', 'calendar', 'map', 'bookings', 'packing', 'notes', 'journal', 'overview'] as const
 type HubTab = (typeof TABS)[number]
 
 function parseTab(value: string | null | undefined): HubTab {
@@ -350,6 +352,7 @@ function TripDetailContent() {
           activeKey={activeTab}
           onSelect={(key) => handleTabChange(parseTab(key))}
           tabs={[
+            { key: 'today', label: 'Today', icon: CalendarCheck },
             {
               key: 'itinerary',
               label: 'Itinerary Builder',
@@ -380,6 +383,9 @@ function TripDetailContent() {
 
       {/* Main Tab Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        {/* TAB: Today */}
+        {activeTab === 'today' && <TodayView trip={trip} days={days} isLoading={isItineraryLoading} />}
+
         {/* TAB 1: Itinerary Builder */}
         {activeTab === 'itinerary' && (
           <ItineraryBuilder tripId={trip.id} currency={trip.currency} readOnly={!canEdit} />
