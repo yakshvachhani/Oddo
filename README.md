@@ -1,282 +1,98 @@
-# GlobeTrotter – Personalized Travel Planning
+# GlobeTrotter
 
-GlobeTrotter is a modern, responsive travel-planning platform built to make multi-city trip planning simple and organized. It helps users discover destinations, create and manage itineraries, track budgets, save destinations, and share trips with others.
+A travel planner for multi-city trips: build a day-by-day itinerary, track the budget and split costs, keep bookings and packing lists, and plan together with other people.
 
-## ✨ Key Features
+## Features
 
-1. **Traveler Dashboard (`/`)**
-   - Overview of trips and upcoming travel plans
-   - Saved destinations and budget information
-   - Quick actions and recommended destinations
+- **Trips and itinerary** – day-by-day plans, activity catalogue or your own entries, a map view, calendar and timeline, `.ics` export
+- **Budget** – planned and paid costs by category, shared expenses and "who owes whom"
+- **Organising** – bookings (with import from pasted confirmation text), document links with expiry warnings, packing list, notes, journal, trip photos
+- **AI planner** – uses Google Gemini when a key is set, and a built-in rule-based generator otherwise
+- **Together** – invite editors and viewers with a link; open pages update when someone else saves
+- **Sharing and offline** – public read-only link, print or save as PDF, and an opt-in offline copy of a trip
+- **Discover** – cities, activities, saved destinations, community reviews
+- **Admin panel** – users, suspension, moderation, cities and activities, system status, audit log
 
-2. **My Trips (`/my-trips`)**
-   - View trips in Grid or List mode
-   - Filter trips by status
-   - Search trips quickly
-   - View, clone, share, or delete itineraries
+## Tech stack
 
-3. **Create Trip (`/trips/create`)**
-   - Create a new trip with destination, dates, budget, and currency
-   - Validated trip details for a smoother planning experience
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Prisma 6 on Supabase Postgres, Supabase Auth, Storage and Realtime, SWR, Zod, Vitest.
 
-4. **Itinerary (`/trips/:id`)**
-   - Day-by-day travel timeline
-   - Multi-city trip organization
-   - Accommodation and transportation details
-   - Print-friendly itinerary view
+## Getting started
 
-5. **Explore Destinations (`/explore`)**
-   - Discover cities and destinations
-   - Search and filter destinations
-   - View useful travel and cost information
-   - Start planning directly from a destination
-
-6. **Saved Destinations (`/saved`)**
-   - Save favorite destinations
-   - Manage a personal travel bucket list
-   - Quickly use saved destinations while planning trips
-
-7. **Public Trip Sharing (`/share/:token`)**
-   - Share itineraries using public links
-   - Allow others to view shared travel plans
-   - Clone shared itineraries for further planning
-
-8. **Profile & Preferences (`/profile`)**
-   - Manage profile information
-   - Select preferred currency and language
-   - Update travel preferences
-
-9. **Authentication**
-   - Login and signup
-   - Forgot-password flow
-   - Demo login for quick project evaluation
-
----
-
-## 🛠️ Tech Stack
-
-- **Framework:** Next.js 14+ (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Icons:** Lucide React
-- **API Integration:** Centralized API client
-- **Version Control:** Git & GitHub
-
-### API Response Structure
-
-The frontend is designed to work with a consistent API response format:
-
-```json
-{
-  "success": true,
-  "data": {},
-  "message": "..."
-}
-```
-
-Error responses follow:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "...",
-    "message": "..."
-  }
-}
-```
-
----
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
+You need Node.js 24 (the version we test with) and a Supabase project.
 
 ```bash
-git clone https://github.com/dhanvi-glitch/Oddo.git
+git clone https://github.com/yakshvachhani/Oddo.git
 cd Oddo
-```
-
-### 2. Install Dependencies
-
-```bash
 npm install
+cp .env.example .env.local    # then fill in your values
+npm run db:generate
+npm run db:migrate:deploy     # creates the tables; read the warning below first
+npm run dev                   # http://localhost:3000
 ```
 
-### 3. Start the Development Server
+> **Database safety:** `db:migrate:deploy` changes the database named in `.env.local`. Never run `prisma db push`, `migrate dev` or a reset against a shared or live database. `npm run db:seed` **deletes all trips and cities** and therefore only runs against a database on your own computer.
 
-```bash
-npm run dev
-```
+### Environment variables
 
-Open **http://localhost:3000** in your browser.
-
-### 4. Create a Production Build
-
-```bash
-npm run build
-npm run start
-```
-
----
-
-## 🔐 Environment Variables
-
-If the project uses backend/API configuration, create a `.env.local` file and add the required environment variables provided by the project team.
-
-Example:
-
-```env
-NEXT_PUBLIC_API_URL=your_backend_api_url
-```
-
-Do not commit secret keys or private credentials to GitHub.
-
----
-
-## 🔗 Repository
-
-**GitHub:** https://github.com/dhanvi-glitch/Oddo
-
----
-
-## 👥 Project Structure
-
-The project is designed to keep the frontend modular and API integration centralized, making it easier for different team members to work on frontend and backend components without unnecessary conflicts.
-
----
-
-## 📌 Notes
-
-- Keep frontend and backend configuration separate.
-- Pull the latest changes before starting new work.
-- Use feature branches for development.
-- Test the application locally before pushing changes.
-- Avoid committing `.env.local`, secrets, or generated build files.
-
----
-
-## 🗄️ Database & Migrations
-
-Schema changes go through Prisma migrations (`prisma/migrations/`). Do **not** use `db push` against Supabase.
-
-```bash
-npm run db:migrate          # create + apply a new migration; refuses unless DATABASE_URL and DIRECT_URL are localhost
-npm run db:migrate:deploy   # apply pending migrations; the only command for Supabase, and only after approval
-npm run db:migrate:status   # compare the database with prisma/migrations
-npm run db:seed             # DELETES all trips and cities, then adds sample ones; refuses unless both URLs are localhost
-```
-
-`1_lock_down_client_roles` revokes the Supabase `anon` / `authenticated` grants and enables RLS on every table. The app reads and writes only through Prisma (`postgres`, which bypasses RLS), never through the Supabase Data API. New tables need RLS enabled in their migration too.
-
-`3_rate_limits` adds the per-user counters behind `/api/ai/assistant` (10 / 10 min) and photo uploads (20 / hour). Limits are in `src/lib/rateLimit.ts`; exceeding one returns `429` with `Retry-After`. Applied to Supabase.
-
-`4_trip_member_access` turns trip members into real collaborators (status, linked user, hashed invite token). Applied to Supabase. Existing list-only members become `PENDING` with no access until the owner sends an invite link and they accept it.
-
-`5_missing_indexes` adds seven indexes on foreign keys that had none (trips.user_id, itinerary_items.day_id, budget_items.trip_id, trip_shares.trip_id, expense_splits.budget_item_id, place_reviews.user_id, travel_notes(trip_id, user_id)). Applied to Supabase. It only adds indexes (no data changes, no table rewrite).
-
-`6_realtime_trip_channels` adds `updated_at` to `itinerary_days` and `bookings` (for edit-conflict checks) and, when the Supabase `realtime` schema exists, a private `private.can_join_trip_channel` function and two policies on `realtime.messages` so only trip members can listen to a trip's live-update channel. Applied to Supabase. Note: turn off "Allow public access" in the Supabase dashboard's Realtime settings to reject non-private channels. See `docs/design-realtime-coediting.md`.
-
-### Trip roles & invites
-
-All `/api/trips/[tripId]/*` routes, trip photos and `/api/ai/assistant` (when given a `tripId`) go through one helper, `requireTripAccess(request, tripId, 'view' | 'edit' | 'owner')` in `src/lib/auth/tripAccess.ts`.
-
-| Role | Can |
+| Variable | Purpose |
 |---|---|
-| Owner | everything: delete the trip, manage members and roles, public share link |
-| Editor | view and change trip content (itinerary, budget, expenses, bookings, packing, journal, photos, AI planner) |
-| Viewer | read only (booking confirmation codes are hidden); may keep their own notes and documents |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public (anon) key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Signs and deletes trip photos, sends live-update messages |
+| `DATABASE_URL` | Pooled connection used by the app |
+| `DIRECT_URL` | Direct or session connection used for migrations |
+| `NEXT_PUBLIC_APP_URL` | Public address of the app |
+| `GEMINI_API_KEY` | Optional. Enables the live AI planner |
 
-Non-members, pending invitees and removed members get `404`; members below the required level get `403`. Notes and documents stay private to their author.
+Never commit `.env.local`.
 
-Invites need no email service: the owner gets a one-time copyable link (`/invite/<token>`, valid 14 days, only its SHA-256 hash is stored). It is accepted by a logged-in account whose **verified** email matches the invite. Removing someone or leaving ends access immediately but keeps their expense splits, journal entries and photos, and their name on past expenses.
+## Scripts
 
-Trip photos stay in the private `trip-photos` bucket. After the access check, the server signs (and, for the uploader or owner, deletes) with the server-only `SUPABASE_SERVICE_ROLE_KEY` (never `NEXT_PUBLIC_`). Without that key, members only get previews of their own photos.
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Develop, build, run |
+| `npm run type-check` / `lint` | Static checks |
+| `npm test` | Unit tests |
+| `npm run db:test:start`, `test:integration`, `db:test:stop` | Integration tests on a throwaway local Postgres (needs `initdb`, `pg_ctl`, `psql` on `PATH`, or `PG_BIN`) |
+| `npm run db:migrate` | Create a new migration (local database only) |
+| `npm run db:migrate:status` | Show pending migrations |
 
----
+## The first admin
 
-## 🧪 Running Tests
-
-```bash
-npm test                    # unit tests (Vitest)
-npm run test:watch
-
-npm run db:test:start       # one-time per session: local throwaway Postgres on :54329
-npm run test:integration    # route handlers against that database
-npm run db:test:stop
-```
-
-Integration tests rebuild `oddo_test` from `prisma/migrations` on every run, stub only the Supabase session lookup, and refuse to run against any database that isn't on localhost with a name ending in `_test`. They need the Postgres binaries (`initdb`, `pg_ctl`, `psql`) on `PATH`, or `PG_BIN` set. Set `GEMINI_API_KEY` to also run the live AI-planner check.
-
----
-
-## ☁️ Supabase Storage
-
-`trip-photos` is a **private** bucket (5 MB, JPEG/PNG/WebP/HEIC). The database stores only each photo's storage path; `GET /api/photos` checks trip ownership and returns short-lived signed URLs. Objects live under `<userId>/<tripId|general>/...`.
-
-## Admin dashboard (`/admin`)
-
-Overview, Users, Trips, Reviews, Cities & activities, System and Audit log. Admins get an **Admin** button in the navbar.
-
-- **Access:** every admin page and every `/api/admin/*` route checks `users.is_admin` in the database on each request. Others get a 404 on pages and 401/403 from the API; the button is only a shortcut.
-- **Suspending:** `requireAuth` refuses a suspended user (403) on their next request in every API route. Their trips are kept, co-travellers keep access, and their public share links stop until they are restored. Migration `7_master_admin` adds the same check to the Realtime and `trip-photos` policies.
-- **Safeguards:** admins can't suspend or demote themselves, and the last admin can't be removed or delete their own account. There is no user deletion and no "log in as user".
-- **Audit log:** each action and its entry are saved in one transaction (`src/lib/admin/actions.ts`). New admin actions must go through `runAdminAction`.
-- **Privacy:** the Trips page only ever selects title, owner, dates, status and member count.
-- **Deploying:** apply migration `7_master_admin` *before* deploying this code; the code reads the new columns.
-
-To create the first admin, sign in once so your row exists, then run this in the Supabase SQL editor (or `psql` against the database you use), with your own email:
+Sign in once, then run this against your database with your own email:
 
 ```sql
-UPDATE users SET is_admin = true WHERE email = 'you@example.com' RETURNING id, email, is_admin;
--- to revoke:
-UPDATE users SET is_admin = false WHERE email = 'you@example.com';
+UPDATE users SET is_admin = true WHERE email = 'you@example.com';
 ```
 
----
+## Deploying
 
-## ☁️ Deploy on Render
+[`render.yaml`](render.yaml) describes a Render **Web Service** (not a Static Site). Deploys are manual, and Render never runs migrations.
 
-GlobeTrotter uses Next.js 16 App Router with API routes, server rendering, and middleware/proxy — it **must** be deployed as a **Node Web Service**, **not** a Static Site.
+1. In Render choose **New + → Blueprint**, pick this repository and fill in the variables above.
+2. Apply any pending migration from your own computer **before** deploying code that needs it.
+3. In Supabase → Authentication → URL Configuration, set the Site URL to your Render address and add `<address>/auth/callback` as a redirect URL.
+4. Set `NEXT_PUBLIC_APP_URL` to that address and deploy again (it is built into the app).
+5. In Supabase Realtime settings, turn off "Allow public access".
 
-> **Why you might see `Publish directory default does not exist!`:** Render shows this error when the repository is created as a **Static Site** (which expects a static folder like `out/` or `dist/`). Render does not let you convert a Static Site into a Web Service in place — **delete the Static Site** and recreate it as a **Web Service** using the steps below (or deploy via the root `render.yaml` Blueprint).
+Google and Apple sign-in buttons work only if those providers are enabled in your Supabase project.
 
-### Option A — Deploy with `render.yaml` (Blueprint)
+## Documentation
 
-1. Push `render.yaml` to `main`.
-2. In Render Dashboard, click **New + → Blueprint**.
-3. Select the repository (`yakshvachhani/Oddo`) and branch `main`.
-4. Fill in the prompted environment variables (listed below) and click **Apply**.
+- [User guide](docs/USER_GUIDE.md)
+- [Architecture and data model](docs/ARCHITECTURE.md)
+- [Project report](docs/PROJECT_REPORT.md)
+- [Realtime co-editing design](docs/design-realtime-coediting.md)
+- [Contributing](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md)
 
-### Option B — Manual Web Service Setup
+## Credits
 
-1. If you previously created a Static Site for this repo, open it → **Settings → Delete Static Site**.
-2. Click **New + → Web Service** and connect `yakshvachhani/Oddo` (branch: `main`).
-3. Configure:
-   - **Language / Runtime:** `Node`
-   - **Root Directory:** *(leave blank — repo root)*
-   - **Region:** `Frankfurt` (closest to our Supabase project in Ireland; it can't be changed later)
-   - **Build Command:** `npm ci --include=dev && npx prisma generate && npm run build`
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/login` *(optional)*
-   - **Instance Type:** `Free` *(or your preferred plan)*
-   - **Auto-Deploy:** `Off` (we deploy by hand)
-4. Add Environment Variables under **Environment** (paste real values from Supabase; never commit `.env` / `.env.local`):
-   - `NODE_VERSION` — `24.17.0`, the version we test with
-   - `NEXT_PUBLIC_SUPABASE_URL` — Supabase Project URL (`https://<ref>.supabase.co`)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon / publishable key
-   - `SUPABASE_SERVICE_ROLE_KEY` — server-only key (used for private `trip-photos` signing/deletes)
-   - `DATABASE_URL` — Supabase transaction pooler (port `6543`, `?pgbouncer=true&connection_limit=1`)
-   - `DIRECT_URL` — Supabase session pooler / direct connection (port `5432`, used for Prisma migrations)
-   - `NEXT_PUBLIC_APP_URL` — set to your Render HTTPS URL (e.g. `https://<service>.onrender.com`) after the first deploy, then **Manual Deploy** so client links pick it up
-   - `GEMINI_API_KEY` *(optional)* — enables `/api/ai/assistant`
-5. Click **Create Web Service**.
+- **Team** (names as in the Git history): yaksh vachhni, Deep Vaghasiya, dhanvi-glitch, Dhruv
+- **Maps:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; place search uses Nominatim
+- **Photos:** [Unsplash](https://unsplash.com)
+- **Icons:** [Lucide](https://lucide.dev)
 
-### Post-Deploy Checklist
+## License
 
-1. **Database migrations:** Render never runs them. If `npm run db:migrate:status` shows a pending migration, get the project owner's approval first, then run `npm run db:migrate:deploy` from your own computer. Never use `db push`, `migrate dev`, a reset or `db:seed` on Supabase.
-2. **Supabase Auth URLs:** Go to **Supabase Dashboard → Authentication → URL Configuration**:
-   - Set **Site URL** to `https://<service>.onrender.com`
-   - Add **Redirect URLs**: `https://<service>.onrender.com/auth/callback` (and `https://<service>.onrender.com/**` if needed for password reset flows)
-3. **Deploys are manual:** pushing to `main` does not update the site. In the Render Dashboard choose **Manual Deploy → Deploy latest commit**.
-4. **Redeploy** once `NEXT_PUBLIC_APP_URL` is set to the final Render URL (since `NEXT_PUBLIC_*` variables are baked in at build time).
+[MIT](LICENSE)
