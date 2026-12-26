@@ -7,20 +7,9 @@
 // ============================================================
 
 import { spawnSync } from 'node:child_process'
+import { findNonLocalUrls, isLocalDatabaseUrl } from './local-db-guard.cjs'
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1'])
-
-export function isLocalDatabaseUrl(url) {
-  try {
-    return LOCAL_HOSTS.has(new URL(url).hostname.replace(/^\[|\]$/g, ''))
-  } catch {
-    return false
-  }
-}
-
-export function findNonLocalUrls(env) {
-  return ['DATABASE_URL', 'DIRECT_URL'].filter((k) => !env[k] || !isLocalDatabaseUrl(env[k]))
-}
+export { findNonLocalUrls, isLocalDatabaseUrl }
 
 // Only run the guard + prisma when executed directly (so the check is testable)
 if (process.argv[1]?.endsWith('db-migrate-dev.mjs')) {

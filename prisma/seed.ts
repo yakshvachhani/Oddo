@@ -1,13 +1,27 @@
 // ============================================================
 // Prisma Seed — Cities & Activities
 // Owner: Yaksh
-// Run: npm run db:seed
+// Run: npm run db:seed (localhost databases only)
 // ============================================================
 // Provides 20 cities across 12+ countries and 10+ activities
 // each so the app has real data to demonstrate immediately.
+//
+// WARNING: deletes every trip, itinerary, budget item, city and
+// activity first, so it must never run against Supabase.
 // ============================================================
 
 import { PrismaClient } from '@prisma/client'
+import { findNonLocalUrls } from '../scripts/local-db-guard.cjs'
+
+// Checked here, not in package.json, so running this file directly is covered too
+const notLocal: string[] = findNonLocalUrls(process.env)
+if (notLocal.length > 0) {
+  console.error(
+    `\nRefusing to seed: ${notLocal.join(' and ')} must be set and point at localhost.\n` +
+      'Seeding deletes every trip, city and activity in the database first.\n'
+  )
+  process.exit(1)
+}
 
 const prisma = new PrismaClient()
 

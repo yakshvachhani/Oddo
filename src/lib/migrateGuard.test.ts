@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 // @ts-expect-error plain .mjs script, no types
 import { isLocalDatabaseUrl, findNonLocalUrls } from '../../scripts/db-migrate-dev.mjs'
 
-describe('db:migrate local-only guard', () => {
+describe('db:migrate and db:seed local-only guard', () => {
   it('accepts localhost URLs', () => {
     expect(isLocalDatabaseUrl('postgresql://postgres@localhost:5432/app')).toBe(true)
     expect(isLocalDatabaseUrl('postgresql://u:p@127.0.0.1:5432/app')).toBe(true)
