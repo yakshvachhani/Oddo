@@ -54,6 +54,11 @@ export const BOOKING_PARSE_LIMIT: RateLimitRule = {
   label: 'confirmation imports',
 }
 
+/** Every rule above; the admin System page uses it to spot counters over their limit. */
+export const ALL_RATE_LIMITS = [
+  AI_ASSISTANT_LIMIT, PHOTO_UPLOAD_LIMIT, INVITE_CREATE_LIMIT, INVITE_RESPONSE_LIMIT, BOOKING_PARSE_LIMIT,
+]
+
 export function formatWait(seconds: number): string {
   if (seconds < 60) return `${seconds} second${seconds === 1 ? '' : 's'}`
   const minutes = Math.ceil(seconds / 60)
