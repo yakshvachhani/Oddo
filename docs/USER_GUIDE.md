@@ -8,6 +8,7 @@ Create an account with your name, email and a password of at least 8 characters,
 
 - **Create:** *Create New Trip* → title, start and end date, currency, optional budget and description.
 - **Find:** *My Trips* lets you search by title and filter by status (Draft, Planned, Ongoing, Completed, Cancelled).
+- **Status:** a planned trip becomes Ongoing and then Completed from its dates, using the destination's date (UTC if the trip has no city). Draft, Cancelled and Completed stay as you set them.
 - **Open** a trip to reach its tabs.
 
 | Tab | Use it for |
@@ -37,7 +38,7 @@ Changes made by others appear automatically. If live updates pause, the page ref
 
 ## Share, print and offline
 
-- **Share Trip** creates a public, read-only link. The owner can turn it off.
+- **Share Trip** creates a public, read-only link. The owner can turn it off. Anyone with the link can use its **Print / PDF** button, which prints only what that page shows.
 - **Print / PDF** opens a printable page; choose *Save as PDF* in the print dialog.
 - **Save for offline** (on the print page) keeps a read-only copy on that device for up to 7 days, without booking codes. It is removed when you log out. Use it only on your own device.
 

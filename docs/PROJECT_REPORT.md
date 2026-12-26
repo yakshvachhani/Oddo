@@ -36,7 +36,7 @@ The work was split into feature branches, starting on 22 August 2026. The app is
 
 ## Testing
 
-At the time of writing: 107 unit tests and 798 integration tests pass, and 1 integration test is skipped unless a Gemini key is set. Type-check, lint and the production build pass. The integration tests run route handlers and database policies against a real local Postgres, with sign-in stubbed. Photo upload, live updates and suspension were also checked once against the real Supabase project.
+At the time of writing: 129 unit tests and 832 integration tests pass, and 1 integration test is skipped unless a Gemini key is set. Type-check, lint and the production build pass. The integration tests run route handlers and database policies against a real local Postgres, with sign-in stubbed. Photo upload, live updates and suspension were also checked once against the real Supabase project.
 
 There are no automated browser tests, and no formal user study or load test.
 
