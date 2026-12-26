@@ -30,6 +30,7 @@ export const POST = withErrorHandler(
       include: {
         trip: {
           include: {
+            user: { select: { suspendedAt: true } },
             itineraryDays: {
               include: {
                 items: true,
@@ -43,6 +44,7 @@ export const POST = withErrorHandler(
     if (
       !tripShare ||
       !tripShare.isActive ||
+      tripShare.trip.user.suspendedAt ||
       (tripShare.expiresAt && tripShare.expiresAt < new Date())
     ) {
       throw new ApiError(404, 'This share link is invalid or has expired.')

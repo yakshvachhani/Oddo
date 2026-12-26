@@ -1,6 +1,6 @@
 // ============================================================
 // Keeps offline copies honest whenever the app is online:
-//   not signed in (401)        → delete everything
+//   not signed in (401), or the account is suspended → delete everything
 //   a different user is signed in → delete the other user's copies
 //   server says no access (403/404) for a saved trip → delete that copy
 //   otherwise refresh the copy (which also restarts its 7 days)
@@ -14,6 +14,8 @@ import {
 
 type Fetch = typeof fetch
 
+const isSuspended = (res: Response) => res.status === 403 && res.headers?.get('X-Error-Code') === 'ACCOUNT_SUSPENDED'
+
 export type RefreshResult = 'saved' | 'removed' | 'signed-out' | 'unreachable'
 
 /** Fetch the offline-safe (no booking codes) trip data and store it. */
@@ -24,7 +26,7 @@ export async function refreshOfflineTrip(userId: string, tripId: string, fetchFn
   } catch {
     return 'unreachable'
   }
-  if (res.status === 401) {
+  if (res.status === 401 || isSuspended(res)) {
     await clearAllOffline(storage)
     return 'signed-out'
   }
@@ -50,7 +52,7 @@ export async function syncOffline(fetchFn: Fetch = fetch, storage?: StorageLike 
   } catch {
     return null // offline: keep whatever is saved
   }
-  if (res.status === 401) {
+  if (res.status === 401 || isSuspended(res)) {
     await clearAllOffline(storage)
     return null
   }

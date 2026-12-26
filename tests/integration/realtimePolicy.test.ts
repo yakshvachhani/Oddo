@@ -61,6 +61,17 @@ beforeAll(async () => {
     `GRANT EXECUTE ON FUNCTION realtime.topic() TO anon, authenticated`,
     `GRANT SELECT, INSERT ON realtime.messages TO authenticated`,
     `GRANT USAGE, SELECT ON SEQUENCE realtime.messages_id_seq TO authenticated`,
+    // Storage stand-in, for the trip-photos policies (migrations 2 and 7)
+    `CREATE SCHEMA storage`,
+    `CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[])`,
+    `CREATE TABLE storage.objects (id bigserial PRIMARY KEY, bucket_id text, name text)`,
+    `ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY`,
+    `CREATE FUNCTION storage.foldername(name text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$ SELECT (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$`,
+    `GRANT USAGE ON SCHEMA storage TO anon, authenticated`,
+    `GRANT SELECT, INSERT, DELETE ON storage.objects TO anon, authenticated`,
+    `GRANT USAGE, SELECT ON SEQUENCE storage.objects_id_seq TO anon, authenticated`,
+    // Supabase grants new public tables to these roles by default; migrations must take that back
+    `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated`,
   ]) await db.$executeRawUnsafe(sql)
 
   execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['prisma', 'migrate', 'deploy'], {
@@ -228,5 +239,69 @@ describe('the function itself', () => {
     ])
     expect(rows.find((r) => r.cmd === 'INSERT')!.with_check).toMatch(/'presence'/)
     expect(rows.find((r) => r.cmd === 'INSERT')!.with_check).not.toMatch(/broadcast/)
+  })
+})
+
+describe('suspended users (migration 7)', () => {
+  const suspend = (id: string, on: boolean) => db.user.update({ where: { id }, data: { suspendedAt: on ? new Date() : null } })
+  const mine = `${ids.owner}/general/a.jpg`
+  const theirs = `${ids.otherOwner}/general/b.jpg`
+  const storage = (sub: string | null, role: 'authenticated' | 'anon' = 'authenticated') => ({
+    read: async () => {
+      const r = await asUser({ sub, role }, (tx) => tx.$queryRaw<Array<{ name: string }>>`SELECT name FROM storage.objects ORDER BY name`)
+      return r.ok ? r.value.map((x) => x.name) : `error:${r.code}`
+    },
+    upload: (name: string) => asUser({ sub, role }, (tx) => tx.$executeRaw`INSERT INTO storage.objects (bucket_id, name) VALUES ('trip-photos', ${name})`),
+    remove: (name: string) => asUser({ sub, role }, (tx) => tx.$executeRaw`DELETE FROM storage.objects WHERE name = ${name}`),
+  })
+
+  beforeAll(async () => {
+    await db.$executeRaw`INSERT INTO storage.objects (bucket_id, name) VALUES ('trip-photos', ${mine}), ('trip-photos', ${theirs}), ('other', ${mine})`
+  })
+
+  it('an active user still reads, uploads and deletes only in their own folder', async () => {
+    const s = storage(ids.owner)
+    expect(await s.read()).toEqual([mine])
+    expect((await s.upload(`${ids.owner}/x/new.jpg`)).ok).toBe(true)
+    expect((await s.upload(`${ids.otherOwner}/x/new.jpg`)).ok).toBe(false)
+    expect(await s.remove(mine)).toEqual({ ok: true, value: 1 })
+    expect(await s.remove(theirs)).toEqual({ ok: true, value: 0 })
+    expect(await storage(null, 'anon').read()).toEqual([])
+  })
+
+  it('suspending blocks files, listening and presence at once; restoring brings them back', async () => {
+    await suspend(ids.owner, true)
+    const s = storage(ids.owner)
+    expect(await s.read()).toEqual([])
+    expect((await s.upload(`${ids.owner}/x/new.jpg`)).ok).toBe(false)
+    expect(await s.remove(mine)).toEqual({ ok: true, value: 0 })
+    expect(await readable({ sub: ids.owner, topic: topicT })).toEqual([])
+    // Someone else on the same trip is not affected
+    expect(await readable({ sub: ids.editor, topic: topicT })).toHaveLength(2)
+
+    await suspend(ids.owner, false)
+    expect(await s.read()).toEqual([mine])
+    expect(await readable({ sub: ids.owner, topic: topicT })).toHaveLength(2)
+  })
+
+  it('the helper is locked down like the other one', async () => {
+    const [row] = await db.$queryRaw<Array<Record<string, unknown>>>`
+      SELECT p.prosecdef AS secdef, p.proconfig AS config, p.proacl::text AS acl,
+             has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth, has_function_privilege('anon', p.oid, 'EXECUTE') AS anon
+      FROM pg_proc p WHERE p.proname = 'is_not_suspended'`
+    expect(row).toMatchObject({ secdef: true, config: ['search_path=""'], auth: true, anon: false })
+    expect(String(row.acl)).not.toMatch(/(^\{|,)=X/)
+  })
+
+  it('admin_audit_log: RLS on, no policies, nothing granted to anon or authenticated', async () => {
+    const [t] = await db.$queryRaw<Array<{ rls: boolean; policies: number }>>`
+      SELECT c.relrowsecurity AS rls, (SELECT count(*)::int FROM pg_policies p WHERE p.tablename = c.relname) AS policies
+      FROM pg_class c WHERE c.oid = 'public.admin_audit_log'::regclass`
+    expect(t).toEqual({ rls: true, policies: 0 })
+    for (const role of ['anon', 'authenticated'])
+      for (const p of ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) {
+        const [g] = await db.$queryRaw<Array<{ ok: boolean }>>`SELECT has_table_privilege(${role}, 'public.admin_audit_log', ${p}) AS ok`
+        expect(g.ok, `${role} ${p}`).toBe(false)
+      }
   })
 })

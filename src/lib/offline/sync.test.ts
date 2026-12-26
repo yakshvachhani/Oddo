@@ -47,6 +47,20 @@ describe('offline sync', () => {
     expect(listOfflineTrips('u1', Date.now(), s).map((r) => r.tripId)).toEqual(['ok'])
   })
 
+  it('deletes everything when an admin suspended the account', async () => {
+    const suspended = () => new Response('{}', { status: 403, headers: { 'X-Error-Code': 'ACCOUNT_SUSPENDED' } })
+    const a = mem()
+    saveOfflineTrip('u1', 't1', data(), Date.now(), a)
+    await syncOffline(server({ me: suspended() }), a)
+    expect(a.length).toBe(0)
+
+    const b = mem()
+    saveOfflineTrip('u1', 't1', data(), Date.now(), b)
+    saveOfflineTrip('u1', 't2', data(), Date.now(), b)
+    await refreshOfflineTrip('u1', 't1', server({ me: json(200), trips: { t1: suspended() } }), b)
+    expect(b.length).toBe(0)
+  })
+
   it('deletes everything when the session is gone (401), on /me or on a trip', async () => {
     const a = mem()
     saveOfflineTrip('u1', 't1', data(), Date.now(), a)

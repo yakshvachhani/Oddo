@@ -10,8 +10,10 @@ import {
   requireUser,
   withErrorHandler,
   apiSuccess,
+  ApiError,
 } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
+import { lockAdminChanges, countActiveAdmins } from '@/lib/admin/actions'
 import { updateProfileSchema } from '@/lib/validation/user.schema'
 import type { UserProfile } from '@/types'
 
@@ -54,10 +56,16 @@ export const PATCH = withErrorHandler(async (request: NextRequest) => {
 export const DELETE = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireUser(request)
 
-  // Delete user from Prisma (cascades to trips, saved destinations, etc.)
-  await prisma.user.delete({
-    where: { id: userId },
-  })
+  await prisma.$transaction(async (tx) => {
+    // The site must never be left without an admin
+    await lockAdminChanges(tx)
+    const me = await tx.user.findUnique({ where: { id: userId }, select: { isAdmin: true } })
+    if (me?.isAdmin && (await countActiveAdmins(tx)) <= 1) {
+      throw new ApiError(409, 'You are the only admin. Make someone else an admin before deleting your account.')
+    }
+    // Delete user from Prisma (cascades to trips, saved destinations, etc.)
+    await tx.user.delete({ where: { id: userId } })
+  }, { maxWait: 10_000, timeout: 15_000 })
 
   return apiSuccess({ message: 'Account deleted successfully.' })
 })
