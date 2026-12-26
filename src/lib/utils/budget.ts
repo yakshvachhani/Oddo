@@ -90,3 +90,24 @@ export function budgetUtilisationPercent(
   if (budget <= 0) return null
   return Math.min((parseFloat(totalEstimated) / budget) * 100, 100)
 }
+
+export type BudgetAlert = {
+  /** near: 80% or more · reached: exactly the budget · over: more than the budget */
+  level: 'near' | 'reached' | 'over'
+  /** Rounded down and not capped, so 99.9% never reads as 100% */
+  percent: number | null
+}
+
+/** Warns when planned spending reaches 80% and 100% of the budget. Null: nothing to warn about. */
+export function getBudgetAlert(totalEstimated: string, totalBudget: string | null): BudgetAlert | null {
+  if (totalBudget === null) return null
+  // Compare in cents: 0.1 + 0.2 must not count as over 0.3
+  const planned = Math.round(parseFloat(totalEstimated) * 100)
+  const budget = Math.round(parseFloat(totalBudget) * 100)
+  if (!(planned > 0) || !(budget >= 0)) return null
+  if (planned * 100 < budget * 80) return null
+  return {
+    level: planned > budget ? 'over' : planned === budget ? 'reached' : 'near',
+    percent: budget > 0 ? Math.floor((planned * 100) / budget) : null,
+  }
+}

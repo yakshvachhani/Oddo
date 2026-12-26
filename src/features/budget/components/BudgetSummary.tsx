@@ -16,7 +16,7 @@ import {
   PieChart,
 } from 'lucide-react'
 import type { BudgetSummary as BudgetSummaryType } from '@/types'
-import { formatAmount, budgetUtilisationPercent } from '@/lib/utils/budget'
+import { formatAmount, budgetUtilisationPercent, getBudgetAlert } from '@/lib/utils/budget'
 import { BudgetProgressRing } from './BudgetProgressRing'
 
 interface BudgetSummaryProps {
@@ -40,26 +40,40 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
   // Average daily expense
   const averageDaily = daysCount > 0 ? (totalEstimatedNum / daysCount).toFixed(2) : '0.00'
 
-  // Progress bar color
-  let progressColor = 'bg-[#14243A]'
-  if (utilPercent !== null) {
-    if (utilPercent > 90 || isOverBudget) progressColor = 'bg-red-500'
-    else if (utilPercent > 75) progressColor = 'bg-[#C6A66B]'
-    else progressColor = 'bg-[#879786]'
-  }
+  const alert = getBudgetAlert(summary.totalEstimated, summary.totalBudget)
+  const progressColor = !alert ? 'bg-[#879786]' : alert.level === 'near' ? 'bg-[#C6A66B]' : 'bg-red-500'
+  const usedPercent = alert?.percent ?? utilPercent
+
+  // Planned against paid
+  const paidPercent = totalEstimatedNum > 0 ? Math.min(Math.floor((totalPaidNum / totalEstimatedNum) * 100), 100) : 0
+  const stillToPay = Math.max(totalEstimatedNum - totalPaidNum, 0)
 
   return (
     <div className="space-y-4">
-      {/* Over-Budget Alert */}
-      {isOverBudget && (
-        <div className="rounded-2xl border border-red-200 bg-red-50/90 p-4 text-red-800 flex items-start gap-3 shadow-sm animate-pulse">
-          <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-          <div className="text-xs">
-            <h4 className="font-bold text-sm text-red-900">Budget Limit Exceeded</h4>
+      {/* Budget alert at 80% and 100% */}
+      {alert && (
+        <div
+          role="alert"
+          className={`flex items-start gap-3 rounded-2xl border p-4 text-sm shadow-sm ${
+            alert.level === 'near' ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-red-200 bg-red-50 text-red-900'
+          }`}
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+          <div className="min-w-0">
+            <h4 className="font-bold">
+              {alert.level === 'over'
+                ? 'Over budget'
+                : alert.level === 'reached'
+                ? 'Budget fully used'
+                : `${alert.percent}% of your budget is planned`}
+            </h4>
             <p className="mt-0.5">
-              Your estimated expenses exceed your allocated trip budget by{' '}
-              <span className="font-bold">{formatAmount(Math.abs(remainingNum!), curr)}</span>.
-              Review your scheduled activities or increase your trip budget limit.
+              {alert.level === 'over'
+                ? `Your plans cost ${formatAmount(Math.abs(remainingNum ?? 0), curr)} more than your budget of ${formatAmount(totalBudgetNum ?? 0, curr)}.`
+                : alert.level === 'reached'
+                ? 'Your plans use all of it. Anything you add will go over.'
+                : `You have ${formatAmount(remainingNum ?? 0, curr)} left.`}{' '}
+              Paid so far: {formatAmount(totalPaidNum, curr)}.
             </p>
           </div>
         </div>
@@ -170,7 +184,7 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
                 Budget Utilisation
               </span>
               <span className={isOverBudget ? 'text-red-600 font-bold' : 'text-[#14243A]'}>
-                {utilPercent?.toFixed(1)}% used
+                {usedPercent === null ? '—' : `${Math.floor(usedPercent)}% used`}
               </span>
             </div>
 
@@ -183,6 +197,32 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
             </div>
           </div>
         )}
+
+        {/* Planned against paid */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-semibold">
+            <span className="flex items-center gap-1.5 text-[#252A31]">
+              <CreditCard className="h-4 w-4 text-[#14243A]" />
+              Planned against paid
+            </span>
+            <span className="text-[#14243A]">{paidPercent}% paid</span>
+          </div>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-[#F1EDE4]">
+            <div className="h-full rounded-full bg-[#14243A]" style={{ width: `${paidPercent}%` }} />
+          </div>
+          <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+            {[
+              ['Planned', totalEstimatedNum],
+              ['Paid', totalPaidNum],
+              ['Still to pay', stillToPay],
+            ].map(([label, amount]) => (
+              <div key={label} className="flex gap-1.5">
+                <dt>{label}:</dt>
+                <dd className="font-semibold text-[#14243A]">{formatAmount(amount, curr)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
         {/* Daily metrics row */}
         <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#EAE5DA] text-xs text-muted gap-4">

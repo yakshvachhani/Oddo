@@ -22,11 +22,11 @@ export function BudgetProgressRing({
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (clamped / 100) * circumference
 
-  // Muted Sage under budget -> Champagne Gold near limit (>=75%) -> Crimson over 100%
+  // Muted Sage under budget -> Champagne Gold near limit (>=80%) -> Crimson at 100%
   let strokeColor = '#879786'
   if (percent !== null) {
-    if (percent > 100) strokeColor = '#B91C1C'
-    else if (percent >= 75) strokeColor = '#C6A66B'
+    if (percent >= 100) strokeColor = '#B91C1C'
+    else if (percent >= 80) strokeColor = '#C6A66B'
   }
 
   return (
