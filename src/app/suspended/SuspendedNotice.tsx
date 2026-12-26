@@ -21,7 +21,7 @@ export function SuspendedNotice() {
         </div>
         <h1 className="text-3xl font-semibold text-navy">Account suspended</h1>
         <p className="mt-3 text-sm text-ink">
-          An administrator has suspended this account, so you can&apos;t use GlobeTrotter for now. Your trips have not been
+          An administrator has suspended this account, so you can&apos;t use Tripweave for now. Your trips have not been
           deleted. If your account is restored, everything will be there when you sign in again.
         </p>
         <Button className="mt-6 w-full" onClick={() => void logout()}>

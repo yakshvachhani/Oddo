@@ -10,6 +10,7 @@ import React, { useState } from 'react'
 import { useParams } from 'next/navigation'
 import useSWR from 'swr'
 import Link from 'next/link'
+import { LegalLinks } from '@/components/layout/LegalLinks'
 import {
   Calendar as CalendarIcon,
   MapPin,
@@ -63,7 +64,7 @@ export default function PublicSharePage() {
 
   const handleShareTwitter = () => {
     if (!data?.trip) return
-    const text = encodeURIComponent(`Check out this travel itinerary: ${data.trip.title} on GlobeTrotter!`)
+    const text = encodeURIComponent(`Check out this travel itinerary: ${data.trip.title} on Tripweave!`)
     const url = encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')
     window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank')
   }
@@ -101,7 +102,7 @@ export default function PublicSharePage() {
             <Link href="/signup">
               <Button className="w-full font-bold shadow-md">
                 <Sparkles className="h-4 w-4" />
-                Plan Your Own Trip on GlobeTrotter
+                Plan Your Own Trip on Tripweave
               </Button>
             </Link>
           </div>
@@ -123,7 +124,7 @@ export default function PublicSharePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="flex items-center gap-2 font-black text-lg sm:text-xl text-[#14243A]">
             <Compass className="h-6 w-6" />
-            <span>GlobeTrotter</span>
+            <span>Tripweave</span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -288,7 +289,7 @@ export default function PublicSharePage() {
           </h3>
 
           <p className="text-sm sm:text-base text-primary-100 max-w-xl mx-auto leading-relaxed">
-            Create your free account on GlobeTrotter to copy this trip, customize activities, track expenses, and build your dream adventure.
+            Create your free account on Tripweave to copy this trip, customize activities, track expenses, and build your dream adventure.
           </p>
 
           <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
@@ -304,7 +305,8 @@ export default function PublicSharePage() {
 
       {/* Footer */}
       <footer className="print:hidden border-t border-[#EAE5DA] bg-white py-8 text-center text-xs text-muted">
-        <p>© 2025 GlobeTrotter — Empowering Personalized Travel Planning</p>
+        <p>© 2025 Tripweave — Empowering Personalized Travel Planning</p>
+        <LegalLinks className="mt-2" />
       </footer>
     </div>
   )

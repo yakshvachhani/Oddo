@@ -36,7 +36,7 @@ function Brand() {
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/40 bg-ocean text-gold">
         <Compass className="h-5 w-5" />
       </span>
-      <span className="font-serif text-lg font-semibold tracking-wide">GlobeTrotter</span>
+      <span className="font-serif text-lg font-semibold tracking-wide">Tripweave</span>
       <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-navy">
         <ShieldCheck className="h-3 w-3" />
         Admin

@@ -44,7 +44,7 @@ export function Navbar() {
             <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
-            <span>GlobeTrotter</span>
+            <span>Tripweave</span>
           </Link>
 
           {/* Desktop Nav Links */}

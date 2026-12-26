@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell
       title="Set New Password"
-      subtitle="Choose a strong password to secure your GlobeTrotter account."
+      subtitle="Choose a strong password to secure your Tripweave account."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
