@@ -15,7 +15,7 @@ import {
   Plane,
 } from 'lucide-react'
 import type { City, Activity, Trip, ItineraryDay, ApiResponse } from '@/types'
-import { Modal } from '@/components/ui/Modal'
+import { Modal, ModalActions } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
@@ -231,7 +231,7 @@ export function AddToTripModal({
       {/* Success State */}
       {successTripId ? (
         <div className="py-6 flex flex-col items-center text-center">
-          <div className="h-16 w-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-4">
+          <div className="h-16 w-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-4 shrink-0">
             <Check className="h-8 w-8" />
           </div>
           <h3 className="text-lg font-bold text-[#14243A]">
@@ -282,7 +282,7 @@ export function AddToTripModal({
                   className="h-12 w-12 rounded-lg object-cover border border-[#EAE5DA]"
                 />
               ) : (
-                <div className="h-12 w-12 rounded-lg bg-primary-100 text-[#263F5B] flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-primary-100 text-[#263F5B] flex items-center justify-center shrink-0">
                   <MapPin className="h-6 w-6" />
                 </div>
               )}
@@ -421,7 +421,7 @@ export function AddToTripModal({
               )}
 
               {/* Modal Footer */}
-              <div className="pt-4 border-t border-[#EAE5DA] flex items-center justify-end gap-3">
+              <ModalActions>
                 <Button variant="secondary" type="button" onClick={onClose} disabled={isSubmitting}>
                   Cancel
                 </Button>
@@ -435,7 +435,7 @@ export function AddToTripModal({
                   <Plus className="h-4 w-4 mr-1" />
                   {city ? 'Assign City to Day' : 'Add to Day'}
                 </Button>
-              </div>
+              </ModalActions>
             </>
           )}
         </form>

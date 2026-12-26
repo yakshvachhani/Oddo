@@ -34,7 +34,7 @@ import type {
   CreateItineraryItemRequest,
   UpdateItineraryItemRequest,
 } from '@/types'
-import { Modal } from '@/components/ui/Modal'
+import { Modal, ModalActions } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
@@ -368,7 +368,7 @@ export function AddItemModal({
             </div>
 
             {/* Activities List */}
-            <div className="max-h-80 overflow-y-auto space-y-2.5 pr-1">
+            <div className="space-y-2.5 sm:max-h-80 sm:overflow-y-auto sm:pr-1">
               {isSearching ? (
                 <div className="py-12 text-center text-xs text-muted">Searching activities...</div>
               ) : activities.length === 0 ? (
@@ -594,7 +594,7 @@ export function AddItemModal({
             />
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EAE5DA]">
+            <ModalActions>
               <Button variant="secondary" type="button" onClick={onClose} disabled={isSubmitting}>
                 Cancel
               </Button>
@@ -602,7 +602,7 @@ export function AddItemModal({
                 <Check className="h-4 w-4" />
                 {isEditing ? 'Save Changes' : 'Add to Day'}
               </Button>
-            </div>
+            </ModalActions>
           </form>
         )}
       </div>

@@ -99,18 +99,18 @@ export default async function HomePage() {
     <div className="min-h-screen bg-[#F8F6F1] text-[#252A31] flex flex-col">
       {/* ── Top Editorial Navigation ──────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-[#14243A] text-white border-b border-[#263F5B]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-wide text-white"
+            className="flex items-center gap-2 sm:gap-2.5 font-serif text-xl sm:text-2xl font-semibold tracking-wide text-white"
           >
-            <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
             <span>GlobeTrotter</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-[#F8F6F1]/75">
+          <nav className="hidden lg:flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-[#F8F6F1]/75">
             <a href="#experience" className="hover:text-[#C6A66B] transition-colors">
               Experience
             </a>
@@ -128,14 +128,16 @@ export default async function HomePage() {
                 href="/dashboard"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#C6A66B] px-4 py-2 text-xs font-semibold text-[#14243A] hover:bg-[#D4BA88] transition-colors"
               >
-                <span>Open Dashboard</span>
+                <span>
+                  <span className="hidden sm:inline">Open </span>Dashboard
+                </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 text-xs font-medium text-[#F8F6F1]/90 hover:text-white transition-colors"
+                  className="inline-flex items-center whitespace-nowrap px-1 sm:px-3.5 py-2 text-xs font-medium text-[#F8F6F1]/90 hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
@@ -143,8 +145,10 @@ export default async function HomePage() {
                   href="/signup"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#C6A66B] px-4 py-2 text-xs font-semibold text-[#14243A] hover:bg-[#D4BA88] transition-colors"
                 >
-                  <span>Start Planning</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span>
+                    Start<span className="hidden sm:inline"> Planning</span>
+                  </span>
+                  <ArrowRight className="hidden h-3.5 w-3.5 sm:block" />
                 </Link>
               </>
             )}
@@ -294,7 +298,7 @@ export default async function HomePage() {
                   {/* Budget & Community Footer Strip */}
                   <div className="pt-2 flex items-center justify-between gap-4 border-t border-[#EAE5DA]">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full border-[3px] border-[#879786] flex items-center justify-center text-xs font-semibold text-[#14243A]">
+                      <div className="h-10 w-10 rounded-full border-[3px] border-[#879786] flex items-center justify-center text-xs font-semibold text-[#14243A] shrink-0">
                         68%
                       </div>
                       <div>
@@ -341,7 +345,7 @@ export default async function HomePage() {
                         <span className="font-serif text-2xl font-semibold text-gold-ink">
                           {pillar.number}
                         </span>
-                        <div className="h-10 w-10 rounded-xl bg-white border border-[#EAE5DA] text-[#14243A] flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-xl bg-white border border-[#EAE5DA] text-[#14243A] flex items-center justify-center shrink-0">
                           <Icon className="h-5 w-5" />
                         </div>
                       </div>
@@ -514,13 +518,13 @@ export default async function HomePage() {
           </div>
           <p>© {new Date().getFullYear()} GlobeTrotter. Crafted for discerning travelers.</p>
           <div className="flex items-center gap-5">
-            <Link href="/discover" className="hover:text-white transition-colors">
+            <Link href="/discover" className="inline-flex items-center hover:text-white transition-colors">
               Discover
             </Link>
-            <Link href="/trips" className="hover:text-white transition-colors">
+            <Link href="/trips" className="inline-flex items-center hover:text-white transition-colors">
               Trips
             </Link>
-            <Link href="/login" className="hover:text-white transition-colors">
+            <Link href="/login" className="inline-flex items-center hover:text-white transition-colors">
               Sign In
             </Link>
           </div>

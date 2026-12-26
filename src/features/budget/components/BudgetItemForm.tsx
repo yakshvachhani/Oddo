@@ -8,7 +8,7 @@
 import React, { useState } from 'react'
 import { Plus, DollarSign, Check } from 'lucide-react'
 import type { BudgetCategory, CreateBudgetItemRequest } from '@/types'
-import { Modal } from '@/components/ui/Modal'
+import { Modal, ModalActions } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ALL_BUDGET_CATEGORIES } from '@/lib/utils/budget'
@@ -138,7 +138,7 @@ export function BudgetItemForm({
         </label>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EAE5DA]">
+        <ModalActions>
           <Button variant="secondary" type="button" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
@@ -146,7 +146,7 @@ export function BudgetItemForm({
             <Check className="h-4 w-4" />
             Add Expense
           </Button>
-        </div>
+        </ModalActions>
       </form>
     </Modal>
   )

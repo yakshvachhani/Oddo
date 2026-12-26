@@ -202,7 +202,7 @@ export function BudgetBreakdown({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="table-cards w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#EAE5DA] bg-[#F8F6F1]/70 text-muted font-semibold">
                   <th className="py-3 px-3 rounded-l-lg">Expense Item</th>
@@ -220,12 +220,12 @@ export function BudgetBreakdown({
                   return (
                     <tr key={item.id} className="hover:bg-[#F8F6F1]/80 transition-colors">
                       {/* Title / Label */}
-                      <td className="py-3 px-3 font-semibold text-[#14243A]">
+                      <td data-title className="py-3 px-3 font-semibold text-[#14243A]">
                         {item.label}
                       </td>
 
                       {/* Category Badge */}
-                      <td className="py-3 px-3">
+                      <td data-label="Category" className="py-3 px-3">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium ${colors.bg} ${colors.text} border border-[#EAE5DA]/50`}
                         >
@@ -235,7 +235,7 @@ export function BudgetBreakdown({
                       </td>
 
                       {/* Itinerary Link */}
-                      <td className="py-3 px-3 text-muted">
+                      <td data-label="Type" className="py-3 px-3 text-muted">
                         {item.itineraryItemId ? (
                           <span className="inline-flex items-center gap-1 text-xs text-[#14243A] bg-[#F8F6F1] px-2 py-0.5 rounded">
                             Activity Linked
@@ -246,18 +246,18 @@ export function BudgetBreakdown({
                       </td>
 
                       {/* Amount */}
-                      <td className="py-3 px-3 text-right font-bold text-[#14243A]">
+                      <td data-label="Amount" className="py-3 px-3 text-right font-bold text-[#14243A]">
                         {formatAmount(item.amount, item.currency || curr)}
                       </td>
 
                       {/* Paid / Unpaid Toggle */}
-                      <td className="py-3 px-3 text-center">
+                      <td data-label="Status" className="py-3 px-3 text-center">
                         <button
                           type="button"
                           onClick={() => onTogglePaidStatus?.(item)}
                           disabled={readOnly}
                           className={`
-                            inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all
+                            inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all justify-center
                             ${
                               item.isPaid
                                 ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'

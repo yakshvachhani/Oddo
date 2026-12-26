@@ -134,7 +134,7 @@ function LoginForm() {
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-[#263F5B] hover:text-[#14243A] transition-colors"
+              className="inline-flex items-center text-xs font-medium text-[#263F5B] hover:text-[#14243A] transition-colors"
             >
               Forgot password?
             </Link>

@@ -247,7 +247,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/trips/${trip.id}/print`}
-            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
+            className="inline-flex items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
           >
             Offline copy
           </Link>
@@ -261,7 +261,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
           </button>
           <Link
             href={`/trips/${trip.id}/print`}
-            className="rounded-lg border border-[#EAE5DA] bg-white px-3 py-1.5 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1]"
+            className="inline-flex items-center rounded-lg border border-[#EAE5DA] bg-white px-3 py-1.5 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1]"
           >
             Print / Save PDF
           </Link>

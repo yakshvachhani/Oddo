@@ -13,6 +13,8 @@ import type { Trip, TripStatus } from '@/types'
 import { ApiClientError } from '@/lib/api/client'
 import { EditConflictNotice } from '@/components/ui/EditConflictNotice'
 import { isEditConflict } from '@/lib/api/conflict'
+import { Button } from '@/components/ui/Button'
+import { Modal, ModalActions } from '@/components/ui/Modal'
 
 export type TripFormInput = {
   title: string
@@ -133,28 +135,8 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14243A]/50 backdrop-blur-xs p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="trip-form-title"
-    >
-      <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-[#EAE5DA] overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5DA]">
-          <h2 id="trip-form-title" className="font-serif text-lg font-semibold text-[#14243A]">
-            Edit Trip Details
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-muted hover:text-[#252A31] hover:bg-[#F1EDE4]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-4">
+    <Modal isOpen onClose={onClose} title="Edit Trip Details" size="xl">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div role="alert" className="flex items-center gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -239,16 +221,15 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
             <textarea id="trip-description" rows={3} value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} className={field} />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#EAE5DA]">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#EAE5DA] text-[#252A31] hover:bg-[#F8F6F1]">
+          <ModalActions>
+            <Button variant="secondary" type="button" onClick={onClose} disabled={isSaving}>
               Cancel
-            </button>
-            <button type="submit" disabled={isSaving} className="px-4 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B] shadow-sm disabled:opacity-75">
-              {isSaving ? 'Saving…' : 'Save Changes'}
-            </button>
-          </div>
+            </Button>
+            <Button type="submit" isLoading={isSaving}>
+              Save Changes
+            </Button>
+          </ModalActions>
         </form>
-      </div>
-    </div>
+    </Modal>
   )
 }

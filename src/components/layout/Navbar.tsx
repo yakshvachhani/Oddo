@@ -40,14 +40,14 @@ export function Navbar() {
         {/* Brand Logo */}
         <div className="flex items-center gap-8">
           <Link href="/dashboard" className="flex items-center gap-2.5 font-serif text-2xl font-semibold text-white tracking-wide">
-            <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
             <span>GlobeTrotter</span>
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
               const Icon = link.icon
               const isActive = pathname === link.href || (link.href !== '/dashboard' && Boolean(pathname?.startsWith(link.href)))
@@ -91,6 +91,7 @@ export function Navbar() {
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[#263F5B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C6A66B]"
               aria-expanded={isUserMenuOpen}
+              aria-label="Account menu"
             >
               {profile?.avatarUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -100,11 +101,11 @@ export function Navbar() {
                   className="h-8 w-8 rounded-full object-cover border border-[#C6A66B]/50"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#263F5B] border border-[#C6A66B]/50 text-[#C6A66B] font-semibold text-xs flex items-center justify-center">
+                <div className="h-8 w-8 rounded-full bg-[#263F5B] border border-[#C6A66B]/50 text-[#C6A66B] font-semibold text-xs flex items-center justify-center shrink-0">
                   {avatarLetter}
                 </div>
               )}
-              <span className="hidden lg:inline text-xs font-medium text-[#F8F6F1]/90 max-w-[120px] truncate">
+              <span className="hidden xl:inline text-xs font-medium text-[#F8F6F1]/90 max-w-[120px] truncate">
                 {displayName}
               </span>
             </button>
@@ -171,8 +172,9 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-[#F8F6F1]/80 hover:bg-[#263F5B] focus:outline-none"
+            className="lg:hidden p-2 rounded-lg text-[#F8F6F1]/80 hover:bg-[#263F5B] focus:outline-none"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -181,7 +183,7 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-[#263F5B] bg-[#14243A] px-4 pt-3 pb-6 space-y-1.5">
+        <div className="lg:hidden border-t border-[#263F5B] bg-[#14243A] max-h-[calc(100dvh-4rem)] overflow-y-auto px-4 pt-3 pb-6 space-y-1.5">
           {navLinks.map((link) => {
             const Icon = link.icon
             const isActive = pathname === link.href

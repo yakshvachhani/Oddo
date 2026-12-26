@@ -80,7 +80,7 @@ export default function DashboardPage() {
 
       {/* Quick Stats Grid */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#14243A]/5 text-[#14243A] flex items-center justify-center shrink-0">
             <Plane className="h-5 w-5" />
           </div>
@@ -90,7 +90,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#879786]/15 text-sage-ink flex items-center justify-center shrink-0">
             <Clock className="h-5 w-5" />
           </div>
@@ -100,7 +100,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#263F5B]/10 text-[#263F5B] flex items-center justify-center shrink-0">
             <CheckCircle2 className="h-5 w-5" />
           </div>
@@ -110,7 +110,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center shrink-0">
             <Bookmark className="h-5 w-5" />
           </div>
@@ -207,7 +207,7 @@ export default function DashboardPage() {
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/budget`}
-                      className="text-xs font-medium text-muted hover:text-[#14243A]"
+                      className="inline-flex items-center text-xs font-medium text-muted hover:text-[#14243A]"
                     >
                       Budget
                     </Link>

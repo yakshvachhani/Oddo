@@ -218,13 +218,13 @@ export default function MyTripsPage() {
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/budget`}
-                      className="text-xs font-semibold text-muted hover:text-[#252A31] px-2"
+                      className="inline-flex items-center text-xs font-semibold text-muted hover:text-[#252A31] px-2"
                     >
                       Budget
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/calendar`}
-                      className="text-xs font-semibold text-muted hover:text-[#252A31] px-2"
+                      className="inline-flex items-center text-xs font-semibold text-muted hover:text-[#252A31] px-2"
                     >
                       Calendar
                     </Link>

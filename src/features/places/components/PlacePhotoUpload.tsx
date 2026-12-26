@@ -167,7 +167,7 @@ export function PlacePhotoUpload({ tripId, canUpload = true, isOwner = true, onP
               type="button"
               onClick={clearSelection}
               aria-label="Remove selected photo"
-              className="absolute top-2 right-2 h-7 w-7 rounded-full bg-[#14243A]/80 text-white flex items-center justify-center hover:bg-[#14243A]"
+              className="absolute top-2 right-2 h-7 w-7 rounded-full bg-[#14243A]/80 text-white flex items-center justify-center hover:bg-[#14243A] shrink-0"
             >
               <X className="h-4 w-4" />
             </button>

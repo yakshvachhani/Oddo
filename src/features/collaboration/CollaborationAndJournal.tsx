@@ -193,7 +193,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
         <h3 className="text-base font-semibold text-[#14243A]">Trip Members</h3>
         <p className="mb-3 text-sm text-muted">
           {isOwner
-            ? 'Invite people with a link (no email is sent). They get access once they accept it while logged in with the invited email address. For a public read-only link, use “Share Trip” at the top of the page.'
+            ? 'Invite people with a link (no email is sent). They get access once they accept it while logged in with the invited email address. For a public read-only link, use “Share” at the top of the page.'
             : `You are ${role === 'EDITOR' ? 'an editor' : 'a viewer'} on this trip.`}
         </p>
         {inviteLink && (

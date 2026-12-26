@@ -116,7 +116,7 @@ export default function ProfilePage() {
       {/* Profile Form Card */}
       <div className="bg-white rounded-3xl border border-[#EAE5DA] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex items-center gap-4 pb-6 border-b border-[#EAE5DA]">
-          <div className="h-16 w-16 rounded-full bg-[#14243A] text-white font-black text-2xl flex items-center justify-center shadow-md">
+          <div className="h-16 w-16 rounded-full bg-[#14243A] text-white font-black text-2xl flex items-center justify-center shadow-md shrink-0">
             {fullName ? fullName.charAt(0).toUpperCase() : user?.email?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div>

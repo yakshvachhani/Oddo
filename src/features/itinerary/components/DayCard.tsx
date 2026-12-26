@@ -207,7 +207,7 @@ export function DayCard({
 
         {/* Right: Stats + Quick Actions + Chevron */}
         <div
-          className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3"
+          className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Day metrics */}
@@ -233,7 +233,8 @@ export function DayCard({
               title="Assign city to this day"
             >
               <MapPin className="h-3.5 w-3.5 text-[#14243A]" />
-              <span className="hidden md:inline">{day.city ? 'Change City' : 'Set City'}</span>
+              <span className="sm:hidden">City</span>
+              <span className="hidden sm:inline">{day.city ? 'Change City' : 'Set City'}</span>
             </Button>
           )}
 
@@ -352,7 +353,7 @@ export function DayCard({
 
             {day.items.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#EAE5DA] p-8 text-center bg-[#F8F6F1]/50">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F6F1] text-[#14243A] mb-2">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F6F1] text-[#14243A] mb-2 shrink-0">
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <p className="text-sm font-semibold text-[#252A31]">No activities scheduled yet</p>
@@ -426,7 +427,7 @@ export function DayCard({
           )}
 
           {/* Cities List */}
-          <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+          <div className="space-y-2 sm:max-h-72 sm:overflow-y-auto sm:pr-1">
             {isSearchingCities ? (
               <div className="py-8 text-center text-xs text-muted">Searching cities...</div>
             ) : availableCities.length === 0 ? (

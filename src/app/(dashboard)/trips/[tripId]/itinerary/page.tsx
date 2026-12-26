@@ -75,7 +75,7 @@ export default function TripItineraryPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
+        <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center shrink-0">
           <Layers className="h-5 w-5" />
         </div>
         <div>

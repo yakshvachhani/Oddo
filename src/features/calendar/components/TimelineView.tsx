@@ -154,7 +154,7 @@ export function TimelineView({ days, currency = 'USD', selectedDayNumber }: Time
                       return (
                         <div key={item.id} className="relative group">
                           {/* Timeline node icon */}
-                          <div className="absolute -left-6 sm:-left-8 top-1.5 h-6 w-6 rounded-full bg-white border-2 border-[#263F5B] shadow-sm flex items-center justify-center text-[#14243A]">
+                          <div className="absolute -left-6 sm:-left-8 top-1.5 h-6 w-6 rounded-full bg-white border-2 border-[#263F5B] shadow-sm flex items-center justify-center text-[#14243A] shrink-0">
                             <CatIcon className="h-3 w-3" />
                           </div>
 

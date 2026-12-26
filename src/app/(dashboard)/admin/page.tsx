@@ -51,7 +51,7 @@ export default async function AdminPage() {
         {stats.recentSignups.length === 0 ? (
           <p className="text-sm text-muted">No users yet.</p>
         ) : (
-          <table className="w-full text-xs">
+          <table className="table-cards w-full text-xs">
             <thead>
               <tr className="text-left text-muted border-b border-[#EAE5DA]">
                 <th className="py-1 pr-2">Name</th>
@@ -62,9 +62,9 @@ export default async function AdminPage() {
             <tbody>
               {stats.recentSignups.map((u) => (
                 <tr key={u.id} className="border-b border-[#EAE5DA]">
-                  <td className="py-1 pr-2">{u.fullName ?? '—'}</td>
-                  <td className="py-1 pr-2">{u.email}</td>
-                  <td className="py-1">{formatUtc(u.createdAt)}</td>
+                  <td data-title className="py-1 pr-2">{u.fullName ?? '—'}</td>
+                  <td data-label="Email" className="py-1 pr-2">{u.email}</td>
+                  <td data-label="Joined (UTC)" className="py-1">{formatUtc(u.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

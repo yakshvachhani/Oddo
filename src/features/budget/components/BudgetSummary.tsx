@@ -81,7 +81,7 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
             <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Trip Budget
             </span>
-            <div className="h-9 w-9 rounded-xl bg-[#F8F6F1] text-[#263F5B] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#F8F6F1] text-[#263F5B] flex items-center justify-center shrink-0">
               <DollarSign className="h-5 w-5" />
             </div>
           </div>
@@ -97,7 +97,7 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
             <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Total Estimated
             </span>
-            <div className="h-9 w-9 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center shrink-0">
               <TrendingUp className="h-5 w-5" />
             </div>
           </div>
@@ -113,7 +113,7 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
             <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Total Paid
             </span>
-            <div className="h-9 w-9 rounded-xl bg-[#879786]/15 text-sage-ink flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#879786]/15 text-sage-ink flex items-center justify-center shrink-0">
               <CreditCard className="h-5 w-5" />
             </div>
           </div>

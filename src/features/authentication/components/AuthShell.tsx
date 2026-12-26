@@ -17,7 +17,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
       <aside className="hidden lg:flex lg:w-[46%] bg-[#14243A] text-white p-12 flex-col justify-between relative overflow-hidden">
         <div className="relative z-10">
           <Link href="/" className="inline-flex items-center gap-3 font-serif text-2xl font-semibold tracking-wide text-white">
-            <div className="h-10 w-10 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center">
+            <div className="h-10 w-10 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
             <span>GlobeTrotter</span>
@@ -58,7 +58,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
           {/* Mobile Brand Header */}
           <div className="lg:hidden flex justify-center">
             <Link href="/" className="inline-flex items-center gap-2.5 font-serif text-2xl font-semibold text-[#14243A]">
-              <div className="h-9 w-9 rounded-lg bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
+              <div className="h-9 w-9 rounded-lg bg-[#14243A] text-[#C6A66B] flex items-center justify-center shrink-0">
                 <Compass className="h-5 w-5" />
               </div>
               <span>GlobeTrotter</span>

@@ -83,7 +83,7 @@ export default function InvitePage() {
     <div className="mx-auto max-w-lg px-4 py-16">
       <div className="rounded-2xl border border-[#EAE5DA] bg-white p-8 shadow-sm space-y-5">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
+          <div className="h-11 w-11 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center shrink-0">
             <Users className="h-5 w-5" />
           </div>
           <div>

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { twMerge } from 'tailwind-merge'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#263F5B] focus:ring-offset-2 focus:ring-offset-[#F8F6F1] disabled:pointer-events-none disabled:border-transparent disabled:bg-[#E4DED1] disabled:text-ink disabled:shadow-none',
+  'inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#263F5B] focus:ring-offset-2 focus:ring-offset-[#F8F6F1] disabled:pointer-events-none disabled:border-transparent disabled:bg-[#E4DED1] disabled:text-ink disabled:shadow-none',
   {
     variants: {
       variant: {

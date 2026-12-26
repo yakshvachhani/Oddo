@@ -99,9 +99,9 @@ export function ItineraryItemCard({
       `}
     >
       <div className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           {/* Main Info */}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 w-full">
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <Badge activityCategory={item.category} className="flex items-center gap-1 font-medium">
                 <CategoryIcon className="h-3 w-3" />
@@ -162,16 +162,16 @@ export function ItineraryItemCard({
 
           {/* Action buttons (if not read-only) */}
           {!readOnly && (
-            <div className="flex flex-col sm:flex-row items-center gap-1 shrink-0 ml-2">
+            <div className="flex shrink-0 items-center justify-end gap-1 border-t border-sand pt-2 sm:ml-2 sm:border-0 sm:pt-0">
               {/* Move Up/Down buttons for rock-solid ordering */}
-              <div className="flex sm:flex-col items-center bg-[#F1EDE4] rounded-lg p-0.5">
+              <div className="mr-auto flex items-center rounded-lg bg-[#F1EDE4] p-0.5 sm:mr-0 lg:flex-col">
                 <button
                   type="button"
                   disabled={isFirst}
                   onClick={() => onMoveUp?.(item.id)}
                   title="Move earlier"
                   aria-label="Move item up"
-                  className="p-1 rounded text-muted hover:text-[#14243A] hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                  className="p-1 inline-flex items-center justify-center rounded text-muted hover:text-[#14243A] hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                 >
                   <ChevronUp className="h-4 w-4" />
                 </button>
@@ -181,7 +181,7 @@ export function ItineraryItemCard({
                   onClick={() => onMoveDown?.(item.id)}
                   title="Move later"
                   aria-label="Move item down"
-                  className="p-1 rounded text-muted hover:text-[#14243A] hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
+                  className="p-1 inline-flex items-center justify-center rounded text-muted hover:text-[#14243A] hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
@@ -194,7 +194,7 @@ export function ItineraryItemCard({
                   onClick={() => onEdit(item)}
                   title="Edit item"
                   aria-label="Edit item"
-                  className="p-2 rounded-lg text-muted hover:text-[#14243A] hover:bg-[#F8F6F1] transition-colors"
+                  className="inline-flex items-center justify-center p-2 rounded-lg text-muted hover:text-[#14243A] hover:bg-[#F8F6F1] transition-colors"
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>
@@ -207,7 +207,7 @@ export function ItineraryItemCard({
                   onClick={() => setShowDeleteConfirm(true)}
                   title="Delete item"
                   aria-label="Delete item"
-                  className="p-2 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
+                  className="inline-flex items-center justify-center p-2 rounded-lg text-muted hover:text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -218,7 +218,7 @@ export function ItineraryItemCard({
 
         {/* Delete Confirmation Overlay */}
         {showDeleteConfirm && (
-          <div className="mt-3 p-3 bg-red-50 rounded-lg border border-red-200 flex flex-col sm:flex-row items-center justify-between gap-2 animate-fadeIn">
+          <div className="mt-3 p-3 bg-red-50 rounded-lg border border-red-200 flex flex-wrap items-center justify-between gap-2 animate-fadeIn">
             <div className="flex items-center gap-2 text-xs text-red-800">
               <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
               <span>Remove this activity from the day?</span>

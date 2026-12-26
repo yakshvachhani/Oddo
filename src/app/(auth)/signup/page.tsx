@@ -65,7 +65,7 @@ export default function SignupPage() {
         subtitle="One final step before your journey begins."
       >
         <div className="rounded-xl bg-[#879786]/15 border border-[#879786]/30 p-5 text-center space-y-3">
-          <div className="mx-auto h-11 w-11 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-sage-ink">
+          <div className="mx-auto h-11 w-11 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-sage-ink shrink-0">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <p className="text-sm font-semibold text-[#14243A]">Verification link sent</p>

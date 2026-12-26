@@ -42,10 +42,33 @@ export function Modal({
     return () => { document.body.style.overflow = '' }
   }, [isOpen])
 
+  // iPhones lay the keyboard over the page without resizing it. Keep the dialog inside
+  // the part that is still visible, so its Save button is never underneath.
+  const overlayRef = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const visible = window.visualViewport
+    if (!isOpen || !visible) return
+    const fit = () => {
+      const overlay = overlayRef.current
+      if (!overlay || visible.scale > 1.01) return // the user pinch-zoomed: leave it alone
+      overlay.style.top = `${visible.offsetTop}px`
+      overlay.style.height = `${visible.height}px`
+    }
+    fit()
+    visible.addEventListener('resize', fit)
+    visible.addEventListener('scroll', fit)
+    return () => {
+      visible.removeEventListener('resize', fit)
+      visible.removeEventListener('scroll', fit)
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
+  // Phones: a sheet from the bottom edge. Larger screens: a centred dialog.
+  // !m-0: a parent with space-y would otherwise push the whole overlay down.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div ref={overlayRef} className="!m-0 fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-center sm:items-center">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-[#14243A]/50 backdrop-blur-[2px]"
@@ -54,9 +77,9 @@ export function Modal({
       {/* Panel */}
       <div
         className={`
-          relative z-10 w-full ${SIZE_CLASSES[size]} mx-4
-          rounded-2xl bg-white border border-[#EAE5DA] shadow-2xl
-          max-h-[90vh] flex flex-col
+          relative z-10 w-full ${SIZE_CLASSES[size]} sm:mx-4
+          rounded-t-2xl sm:rounded-2xl bg-white border border-[#EAE5DA] shadow-2xl
+          max-h-[94%] sm:max-h-[90%] flex flex-col
         `}
         role="dialog"
         aria-modal="true"
@@ -64,7 +87,7 @@ export function Modal({
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-[#EAE5DA]">
+          <div className="flex items-start justify-between gap-4 p-4 sm:p-6 sm:pb-4 border-b border-[#EAE5DA]">
             <div>
               {title && (
                 <h2 id="modal-title" className="font-serif text-lg font-semibold text-[#14243A]">
@@ -87,8 +110,17 @@ export function Modal({
           </div>
         )}
         {/* Body */}
-        <div className="overflow-y-auto p-6 flex-1">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">{children}</div>
       </div>
+    </div>
+  )
+}
+
+/** Cancel / Save row that stays at the bottom of the dialog while the form scrolls. */
+export function ModalActions({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky -bottom-4 z-10 -mx-4 -mb-4 flex items-center justify-end gap-3 border-t border-[#EAE5DA] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6 [&>*]:flex-1 sm:[&>*]:flex-none">
+      {children}
     </div>
   )
 }

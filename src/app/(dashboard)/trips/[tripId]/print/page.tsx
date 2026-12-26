@@ -196,8 +196,8 @@ export default function PrintTripPage() {
             ) : (
               <ul className="mt-1 space-y-1.5">
                 {day.items.map((item, i) => (
-                  <li key={i} className="flex gap-3 text-sm">
-                    <span className="w-28 shrink-0 text-xs text-muted">{formatTimeRange(item.startTime, item.endTime)}</span>
+                  <li key={i} className="flex flex-wrap gap-x-3 text-sm sm:flex-nowrap">
+                    <span className="w-full shrink-0 text-xs text-muted sm:w-32 print:w-32">{formatTimeRange(item.startTime, item.endTime)}</span>
                     <span className="flex-1">
                       <span className="font-semibold">{item.title}</span>
                       <span className="text-xs text-muted"> · {label(item.category)}</span>
@@ -217,7 +217,7 @@ export default function PrintTripPage() {
       {bookings.length > 0 && (
         <section className="space-y-2 break-inside-avoid">
           <h2 className="font-serif text-lg font-semibold text-[#14243A]">Bookings</h2>
-          <table className="w-full text-xs border-collapse">
+          <table className="table-cards w-full text-xs border-collapse">
             <thead>
               <tr className="text-left text-muted border-b border-[#EAE5DA]">
                 <th className="py-1 pr-2">Booking</th>
@@ -229,13 +229,13 @@ export default function PrintTripPage() {
             <tbody>
               {bookings.map((b, i) => (
                 <tr key={i} className="border-b border-[#EAE5DA] align-top">
-                  <td className="py-1 pr-2">
+                  <td data-title className="py-1 pr-2">
                     <span className="font-semibold">{b.title}</span>
                     <span className="block text-muted">{label(b.type)}{b.provider ? ` · ${b.provider}` : ''}</span>
                   </td>
-                  <td className="py-1 pr-2">{formatDateTime(b.startDateTime)}{b.endDateTime ? ` → ${formatDateTime(b.endDateTime)}` : ''}</td>
-                  <td className="py-1 pr-2">{b.location ?? ''}</td>
-                  {trip.myRole !== 'VIEWER' && !offline && <td className="py-1 font-mono">{b.confirmationNumber ?? ''}</td>}
+                  <td data-label="When" className="py-1 pr-2">{formatDateTime(b.startDateTime)}{b.endDateTime ? ` → ${formatDateTime(b.endDateTime)}` : ''}</td>
+                  <td data-label="Where" className="py-1 pr-2">{b.location ?? '—'}</td>
+                  {trip.myRole !== 'VIEWER' && !offline && <td data-label="Confirmation" className="py-1 font-mono">{b.confirmationNumber ?? '—'}</td>}
                 </tr>
               ))}
             </tbody>

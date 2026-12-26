@@ -209,7 +209,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#14243A] text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2 animate-bounce">
+        <div className="fixed inset-x-4 bottom-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 bg-[#14243A] text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2 animate-bounce">
           <Sparkles className="h-4 w-4 text-amber-400" />
           <span>{toastMessage}</span>
         </div>
@@ -263,6 +263,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
                 onClick={handleExpandAll}
                 className="h-8 text-xs px-2.5"
                 title="Expand all days"
+                aria-label="Expand all days"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Expand All</span>
@@ -273,6 +274,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
                 onClick={handleCollapseAll}
                 className="h-8 text-xs px-2.5"
                 title="Collapse all days"
+                aria-label="Collapse all days"
               >
                 <ChevronUp className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Collapse All</span>

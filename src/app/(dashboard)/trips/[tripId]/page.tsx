@@ -57,6 +57,7 @@ import { useBudget } from '@/hooks/useBudget'
 import { useItinerary } from '@/hooks/useItinerary'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
+import { ScrollTabs } from '@/components/ui/ScrollTabs'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
@@ -225,7 +226,7 @@ function TripDetailContent() {
     <div className="min-h-screen pb-20">
       {/* Top Breadcrumb & Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="flex items-center justify-between gap-4 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-4">
           <Link
             href="/trips"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-[#14243A] transition-colors"
@@ -234,7 +235,7 @@ function TripDetailContent() {
             <span>My Trips</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <TripLiveBar />
             {!isOwner && (
               <span className="rounded-full bg-[#F1EDE4] px-3 py-1 text-xs font-semibold text-[#14243A]">
@@ -243,7 +244,7 @@ function TripDetailContent() {
             )}
             <Link
               href={`/trips/${tripId}/print`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#EAE5DA] bg-white px-3 text-xs font-semibold text-[#14243A] hover:bg-[#F8F6F1]"
+              className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#EAE5DA] bg-white px-3 text-xs font-semibold text-[#14243A] hover:bg-[#F8F6F1]"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Print / PDF</span>
@@ -264,7 +265,7 @@ function TripDetailContent() {
                 variant="secondary"
                 size="sm"
                 onClick={handleOpenShare}
-                className="h-8 text-xs font-semibold px-3"
+                className="hidden sm:inline-flex h-8 text-xs font-semibold px-3"
               >
                 <Share2 className="h-3.5 w-3.5 text-[#14243A]" />
                 <span>Share Trip</span>
@@ -319,7 +320,7 @@ function TripDetailContent() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
+                <div className="hidden sm:flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
                   <Clock className="h-4 w-4 text-amber-400" />
                   <span>{days.length} Days Planned</span>
                 </div>
@@ -344,177 +345,37 @@ function TripDetailContent() {
 
       {/* Tabs Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-[#EAE5DA] pb-1 no-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleTabChange('itinerary')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'itinerary'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <Layers className="h-4 w-4" />
-            <span>Itinerary Builder</span>
-            <span className="text-xs bg-[#F8F6F1] text-[#263F5B] px-2 py-0.5 rounded-full font-bold">
-              {days.length}
-            </span>
-          </button>
-
-          {canEdit && (
-          <button
-            type="button"
-            onClick={() => handleTabChange('ai')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'ai'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <Sparkles className="h-4 w-4" />
-            <span>AI Planner</span>
-          </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('budget')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'budget'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <Receipt className="h-4 w-4" />
-            <span>Budget & Expenses</span>
-            {budgetSummary && (
-              <span className="text-xs bg-[#879786]/15 text-[#4D5D4C] px-2 py-0.5 rounded-full font-bold">
-                {formatAmount(budgetSummary.totalEstimated, trip.currency)}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('calendar')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'calendar'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <CalendarDays className="h-4 w-4" />
-            <span>Calendar & Timeline</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('map')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'map'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <MapPin className="h-4 w-4" />
-            <span>Map</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('bookings')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'bookings'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <FileText className="h-4 w-4" />
-            <span>Bookings</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('packing')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'packing'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <Luggage className="h-4 w-4" />
-            <span>Packing</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('notes')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'notes'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <StickyNote className="h-4 w-4" />
-            <span>Notes</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('journal')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'journal'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <BookOpen className="h-4 w-4" />
-            <span>Group & Journal</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('overview')}
-            className={`
-              flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-t-xl transition-all border-b-2
-              ${
-                activeTab === 'overview'
-                  ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
-              }
-            `}
-          >
-            <Eye className="h-4 w-4" />
-            <span>View Mode</span>
-          </button>
-        </div>
+        <ScrollTabs
+          label="Trip sections"
+          activeKey={activeTab}
+          onSelect={(key) => handleTabChange(parseTab(key))}
+          tabs={[
+            {
+              key: 'itinerary',
+              label: 'Itinerary Builder',
+              icon: Layers,
+              badge: <span className="rounded-full bg-ivory px-2 py-0.5 text-xs font-bold text-ocean">{days.length}</span>,
+            },
+            ...(canEdit ? [{ key: 'ai', label: 'AI Planner', icon: Sparkles }] : []),
+            {
+              key: 'budget',
+              label: 'Budget & Expenses',
+              icon: Receipt,
+              badge: budgetSummary && (
+                <span className="rounded-full bg-sage/15 px-2 py-0.5 text-xs font-bold text-sage-ink">
+                  {formatAmount(budgetSummary.totalEstimated, trip.currency)}
+                </span>
+              ),
+            },
+            { key: 'calendar', label: 'Calendar & Timeline', icon: CalendarDays },
+            { key: 'map', label: 'Map', icon: MapPin },
+            { key: 'bookings', label: 'Bookings', icon: FileText },
+            { key: 'packing', label: 'Packing', icon: Luggage },
+            { key: 'notes', label: 'Notes', icon: StickyNote },
+            { key: 'journal', label: 'Group & Journal', icon: BookOpen },
+            { key: 'overview', label: 'View Mode', icon: Eye },
+          ]}
+        />
       </div>
 
       {/* Main Tab Content Area */}
@@ -658,7 +519,7 @@ function TripDetailContent() {
             <div className="space-y-4">
               <div className="rounded-xl bg-[#F8F6F1] p-3.5 border border-[#EAE5DA]/90 space-y-2">
                 <span className="text-xs font-semibold text-muted block">Public Link</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <input
                     type="text"
                     readOnly
@@ -686,7 +547,7 @@ function TripDetailContent() {
               </div>
 
               {/* Preview Button */}
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <Link
                   href={`/share/${shareToken}`}
                   target="_blank"

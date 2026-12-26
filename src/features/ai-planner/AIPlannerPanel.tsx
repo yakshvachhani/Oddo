@@ -178,7 +178,7 @@ export function AIPlannerPanel({
         className="rounded-2xl border border-[#EAE5DA] bg-white p-5 sm:p-6 shadow-sm space-y-4"
       >
         <div className="flex items-center gap-2">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-600 to-primary-600 text-white flex items-center justify-center shadow-sm">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-600 to-primary-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
