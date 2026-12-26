@@ -10,6 +10,7 @@ import {
   requireAuth,
   withErrorHandler,
   apiSuccess,
+  ApiError,
 } from '@/lib/auth/helpers'
 import { accessibleTripsWhere, type TripRole } from '@/lib/auth/tripAccess'
 import { parseBody } from '@/lib/validation/parseBody'
@@ -50,12 +51,19 @@ function serializeTrip(trip: {
   }
 }
 
+/** 20 when not given, never more than 50. */
+function parseLimit(raw: string | null): number {
+  if (raw === null) return 20
+  if (!/^\d+$/.test(raw) || Number(raw) < 1) throw new ApiError(400, 'limit must be a whole number from 1 to 50.')
+  return Math.min(Number(raw), 50)
+}
+
 export const GET = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
 
   const { searchParams } = new URL(request.url)
   const status = searchParams.get('status') ?? undefined
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 50)
+  const limit = parseLimit(searchParams.get('limit'))
   const cursor = searchParams.get('cursor') ?? undefined
 
   // Trips I own plus trips where I'm an accepted member
