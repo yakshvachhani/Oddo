@@ -38,7 +38,7 @@ export const BUDGET_CATEGORY_ICONS: Record<BudgetCategory, React.ComponentType<{
 export const BUDGET_CATEGORY_COLORS: Record<BudgetCategory, { bg: string; bar: string; text: string; light: string }> = {
   ACCOMMODATION: { bg: 'bg-indigo-50', bar: 'bg-indigo-500', text: 'text-indigo-700', light: 'bg-indigo-100' },
   TRANSPORT: { bg: 'bg-[#F8F6F1]', bar: 'bg-[#263F5B]', text: 'text-[#14243A]', light: 'bg-blue-100' },
-  FOOD: { bg: 'bg-[#C6A66B]/15', bar: 'bg-[#C6A66B]', text: 'text-amber-700', light: 'bg-amber-100' },
+  FOOD: { bg: 'bg-[#C6A66B]/15', bar: 'bg-[#C6A66B]', text: 'text-amber-800', light: 'bg-amber-100' },
   ACTIVITY: { bg: 'bg-[#879786]/15', bar: 'bg-[#879786]', text: 'text-[#4D5D4C]', light: 'bg-emerald-100' },
   SHOPPING: { bg: 'bg-pink-50', bar: 'bg-pink-500', text: 'text-pink-700', light: 'bg-pink-100' },
   OTHER: { bg: 'bg-[#F8F6F1]', bar: 'bg-[#77808C]', text: 'text-[#252A31]', light: 'bg-[#F1EDE4]' },
@@ -113,11 +113,11 @@ export function BudgetBreakdown({
                   <div className={`h-8 w-8 rounded-lg ${colors.bg} ${colors.text} flex items-center justify-center`}>
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="text-[10px] font-bold text-[#77808C]">{percentage}%</span>
+                  <span className="text-xs font-bold text-muted">{percentage}%</span>
                 </div>
 
                 <div className="mt-2.5">
-                  <span className="text-[11px] font-semibold text-[#77808C] block capitalize">
+                  <span className="text-xs font-semibold text-muted block capitalize">
                     {cat.toLowerCase()}
                   </span>
                   <p className="text-sm font-bold text-[#14243A] mt-0.5">{formatAmount(amount, curr)}</p>
@@ -142,7 +142,7 @@ export function BudgetBreakdown({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-base font-bold text-[#14243A]">Itemized Expenses</h3>
-            <p className="text-xs text-[#77808C] mt-0.5">
+            <p className="text-sm text-muted mt-0.5">
               Showing {filteredItems.length} of {summary.items.length} total entries
             </p>
           </div>
@@ -150,7 +150,7 @@ export function BudgetBreakdown({
           <div className="flex flex-wrap items-center gap-2">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
               <input
                 type="text"
                 value={searchQuery}
@@ -190,7 +190,7 @@ export function BudgetBreakdown({
           <div className="py-12 text-center rounded-xl border border-dashed border-[#EAE5DA] bg-[#F8F6F1]/50 space-y-2">
             <Tag className="h-8 w-8 text-slate-300 mx-auto" />
             <p className="text-sm font-semibold text-[#252A31]">No expenses found</p>
-            <p className="text-xs text-[#77808C] max-w-xs mx-auto">
+            <p className="text-sm text-muted max-w-xs mx-auto">
               Add activities with estimated costs to your itinerary or add standalone budget expenses (flights, hotel, etc.).
             </p>
             {!readOnly && (
@@ -202,9 +202,9 @@ export function BudgetBreakdown({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="table-cards w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#EAE5DA] bg-[#F8F6F1]/70 text-[#77808C] font-semibold">
+                <tr className="border-b border-[#EAE5DA] bg-[#F8F6F1]/70 text-muted font-semibold">
                   <th className="py-3 px-3 rounded-l-lg">Expense Item</th>
                   <th className="py-3 px-3">Category</th>
                   <th className="py-3 px-3">Type</th>
@@ -220,12 +220,12 @@ export function BudgetBreakdown({
                   return (
                     <tr key={item.id} className="hover:bg-[#F8F6F1]/80 transition-colors">
                       {/* Title / Label */}
-                      <td className="py-3 px-3 font-semibold text-[#14243A]">
+                      <td data-title className="py-3 px-3 font-semibold text-[#14243A]">
                         {item.label}
                       </td>
 
                       {/* Category Badge */}
-                      <td className="py-3 px-3">
+                      <td data-label="Category" className="py-3 px-3">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium ${colors.bg} ${colors.text} border border-[#EAE5DA]/50`}
                         >
@@ -235,33 +235,33 @@ export function BudgetBreakdown({
                       </td>
 
                       {/* Itinerary Link */}
-                      <td className="py-3 px-3 text-[#77808C]">
+                      <td data-label="Type" className="py-3 px-3 text-muted">
                         {item.itineraryItemId ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-[#14243A] bg-[#F8F6F1] px-2 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-1 text-xs text-[#14243A] bg-[#F8F6F1] px-2 py-0.5 rounded">
                             Activity Linked
                           </span>
                         ) : (
-                          <span className="text-[11px] text-[#77808C]">Standalone</span>
+                          <span className="text-xs text-muted">Standalone</span>
                         )}
                       </td>
 
                       {/* Amount */}
-                      <td className="py-3 px-3 text-right font-bold text-[#14243A]">
+                      <td data-label="Amount" className="py-3 px-3 text-right font-bold text-[#14243A]">
                         {formatAmount(item.amount, item.currency || curr)}
                       </td>
 
                       {/* Paid / Unpaid Toggle */}
-                      <td className="py-3 px-3 text-center">
+                      <td data-label="Status" className="py-3 px-3 text-center">
                         <button
                           type="button"
                           onClick={() => onTogglePaidStatus?.(item)}
                           disabled={readOnly}
                           className={`
-                            inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all
+                            inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all justify-center
                             ${
                               item.isPaid
                                 ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
+                                : 'bg-[#F1EDE4] text-muted hover:bg-slate-200'
                             }
                           `}
                           title="Click to toggle paid/unpaid status"

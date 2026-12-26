@@ -34,6 +34,7 @@ function toTripActivity(day: ItineraryDay, item: ItineraryItem): TripActivity {
   return {
     id: item.id,
     dayId: day.id,
+    dayNumber: day.dayNumber,
     title: item.title,
     description: item.description ?? undefined,
     category: CATEGORY_TO_PLACE[item.category] ?? 'OTHER',
@@ -59,9 +60,10 @@ export function itineraryToMapActivities(days: ItineraryDay[], dayId?: string | 
     .flatMap((day) => day.items.map((item) => toTripActivity(day, item)))
 }
 
-/** First city on the itinerary with coordinates — used as map fallback center. */
-export function itineraryFallbackCenter(days: ItineraryDay[]): Coordinates | undefined {
-  for (const day of days) {
+/** First city with coordinates (the given day's city wins) — where to start when placing a pin. */
+export function itineraryFallbackCenter(days: ItineraryDay[], dayId?: string | null): Coordinates | undefined {
+  const ordered = dayId ? [...days].sort((a, b) => Number(b.id === dayId) - Number(a.id === dayId)) : days
+  for (const day of ordered) {
     const coords = day.city && parseCoordinates(day.city.latitude, day.city.longitude)
     if (coords) return coords
   }

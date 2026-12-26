@@ -86,7 +86,7 @@ export default function CreateTripPage() {
       {/* Back to Trips link */}
       <Link
         href="/trips"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#77808C] hover:text-[#14243A] transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-[#14243A] transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Back to My Trips</span>
@@ -98,8 +98,8 @@ export default function CreateTripPage() {
           <Plane className="h-3.5 w-3.5" />
           <span>New Travel Adventure</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Create a New Trip</h1>
-        <p className="text-xs sm:text-sm text-primary-100/90 leading-relaxed">
+        <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight">Create a New Trip</h1>
+        <p className="text-sm text-primary-100/90 leading-relaxed">
           Set your destination dates and budget. Day-by-day itinerary slots will be generated automatically.
         </p>
       </div>

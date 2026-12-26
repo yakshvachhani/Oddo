@@ -12,8 +12,40 @@
   --color-accent: #C6A66B;
   --color-secondary-accent: #879786;
   --color-text: #252A31;
-  --color-text-secondary: #77808C;
+  --color-text-secondary: #5B6470;
   --color-border: #EAE5DA;
+  --text-xs: 0.75rem;
+  --leading-xs: 1rem;
+  --text-sm: 0.875rem;
+  --leading-sm: 1.25rem;
+}
+
+/* Phones: body text (text-sm) is 16px, small labels (text-xs) 14px. Screen only,
+   because a printed page is also narrower than 768px. */
+@media screen and (max-width: 767px) {
+  :root {
+    --text-xs: 0.875rem;
+    --leading-xs: 1.25rem;
+    --text-sm: 1rem;
+    --leading-sm: 1.5rem;
+  }
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-wrap: break-word;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #5B6470;
+    opacity: 1;
+  }
+  /* Icons keep their size when the text beside them wraps */
+  svg {
+    flex-shrink: 0;
+  }
 }
 
 html {
@@ -55,7 +87,97 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
   .font-display {
     font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+/* ── Touch screens: comfortable targets, no zoom on focus ── */
+@media screen and (max-width: 1023px), screen and (pointer: coarse) {
+  button,
+  select,
+  textarea,
+  input:not([type='checkbox']):not([type='radio']),
+  a:where(.flex, .inline-flex) {
+    min-height: 44px;
+  }
+  button {
+    min-width: 44px;
+  }
+  /* Rows of pills scroll sideways; they must not squash */
+  .overflow-x-auto > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  a:where(.flex, .inline-flex) {
+    align-items: center;
+  }
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio']) {
+    min-height: 44px;
+    align-items: center;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+  /* Below 16px, iPhones zoom the page when a field is focused */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ── Tables that become cards on phones ──────────────────────
+   Give each <td> a data-label; it is shown next to the value. */
+@media screen and (max-width: 639px) {
+  .table-cards,
+  .table-cards tbody,
+  .table-cards tr,
+  .table-cards td {
+    display: block;
+    width: 100%;
+  }
+  .table-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table-cards tr {
+    padding: 0.75rem 0;
+  }
+  .table-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .table-cards td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-weight: 500;
+    color: #5B6470;
+  }
+  .table-cards td[data-title] {
+    display: block;
+    text-align: left;
+    font-size: 1rem;
+  }
+  .table-cards td[data-title]::before {
+    content: none;
   }
 }

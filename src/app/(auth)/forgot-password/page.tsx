@@ -39,11 +39,11 @@ export default function ForgotPasswordPage() {
       {isSent ? (
         <div className="space-y-5">
           <div className="rounded-xl bg-[#879786]/15 border border-[#879786]/30 p-5 text-center space-y-2.5">
-            <div className="mx-auto h-10 w-10 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-[#6D7D6C]">
+            <div className="mx-auto h-10 w-10 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-sage-ink shrink-0">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <p className="text-sm font-semibold text-[#14243A]">Recovery email sent</p>
-            <p className="text-xs text-[#77808C] leading-relaxed">
+            <p className="text-sm text-muted leading-relaxed">
               Check <span className="font-semibold text-[#14243A]">{email}</span> for a link to reset your password.
             </p>
           </div>
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
           <div className="pt-2 text-center">
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#77808C] hover:text-[#14243A] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-[#14243A] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Sign In</span>

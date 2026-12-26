@@ -218,7 +218,7 @@ export function computeBoundsCenterAndZoom(
     lng: (minLng + maxLng) / 2,
   }
 
-  for (let z = 15; z >= 2; z--) {
+  for (let z = 15; z >= 0; z--) {
     const nw = latLngToWorldPixel(maxLat, minLng, z)
     const se = latLngToWorldPixel(minLat, maxLng, z)
     const spanX = Math.abs(se.x - nw.x)
@@ -228,5 +228,5 @@ export function computeBoundsCenterAndZoom(
     }
   }
 
-  return { center, zoom: 2 }
+  return { center, zoom: 0 }
 }

@@ -14,6 +14,7 @@ import { apiClient } from '@/lib/api/client';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/hooks/useAuth';
 import { PlacePhotoUpload } from '@/features/places/components/PlacePhotoUpload';
+import { formatDisplayDate } from '@/lib/utils/date'
 
 interface CollaborationAndJournalProps {
   tripId: string;
@@ -190,17 +191,17 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
       {/* Trip Members */}
       <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
         <h3 className="text-base font-semibold text-[#14243A]">Trip Members</h3>
-        <p className="mb-3 text-xs text-[#77808C]">
+        <p className="mb-3 text-sm text-muted">
           {isOwner
-            ? 'Invite people with a link (no email is sent). They get access once they accept it while logged in with the invited email address. For a public read-only link, use “Share Trip” at the top of the page.'
+            ? 'Invite people with a link (no email is sent). They get access once they accept it while logged in with the invited email address. For a public read-only link, use “Share” at the top of the page.'
             : `You are ${role === 'EDITOR' ? 'an editor' : 'a viewer'} on this trip.`}
         </p>
         {inviteLink && (
           <div className="mb-4 rounded-lg border border-[#C6A66B]/50 bg-[#C6A66B]/10 p-3 text-xs text-[#252A31]">
             <p className="font-semibold text-[#14243A]">Invite link for {inviteLink.name}</p>
-            <p className="mb-2 text-[#77808C]">
+            <p className="mb-2 text-muted">
               Send it to them yourself. It works once, only for the invited email, and expires on{' '}
-              {new Date(inviteLink.expiresAt).toLocaleDateString()}. It won&apos;t be shown again.
+              {formatDisplayDate(inviteLink.expiresAt)}. It won&apos;t be shown again.
             </p>
             <div className="flex gap-2">
               <input
@@ -248,7 +249,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-75"
           >
             Create Invite
           </button>
@@ -264,8 +265,8 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                 className="flex items-center justify-between gap-2 rounded-lg bg-[#F8F6F1] px-3 py-2 text-sm"
               >
                 <div className="min-w-0">
-                  <p className="font-medium text-[#14243A] truncate">{m.name}</p>
-                  <p className="text-xs text-[#77808C] truncate">{m.email}</p>
+                  <p className="font-medium text-[#14243A] break-words">{m.name}</p>
+                  <p className="text-sm text-muted break-all">{m.email}</p>
                 </div>
                 {m.role === 'OWNER' ? (
                   <span className="rounded bg-[#14243A] px-2 py-1 text-xs font-medium text-white">
@@ -274,7 +275,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                 ) : (
                   <div className="flex items-center gap-1.5 shrink-0">
                     {m.status === 'PENDING' && (
-                      <span className="rounded bg-[#C6A66B]/20 px-2 py-1 text-xs font-medium text-[#8A6D2F]">
+                      <span className="rounded bg-[#C6A66B]/20 px-2 py-1 text-xs font-medium text-gold-ink">
                         Pending
                       </span>
                     )}
@@ -304,7 +305,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                           type="button"
                           onClick={() => handleRemoveMember(m)}
                           aria-label={`Remove ${m.name}`}
-                          className="p-1 text-[#77808C] hover:text-red-600"
+                          className="p-1 text-muted hover:text-red-600"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -390,7 +391,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
+            className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-75"
           >
             Post Journal Entry
           </button>
@@ -400,7 +401,7 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
         {journalQuery.isLoading ? (
           <Spinner size="sm" label="Loading journal..." />
         ) : entries.length === 0 ? (
-          <p className="text-sm text-[#77808C]">No journal entries yet. Start capturing memories!</p>
+          <p className="text-sm text-muted">No journal entries yet. Start capturing memories!</p>
         ) : (
           <div className="space-y-4">
             {entries.map((entry) => (
@@ -410,20 +411,20 @@ export const CollaborationAndJournal: React.FC<CollaborationAndJournalProps> = (
                     Day {entry.dayNumber}: {entry.title}
                   </h4>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-[#77808C]">
-                      {new Date(entry.createdAt).toLocaleDateString()}
+                    <span className="text-xs text-muted">
+                      {formatDisplayDate(entry.createdAt)}
                     </span>
                     {canEdit && (isOwner || entry.userId === user?.id) && (<button
                       type="button"
                       onClick={() => handleDeleteEntry(entry)}
                       aria-label={`Delete ${entry.title}`}
-                      className="p-1 text-[#77808C] hover:text-red-600"
+                      className="p-1 text-muted hover:text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>)}
                   </div>
                 </div>
-                {entry.location && <p className="text-xs text-[#77808C]">{entry.location}</p>}
+                {entry.location && <p className="text-sm text-muted">{entry.location}</p>}
                 <p className="mt-1.5 whitespace-pre-wrap text-sm text-[#252A31]">{entry.content}</p>
                 {entry.photoUrls.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">

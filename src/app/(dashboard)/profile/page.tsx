@@ -107,8 +107,8 @@ export default function ProfilePage() {
     <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-black text-[#14243A] tracking-tight">Account & Preferences</h1>
-        <p className="text-sm text-[#77808C] mt-1">
+        <h1 className="font-serif text-3xl font-semibold text-[#14243A] tracking-tight">Account & Preferences</h1>
+        <p className="text-sm text-muted mt-1">
           Manage your personal details, default travel currency, and saved destinations
         </p>
       </div>
@@ -116,14 +116,14 @@ export default function ProfilePage() {
       {/* Profile Form Card */}
       <div className="bg-white rounded-3xl border border-[#EAE5DA] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex items-center gap-4 pb-6 border-b border-[#EAE5DA]">
-          <div className="h-16 w-16 rounded-full bg-[#14243A] text-white font-black text-2xl flex items-center justify-center shadow-md">
+          <div className="h-16 w-16 rounded-full bg-[#14243A] text-white font-black text-2xl flex items-center justify-center shadow-md shrink-0">
             {fullName ? fullName.charAt(0).toUpperCase() : user?.email?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#14243A]">
+            <h2 className="font-serif text-lg font-semibold text-[#14243A]">
               {fullName || 'GlobeTrotter Member'}
             </h2>
-            <p className="text-xs text-[#77808C]">{user?.email}</p>
+            <p className="text-sm text-muted">{user?.email}</p>
           </div>
         </div>
 
@@ -137,7 +137,7 @@ export default function ProfilePage() {
 
           {saveSuccess && (
             <div className="p-3 bg-[#879786]/15 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
-              <Check className="h-4 w-4 text-[#6D7D6C] shrink-0" />
+              <Check className="h-4 w-4 text-sage-ink shrink-0" />
               <span>Profile preferences updated successfully!</span>
             </div>
           )}
@@ -199,7 +199,7 @@ export default function ProfilePage() {
               <Bookmark className="h-5 w-5 text-amber-500" />
               <span>Bookmarked Destinations</span>
             </h3>
-            <p className="text-xs text-[#77808C] mt-0.5">Cities saved from Discovery for your future trips</p>
+            <p className="text-sm text-muted mt-0.5">Cities saved from Discovery for your future trips</p>
           </div>
           <Link href="/discover">
             <Button size="sm" variant="secondary" className="text-xs font-semibold">
@@ -215,9 +215,9 @@ export default function ProfilePage() {
           </div>
         ) : savedDestinations.length === 0 ? (
           <div className="py-8 text-center bg-[#F8F6F1] border border-dashed border-[#EAE5DA] rounded-2xl p-6">
-            <MapPin className="h-8 w-8 text-[#77808C] mx-auto mb-2" />
+            <MapPin className="h-8 w-8 text-muted mx-auto mb-2" />
             <p className="text-sm font-semibold text-[#252A31]">No Saved Destinations</p>
-            <p className="text-xs text-[#77808C] mt-1 max-w-xs mx-auto">
+            <p className="text-sm text-muted mt-1 max-w-xs mx-auto">
               Explore cities and click the bookmark icon on any city card to save it here.
             </p>
           </div>
@@ -248,14 +248,14 @@ export default function ProfilePage() {
                     <h4 className="text-sm font-bold text-[#14243A] group-hover:text-[#14243A] truncate">
                       {saved.city.name}
                     </h4>
-                    <p className="text-xs text-[#77808C] truncate">{saved.city.country}</p>
+                    <p className="text-sm text-muted truncate">{saved.city.country}</p>
                   </div>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => removeSaved(saved.city.id)}
-                  className="text-[#77808C] hover:text-red-600 p-2 rounded-lg transition-colors shrink-0"
+                  className="text-muted hover:text-red-600 p-2 rounded-lg transition-colors shrink-0"
                   title="Remove from saved"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -272,7 +272,7 @@ export default function ProfilePage() {
           <Shield className="h-5 w-5 text-red-600" />
           <span>Danger Zone</span>
         </div>
-        <p className="text-xs text-red-700 leading-relaxed max-w-xl">
+        <p className="text-sm text-red-700 leading-relaxed max-w-xl">
           Permanently delete your GlobeTrotter account and all associated travel plans, day-by-day itineraries, and budget records. This action is irreversible.
         </p>
         <Button

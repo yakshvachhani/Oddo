@@ -78,9 +78,9 @@ export function ImportPlacesPanel({ days, addItem }: ImportPlacesPanelProps) {
     <section className="rounded-xl border border-[#EAE5DA] bg-white p-4 shadow-luxury space-y-3" aria-label="Import places">
       <div className="flex items-center gap-2">
         <Link2 className="h-4 w-4 text-[#C6A66B]" />
-        <h2 className="text-sm font-bold text-[#14243A]">Import places</h2>
+        <h2 className="font-serif text-lg font-semibold text-[#14243A]">Import places</h2>
       </div>
-      <p className="text-[11px] text-[#77808C]">
+      <p className="text-sm text-muted">
         Paste one link (TikTok, Instagram, YouTube or a blog) or a list of place names. Links are not opened: the name is guessed from the
         address, so check it before adding.
       </p>
@@ -97,7 +97,7 @@ export function ImportPlacesPanel({ days, addItem }: ImportPlacesPanelProps) {
         type="button"
         onClick={find}
         disabled={!input.trim()}
-        className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#EAE5DA] text-[#14243A] hover:bg-[#F8F6F1] disabled:opacity-50"
+        className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#EAE5DA] text-[#14243A] hover:bg-[#F8F6F1] disabled:opacity-75"
       >
         Find places
       </button>
@@ -121,7 +121,7 @@ export function ImportPlacesPanel({ days, addItem }: ImportPlacesPanelProps) {
                   onChange={(e) => setRows((cur) => cur.map((x) => (x.key === r.key ? { ...x, title: e.target.value } : x)))}
                   className="flex-1 rounded-lg border border-[#EAE5DA] px-2 py-1 text-xs"
                 />
-                <span className="text-[10px] text-[#77808C] shrink-0">{SOURCE_LABEL[r.sourceType]}</span>
+                <span className="text-xs text-muted shrink-0">{SOURCE_LABEL[r.sourceType]}</span>
               </li>
             ))}
           </ul>
@@ -141,7 +141,7 @@ export function ImportPlacesPanel({ days, addItem }: ImportPlacesPanelProps) {
               type="button"
               onClick={add}
               disabled={busy || chosen.length === 0 || !targetDay}
-              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#14243A] text-white hover:bg-[#263F5B] disabled:opacity-50"
+              className="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#14243A] text-white hover:bg-[#263F5B] disabled:opacity-75"
             >
               {busy ? 'Adding…' : `Add ${chosen.length} to itinerary`}
             </button>

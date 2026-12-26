@@ -61,8 +61,8 @@ export function ItineraryView({ days }: ItineraryViewProps) {
           <span className="text-xs font-semibold text-[#252A31]">
             {days.length} Days Schedule
           </span>
-          <span className="text-xs text-[#77808C]">•</span>
-          <span className="text-xs text-[#77808C]">
+          <span className="text-xs text-muted">•</span>
+          <span className="text-xs text-muted">
             {days.reduce((acc, d) => acc + d.items.length, 0)} Total Activities
           </span>
         </div>
@@ -71,14 +71,14 @@ export function ItineraryView({ days }: ItineraryViewProps) {
           <button
             type="button"
             onClick={expandAll}
-            className="text-xs font-medium text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4] px-2.5 py-1 rounded-md transition-colors"
+            className="text-xs font-medium text-muted hover:text-[#14243A] hover:bg-[#F1EDE4] px-2.5 py-1 rounded-md transition-colors"
           >
             Expand All
           </button>
           <button
             type="button"
             onClick={collapseAll}
-            className="text-xs font-medium text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4] px-2.5 py-1 rounded-md transition-colors"
+            className="text-xs font-medium text-muted hover:text-[#14243A] hover:bg-[#F1EDE4] px-2.5 py-1 rounded-md transition-colors"
           >
             Collapse All
           </button>
@@ -102,7 +102,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
               >
                 <div className="flex items-center gap-3">
                   <div className="flex flex-col items-center justify-center h-11 w-11 rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 text-white font-bold shadow-sm shrink-0">
-                    <span className="text-[9px] uppercase tracking-wider text-primary-100 font-medium">Day</span>
+                    <span className="text-xs uppercase tracking-wider text-primary-100 font-medium">Day</span>
                     <span className="text-base leading-none">{day.dayNumber}</span>
                   </div>
 
@@ -125,7 +125,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                   <span className="text-xs font-medium bg-[#F1EDE4] text-[#252A31] px-2.5 py-1 rounded-lg">
                     {day.items.length} {day.items.length === 1 ? 'activity' : 'activities'}
                   </span>
-                  <div className="p-1 rounded-lg text-[#77808C]">
+                  <div className="p-1 rounded-lg text-muted">
                     {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
                   </div>
                 </div>
@@ -135,7 +135,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
               {isExpanded && (
                 <div className="p-4 sm:p-6 space-y-4">
                   {day.items.length === 0 ? (
-                    <p className="text-xs text-[#77808C] italic text-center py-6">
+                    <p className="text-sm text-muted italic text-center py-6">
                       No activities planned for this day.
                     </p>
                   ) : (
@@ -158,7 +158,7 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                               </Badge>
 
                               {item.activity?.rating && (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-[#C6A66B]/15 px-2 py-0.5 rounded-full border border-amber-200/60">
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-[#C6A66B]/15 px-2 py-0.5 rounded-full border border-amber-200/60">
                                   <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
                                   {parseFloat(item.activity.rating).toFixed(1)}
                                 </span>
@@ -168,13 +168,13 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                             <h4 className="text-base font-semibold text-[#14243A]">{item.title}</h4>
 
                             {item.description && (
-                              <p className="mt-1 text-sm text-[#77808C] leading-relaxed">
+                              <p className="mt-1 text-sm text-muted leading-relaxed">
                                 {item.description}
                               </p>
                             )}
 
                             {(item.startTime || item.durationMinutes) && (
-                              <div className="mt-2.5 flex items-center gap-3 text-xs text-[#77808C] font-medium">
+                              <div className="mt-2.5 flex items-center gap-3 text-xs text-muted font-medium">
                                 {item.startTime && (
                                   <span className="inline-flex items-center gap-1 bg-[#F8F6F1] px-2 py-1 rounded border border-[#EAE5DA]">
                                     <Clock className="h-3.5 w-3.5 text-primary-500" />

@@ -83,7 +83,7 @@ export default function TripBudgetPage() {
       <div className="flex items-center justify-between">
         <Link
           href={`/trips/${tripId}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A]"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-[#14243A]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Trip Overview</span>
@@ -92,12 +92,12 @@ export default function TripBudgetPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-emerald-100 text-[#6D7D6C] flex items-center justify-center font-bold">
+          <div className="h-10 w-10 rounded-xl bg-emerald-100 text-sage-ink flex items-center justify-center font-bold shrink-0">
             <Receipt className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[#14243A]">{trip.title} — Budget & Expenses</h1>
-            <p className="text-xs text-[#77808C] mt-0.5">
+            <h1 className="font-serif text-2xl font-semibold text-[#14243A]">{trip.title} — Budget & Expenses</h1>
+            <p className="text-sm text-muted mt-0.5">
               Visualize expense breakdowns, track paid amounts, and manage trip finances.
             </p>
           </div>

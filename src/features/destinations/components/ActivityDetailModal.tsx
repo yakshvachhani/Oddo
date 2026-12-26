@@ -17,6 +17,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { CATEGORY_ICONS } from './ActivityCard'
+import { formatAmount } from '@/lib/utils/budget'
 
 export interface ActivityDetailModalProps {
   isOpen: boolean
@@ -77,7 +78,7 @@ export function ActivityDetailModal({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="h-full w-full flex flex-col items-center justify-center text-[#77808C] p-4 bg-gradient-to-br from-slate-800 to-slate-900">
+            <div className="h-full w-full flex flex-col items-center justify-center text-muted p-4 bg-gradient-to-br from-slate-800 to-slate-900">
               <CategoryIcon className="h-16 w-16 text-primary-400 mb-2" />
               <span className="text-sm font-bold tracking-wider text-slate-200 uppercase">
                 {activity.category}
@@ -106,25 +107,25 @@ export function ActivityDetailModal({
         {/* Quick Highlights Row */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-[#F8F6F1] border border-[#EAE5DA]/80 rounded-xl text-center">
           <div className="p-2">
-            <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Est. Cost</p>
+            <p className="text-xs uppercase tracking-wider text-muted font-semibold">Est. Cost</p>
             <p className="text-base font-bold text-[#14243A] mt-0.5">
               {parsedCost && parsedCost > 0 ? (
-                <span className="text-[#6D7D6C]">${parsedCost.toFixed(2)}</span>
+                <span className="text-sage-ink">{formatAmount(parsedCost, activity.currency || 'USD')}</span>
               ) : (
-                <span className="text-[#6D7D6C]">Free</span>
+                <span className="text-sage-ink">Free</span>
               )}
             </p>
           </div>
 
           <div className="p-2 border-l border-[#EAE5DA]">
-            <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Duration</p>
+            <p className="text-xs uppercase tracking-wider text-muted font-semibold">Duration</p>
             <p className="text-base font-bold text-[#14243A] mt-0.5">
               {formatDuration(activity.durationMinutes)}
             </p>
           </div>
 
           <div className="p-2 border-l border-[#EAE5DA] col-span-2 sm:col-span-1">
-            <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Currency</p>
+            <p className="text-xs uppercase tracking-wider text-muted font-semibold">Currency</p>
             <p className="text-base font-bold text-[#14243A] mt-0.5">
               {activity.currency || 'USD'}
             </p>
@@ -144,7 +145,7 @@ export function ActivityDetailModal({
 
         {/* Description */}
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#77808C] mb-1.5">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-1.5">
             About This Activity
           </h4>
           <p className="text-sm text-[#252A31] leading-relaxed whitespace-pre-line">

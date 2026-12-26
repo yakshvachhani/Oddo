@@ -90,7 +90,7 @@ export function TripLiveBar() {
   if (accessLost) return null
   const others = people.filter((p) => !p.isMe)
   return (
-    <div className="flex flex-wrap items-center gap-2 text-[11px] print:hidden" aria-live="polite">
+    <div className="flex flex-wrap items-center gap-2 text-xs print:hidden" aria-live="polite">
       <span
         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${
           status === 'live' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
@@ -101,7 +101,7 @@ export function TripLiveBar() {
         {status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting…' : 'Live updates paused'}
       </span>
       {others.length > 0 && (
-        <span className="text-[#77808C]">
+        <span className="text-muted">
           Also here: <span className="font-semibold text-[#14243A]">{others.map((p) => p.name).join(', ')}</span>
         </span>
       )}

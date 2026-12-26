@@ -15,12 +15,21 @@ import {
 } from 'date-fns'
 
 /**
- * Formats a date string "YYYY-MM-DD" to "Mar 1, 2025" display format.
+ * Formats a date string "YYYY-MM-DD" (or a timestamp) to "Mar 1, 2025" display format.
  */
 export function formatDisplayDate(dateStr: string): string {
   const date = parseISO(dateStr)
   if (!isValid(date)) return dateStr
   return format(date, 'MMM d, yyyy')
+}
+
+/**
+ * Formats a timestamp to "Mar 1, 2025, 9:00 AM". A date without a time gets no time.
+ */
+export function formatDateTime(value: string | number): string {
+  const date = typeof value === 'number' ? new Date(value) : parseISO(value)
+  if (!isValid(date)) return String(value)
+  return format(date, typeof value === 'number' || value.includes('T') ? 'MMM d, yyyy, h:mm a' : 'MMM d, yyyy')
 }
 
 /**

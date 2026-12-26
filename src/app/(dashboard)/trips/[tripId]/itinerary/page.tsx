@@ -32,10 +32,9 @@ export default function TripItineraryPage() {
   const [mapDayId, setMapDayId] = useState<string>('')
 
   // Shares the SWR cache with ItineraryBuilder, so edits there refresh the map
-  const { days, addItem } = useItinerary(tripId)
+  const { days, addItem, updateItem } = useItinerary(tripId)
   const mapActivities = useMemo(() => itineraryToMapActivities(days, mapDayId), [days, mapDayId])
-  const fallbackCenter = useMemo(() => itineraryFallbackCenter(days), [days])
-  const unpinnedCount = mapActivities.filter((a) => !a.coordinates).length
+  const fallbackCenter = useMemo(() => itineraryFallbackCenter(days, mapDayId), [days, mapDayId])
 
   const { data: trip, error, isLoading, mutate } = useSWR(
     tripId ? `/api/trips/${tripId}` : null,
@@ -68,7 +67,7 @@ export default function TripItineraryPage() {
       <div className="flex items-center justify-between">
         <Link
           href={`/trips/${tripId}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A] transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-[#14243A] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Trip Overview</span>
@@ -76,14 +75,14 @@ export default function TripItineraryPage() {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
+        <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center shrink-0">
           <Layers className="h-5 w-5" />
         </div>
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#14243A]">
             {trip.title}
           </h1>
-          <p className="text-xs text-[#77808C] mt-0.5">
+          <p className="text-sm text-muted mt-0.5">
             Organize daily activities, timings, and routes alongside your interactive map.
           </p>
         </div>
@@ -115,22 +114,20 @@ export default function TripItineraryPage() {
                   </option>
                 ))}
               </select>
-              {unpinnedCount > 0 && (
-                <span className="text-[11px] text-[#77808C]">
-                  {unpinnedCount} {unpinnedCount === 1 ? 'item has' : 'items have'} no location
-                </span>
-              )}
             </div>
-            <div className="h-[420px] lg:h-[600px] w-full rounded-lg overflow-hidden">
-              <InteractiveTripMap
-                // Remount when the fallback city changes: the map only reads it on mount / refit
-                key={fallbackCenter ? `${fallbackCenter.lat},${fallbackCenter.lng}` : 'default'}
-                activities={mapActivities}
-                fallbackCenter={fallbackCenter}
-                highlightedActivityId={highlightedActivityId}
-                onSelectPin={(id) => setHighlightedActivityId(id)}
-              />
-            </div>
+            <InteractiveTripMap
+              activities={mapActivities}
+              fallbackCenter={fallbackCenter}
+              highlightedActivityId={highlightedActivityId}
+              onSelectPin={setHighlightedActivityId}
+              onSetLocation={
+                trip.myRole === 'VIEWER'
+                  ? undefined
+                  : async (activity, { lat, lng }) => {
+                      await updateItem(activity.dayId, activity.id, { latitude: lat, longitude: lng })
+                    }
+              }
+            />
           </div>
         </div>
       </div>

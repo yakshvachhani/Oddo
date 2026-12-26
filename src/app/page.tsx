@@ -99,18 +99,18 @@ export default async function HomePage() {
     <div className="min-h-screen bg-[#F8F6F1] text-[#252A31] flex flex-col">
       {/* ── Top Editorial Navigation ──────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-[#14243A] text-white border-b border-[#263F5B]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-wide text-white"
+            className="flex items-center gap-2 sm:gap-2.5 font-serif text-xl sm:text-2xl font-semibold tracking-wide text-white"
           >
-            <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
             <span>GlobeTrotter</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-[#F8F6F1]/75">
+          <nav className="hidden lg:flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-[#F8F6F1]/75">
             <a href="#experience" className="hover:text-[#C6A66B] transition-colors">
               Experience
             </a>
@@ -128,14 +128,16 @@ export default async function HomePage() {
                 href="/dashboard"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#C6A66B] px-4 py-2 text-xs font-semibold text-[#14243A] hover:bg-[#D4BA88] transition-colors"
               >
-                <span>Open Dashboard</span>
+                <span>
+                  <span className="hidden sm:inline">Open </span>Dashboard
+                </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 text-xs font-medium text-[#F8F6F1]/90 hover:text-white transition-colors"
+                  className="inline-flex items-center whitespace-nowrap px-1 sm:px-3.5 py-2 text-xs font-medium text-[#F8F6F1]/90 hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
@@ -143,8 +145,10 @@ export default async function HomePage() {
                   href="/signup"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#C6A66B] px-4 py-2 text-xs font-semibold text-[#14243A] hover:bg-[#D4BA88] transition-colors"
                 >
-                  <span>Start Planning</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span>
+                    Start<span className="hidden sm:inline"> Planning</span>
+                  </span>
+                  <ArrowRight className="hidden h-3.5 w-3.5 sm:block" />
                 </Link>
               </>
             )}
@@ -158,7 +162,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Left Editorial Copy */}
             <div className="lg:col-span-6 space-y-7">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#EAE5DA] shadow-sm text-[11px] font-semibold uppercase tracking-widest text-[#14243A]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#EAE5DA] shadow-sm text-xs font-semibold uppercase tracking-widest text-[#14243A]">
                 <Sparkles className="h-3.5 w-3.5 text-[#C6A66B]" />
                 <span>Bespoke Travel Architecture</span>
               </div>
@@ -167,7 +171,7 @@ export default async function HomePage() {
                 Journeys crafted with timeless precision.
               </h1>
 
-              <p className="text-base sm:text-lg text-[#77808C] leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
                 Unite your day-by-day itinerary, interactive map, multi-currency budget, group splits, and travel memories inside one calm, editorial workspace.
               </p>
 
@@ -188,7 +192,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="pt-4 border-t border-[#EAE5DA] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#77808C]">
+              <div className="pt-4 border-t border-[#EAE5DA] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-[#879786]" />
                   Private &amp; Secure Workspace
@@ -210,7 +214,7 @@ export default async function HomePage() {
                 {/* Preview Card Top Bar */}
                 <div className="bg-[#14243A] px-6 py-5 text-white flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#C6A66B]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[#C6A66B]">
                       Featured Itinerary
                     </p>
                     <h2 className="font-serif text-2xl font-semibold mt-0.5">
@@ -225,7 +229,7 @@ export default async function HomePage() {
                 {/* Preview Card Body */}
                 <div className="p-6 space-y-5">
                   {/* Mini Tabs */}
-                  <div className="flex items-center gap-5 border-b border-[#EAE5DA] pb-3 text-xs font-medium text-[#77808C]">
+                  <div className="flex items-center gap-5 border-b border-[#EAE5DA] pb-3 text-xs font-medium text-muted">
                     <span className="text-[#14243A] font-semibold border-b-2 border-[#C6A66B] pb-3 -mb-[13px]">
                       Itinerary
                     </span>
@@ -245,9 +249,9 @@ export default async function HomePage() {
                           <p className="text-sm font-semibold text-[#14243A]">
                             Arashiyama Bamboo Grove
                           </p>
-                          <p className="text-xs text-[#77808C] flex items-center gap-1.5 mt-0.5">
+                          <p className="text-sm text-muted flex items-center gap-1.5 mt-0.5">
                             <Clock className="h-3 w-3 text-[#879786]" />
-                            <span>08:00 AM · Sightseeing</span>
+                            <span>8:00 AM · Sightseeing</span>
                           </p>
                         </div>
                       </div>
@@ -263,7 +267,7 @@ export default async function HomePage() {
                           <p className="text-sm font-semibold text-[#14243A]">
                             Kaiseki Lunch at Kikunoi
                           </p>
-                          <p className="text-xs text-[#77808C] flex items-center gap-1.5 mt-0.5">
+                          <p className="text-sm text-muted flex items-center gap-1.5 mt-0.5">
                             <Clock className="h-3 w-3 text-[#879786]" />
                             <span>12:30 PM · Fine Dining</span>
                           </p>
@@ -274,16 +278,16 @@ export default async function HomePage() {
 
                     <div className="flex items-start justify-between gap-3 rounded-xl bg-white border border-[#EAE5DA] p-3.5">
                       <div className="flex items-start gap-3">
-                        <span className="h-6 w-6 rounded-full bg-[#879786] text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="h-6 w-6 rounded-full bg-sage-ink text-white text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
                           3
                         </span>
                         <div>
                           <p className="text-sm font-semibold text-[#14243A]">
                             Aman Kyoto Check-In &amp; Onsen
                           </p>
-                          <p className="text-xs text-[#77808C] flex items-center gap-1.5 mt-0.5">
+                          <p className="text-sm text-muted flex items-center gap-1.5 mt-0.5">
                             <CheckCircle2 className="h-3 w-3 text-[#879786]" />
-                            <span>03:30 PM · Confirmed</span>
+                            <span>3:30 PM · Confirmed</span>
                           </p>
                         </div>
                       </div>
@@ -294,12 +298,12 @@ export default async function HomePage() {
                   {/* Budget & Community Footer Strip */}
                   <div className="pt-2 flex items-center justify-between gap-4 border-t border-[#EAE5DA]">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full border-[3px] border-[#879786] flex items-center justify-center text-[11px] font-semibold text-[#14243A]">
+                      <div className="h-10 w-10 rounded-full border-[3px] border-[#879786] flex items-center justify-center text-xs font-semibold text-[#14243A] shrink-0">
                         68%
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-[#14243A]">Daily Budget On Track</p>
-                        <p className="text-[11px] text-[#77808C]">$2,720 of $4,000 USD</p>
+                        <p className="text-sm font-semibold text-[#14243A]">Daily Budget On Track</p>
+                        <p className="text-sm text-muted">$2,720 of $4,000 USD</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1 text-xs font-medium text-[#14243A]">
@@ -317,13 +321,13 @@ export default async function HomePage() {
         <section id="experience" className="bg-white border-y border-[#EAE5DA] py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#C6A66B]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-gold-ink">
                 The Platform
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#14243A]">
                 Everything a discerning traveler needs, without the clutter.
               </h2>
-              <p className="text-sm text-[#77808C] leading-relaxed">
+              <p className="text-sm text-muted leading-relaxed">
                 Designed to replace scattered spreadsheets, messy group chats, and disconnected booking emails with a single calm workflow.
               </p>
             </div>
@@ -338,17 +342,17 @@ export default async function HomePage() {
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="font-serif text-2xl font-semibold text-[#C6A66B]">
+                        <span className="font-serif text-2xl font-semibold text-gold-ink">
                           {pillar.number}
                         </span>
-                        <div className="h-10 w-10 rounded-xl bg-white border border-[#EAE5DA] text-[#14243A] flex items-center justify-center">
+                        <div className="h-10 w-10 rounded-xl bg-white border border-[#EAE5DA] text-[#14243A] flex items-center justify-center shrink-0">
                           <Icon className="h-5 w-5" />
                         </div>
                       </div>
                       <h3 className="font-serif text-2xl font-semibold text-[#14243A]">
                         {pillar.title}
                       </h3>
-                      <p className="text-sm text-[#77808C] leading-relaxed">
+                      <p className="text-sm text-muted leading-relaxed">
                         {pillar.description}
                       </p>
                     </div>
@@ -372,7 +376,7 @@ export default async function HomePage() {
         <section id="destinations" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#C6A66B]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-gold-ink">
                 Curated Guides
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#14243A]">
@@ -396,21 +400,21 @@ export default async function HomePage() {
                 className="group rounded-2xl bg-white border border-[#EAE5DA] shadow-luxury hover:shadow-luxury-hover transition-all overflow-hidden flex flex-col"
               >
                 <div className={`${dest.accentBg} p-6 text-white space-y-6`}>
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[#F8F6F1]/70">
+                  <div className="flex items-center justify-between text-xs uppercase tracking-wider text-white">
                     <span>{dest.country}</span>
-                    <span className="text-[#C6A66B] font-semibold">{dest.duration}</span>
+                    <span className="font-semibold">{dest.duration}</span>
                   </div>
                   <div>
                     <h3 className="font-serif text-3xl font-semibold text-white group-hover:text-[#C6A66B] transition-colors">
                       {dest.city}
                     </h3>
-                    <p className="text-[11px] text-[#F8F6F1]/60 mt-1 font-mono">{dest.coords}</p>
+                    <p className="text-sm text-white mt-1 font-mono">{dest.coords}</p>
                   </div>
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <p className="text-xs text-[#77808C] leading-relaxed">{dest.tagline}</p>
+                  <p className="text-sm text-muted leading-relaxed">{dest.tagline}</p>
                   <div className="pt-3 border-t border-[#EAE5DA] flex items-center justify-between text-xs">
-                    <span className="text-[#77808C]">Est. Mid-Range</span>
+                    <span className="text-muted">Est. Mid-Range</span>
                     <span className="font-semibold text-[#14243A]">{dest.dailyEstimate}</span>
                   </div>
                 </div>
@@ -447,28 +451,28 @@ export default async function HomePage() {
               <div className="rounded-xl bg-[#263F5B]/60 border border-[#F8F6F1]/10 p-5 space-y-2">
                 <Compass className="h-5 w-5 text-[#C6A66B]" />
                 <h3 className="text-sm font-semibold text-white">AI-Assisted Itineraries</h3>
-                <p className="text-xs text-[#F8F6F1]/70 leading-relaxed">
+                <p className="text-sm text-[#F8F6F1]/70 leading-relaxed">
                   Generate structured day-by-day plans and refine pacing with natural conversation.
                 </p>
               </div>
               <div className="rounded-xl bg-[#263F5B]/60 border border-[#F8F6F1]/10 p-5 space-y-2">
                 <Calendar className="h-5 w-5 text-[#C6A66B]" />
                 <h3 className="text-sm font-semibold text-white">Calendar &amp; .ics Sync</h3>
-                <p className="text-xs text-[#F8F6F1]/70 leading-relaxed">
+                <p className="text-sm text-[#F8F6F1]/70 leading-relaxed">
                   Switch seamlessly between monthly grids, timelines, and one-click calendar exports.
                 </p>
               </div>
               <div className="rounded-xl bg-[#263F5B]/60 border border-[#F8F6F1]/10 p-5 space-y-2">
                 <Camera className="h-5 w-5 text-[#C6A66B]" />
                 <h3 className="text-sm font-semibold text-white">Place Photos &amp; Community</h3>
-                <p className="text-xs text-[#F8F6F1]/70 leading-relaxed">
+                <p className="text-sm text-[#F8F6F1]/70 leading-relaxed">
                   Upload photos of visited landmarks and read verified reviews from fellow travelers.
                 </p>
               </div>
               <div className="rounded-xl bg-[#263F5B]/60 border border-[#F8F6F1]/10 p-5 space-y-2">
                 <Wallet className="h-5 w-5 text-[#C6A66B]" />
                 <h3 className="text-sm font-semibold text-white">Effortless Debt Settlement</h3>
-                <p className="text-xs text-[#F8F6F1]/70 leading-relaxed">
+                <p className="text-sm text-[#F8F6F1]/70 leading-relaxed">
                   Split expenses equally or by share and view simplified “who owes whom” balances.
                 </p>
               </div>
@@ -478,13 +482,13 @@ export default async function HomePage() {
 
         {/* ── Final Editorial CTA ──────────────────────────────────── */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#C6A66B]">
+          <p className="text-xs font-semibold uppercase tracking-widest text-gold-ink">
             Ready When You Are
           </p>
           <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-[#14243A]">
             Your next chapter awaits.
           </h2>
-          <p className="text-sm sm:text-base text-[#77808C] max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-muted max-w-xl mx-auto leading-relaxed">
             Sign in with Google, Apple, or email to start crafting your next itinerary in minutes.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
@@ -514,13 +518,13 @@ export default async function HomePage() {
           </div>
           <p>© {new Date().getFullYear()} GlobeTrotter. Crafted for discerning travelers.</p>
           <div className="flex items-center gap-5">
-            <Link href="/discover" className="hover:text-white transition-colors">
+            <Link href="/discover" className="inline-flex items-center hover:text-white transition-colors">
               Discover
             </Link>
-            <Link href="/trips" className="hover:text-white transition-colors">
+            <Link href="/trips" className="inline-flex items-center hover:text-white transition-colors">
               Trips
             </Link>
-            <Link href="/login" className="hover:text-white transition-colors">
+            <Link href="/login" className="inline-flex items-center hover:text-white transition-colors">
               Sign In
             </Link>
           </div>

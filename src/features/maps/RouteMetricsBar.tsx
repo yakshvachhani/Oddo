@@ -87,14 +87,14 @@ export function RouteMetricsBar({
 
         {/* Toggles + Optimize CTA */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[#EAE5DA] p-0.5 bg-[#F8F6F1] text-[11px] font-semibold">
+          <div className="inline-flex rounded-lg border border-[#EAE5DA] p-0.5 bg-[#F8F6F1] text-xs font-semibold">
             {(['DRIVE', 'TRANSIT', 'WALK'] as TravelMode[]).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => onChangeMode(m)}
                 className={`px-2 py-1 rounded-md transition-colors ${
-                  mode === m ? 'bg-white text-[#263F5B] shadow-xs' : 'text-[#77808C]'
+                  mode === m ? 'bg-white text-[#263F5B] shadow-xs' : 'text-muted'
                 }`}
               >
                 {m === 'DRIVE' ? 'Drive' : m === 'TRANSIT' ? 'Transit' : 'Walk'}
@@ -105,7 +105,7 @@ export function RouteMetricsBar({
           <button
             type="button"
             onClick={() => onChangeUnit(unit === 'KM' ? 'MI' : 'KM')}
-            className="px-2 py-1 rounded-lg border border-[#EAE5DA] text-[11px] font-bold text-[#77808C] hover:bg-[#F8F6F1]"
+            className="px-2 py-1 rounded-lg border border-[#EAE5DA] text-xs font-bold text-muted hover:bg-[#F8F6F1]"
           >
             {unit}
           </button>
@@ -114,7 +114,7 @@ export function RouteMetricsBar({
             type="button"
             onClick={handleOptimize}
             disabled={activities.filter((a) => a.coordinates).length < 3}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263F5B] text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-40 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#263F5B] text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-75 shadow-xs"
             title="Reorder stops to minimize total travel distance"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -135,14 +135,14 @@ export function RouteMetricsBar({
           {summary.segments.map((seg) => (
             <div
               key={`${seg.fromActivityId}-${seg.toActivityId}`}
-              className="flex items-center justify-between gap-2 text-[11px] text-[#77808C]"
+              className="flex items-center justify-between gap-2 text-xs text-muted"
             >
               <span className="inline-flex items-center gap-1 min-w-0 truncate">
                 <span className="font-semibold text-[#252A31] truncate">{seg.fromTitle}</span>
-                <ArrowRight className="h-3 w-3 text-[#77808C] shrink-0" />
+                <ArrowRight className="h-3 w-3 text-muted shrink-0" />
                 <span className="font-semibold text-[#252A31] truncate">{seg.toTitle}</span>
               </span>
-              <span className="shrink-0 font-medium text-[#77808C]">
+              <span className="shrink-0 font-medium text-muted">
                 {unit === 'MI' ? `${seg.distanceMiles.toFixed(1)} mi` : `${seg.distanceKm.toFixed(1)} km`} ·{' '}
                 {seg.durationMinutes}m
               </span>

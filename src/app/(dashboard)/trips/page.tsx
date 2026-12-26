@@ -30,6 +30,7 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
 import type { TripStatus } from '@/types'
+import { formatAmount } from '@/lib/utils/budget'
 
 const STATUS_FILTERS: Array<{ label: string; value: TripStatus | 'ALL' }> = [
   { label: 'All Trips', value: 'ALL' },
@@ -78,8 +79,8 @@ export default function MyTripsPage() {
       {/* Header with Title and Create CTA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-[#14243A] tracking-tight">My Trips</h1>
-          <p className="text-sm text-[#77808C] mt-1">
+          <h1 className="font-serif text-3xl font-semibold text-[#14243A] tracking-tight">My Trips</h1>
+          <p className="text-sm text-muted mt-1">
             Manage your personalized itineraries, dates, and travel budgets
           </p>
         </div>
@@ -105,7 +106,7 @@ export default function MyTripsPage() {
                 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap
                 ${selectedStatus === tab.value
                   ? 'bg-[#14243A] text-white shadow-xs'
-                  : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
+                  : 'bg-[#F1EDE4] text-muted hover:bg-slate-200'
                 }
               `}
             >
@@ -116,13 +117,13 @@ export default function MyTripsPage() {
 
         {/* Search Input */}
         <div className="relative min-w-[240px]">
-          <Search className="h-4 w-4 text-[#77808C] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search trips by title..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-1.5 rounded-xl border border-[#EAE5DA] text-xs text-[#14243A] placeholder:text-[#77808C] focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full pl-9 pr-3.5 py-1.5 rounded-xl border border-[#EAE5DA] text-xs text-[#14243A] placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
       </div>
@@ -136,7 +137,7 @@ export default function MyTripsPage() {
         <div className="p-6 bg-red-50 border border-red-200 rounded-2xl text-center space-y-2">
           <AlertCircle className="h-8 w-8 text-red-500 mx-auto" />
           <h3 className="text-base font-bold text-red-900">Failed to load trips</h3>
-          <p className="text-xs text-red-700">{error.message || 'Please check your connection.'}</p>
+          <p className="text-sm text-red-700">{error.message || 'Please check your connection.'}</p>
           <Button size="sm" variant="secondary" onClick={() => mutate()} className="mt-3">
             Try Again
           </Button>
@@ -173,25 +174,25 @@ export default function MyTripsPage() {
                 <div className="p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge tripStatus={trip.status}>{trip.status}</Badge>
-                    <span className="text-xs font-semibold text-[#77808C]">
+                    <span className="text-xs font-semibold text-muted">
                       {duration} Days
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-[#14243A] hover:text-[#14243A] transition-colors line-clamp-1">
+                    <h3 className="text-lg font-bold text-[#14243A] hover:text-[#14243A] transition-colors line-clamp-2">
                       <Link href={`/trips/${trip.id}`}>{trip.title}</Link>
                     </h3>
                     {trip.description && (
-                      <p className="text-xs text-[#77808C] mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-muted mt-1 line-clamp-2 leading-relaxed">
                         {trip.description}
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-[#77808C] font-medium">
+                  <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-muted font-medium">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-[#77808C]" />
+                      <Calendar className="h-3.5 w-3.5 text-muted" />
                       <span>
                         {formatDisplayDate(trip.startDate)} – {formatDisplayDate(trip.endDate)}
                       </span>
@@ -199,7 +200,7 @@ export default function MyTripsPage() {
 
                     {trip.totalBudget && (
                       <span className="font-bold text-[#252A31]">
-                        {trip.currency} {parseFloat(trip.totalBudget).toLocaleString()}
+                        {formatAmount(trip.totalBudget, trip.currency)}
                       </span>
                     )}
                   </div>
@@ -217,27 +218,27 @@ export default function MyTripsPage() {
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/budget`}
-                      className="text-xs font-semibold text-[#77808C] hover:text-[#252A31] px-2"
+                      className="inline-flex items-center text-xs font-semibold text-muted hover:text-[#252A31] px-2"
                     >
                       Budget
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/calendar`}
-                      className="text-xs font-semibold text-[#77808C] hover:text-[#252A31] px-2"
+                      className="inline-flex items-center text-xs font-semibold text-muted hover:text-[#252A31] px-2"
                     >
                       Calendar
                     </Link>
                   </div>
 
                   {trip.myRole && trip.myRole !== 'OWNER' ? (
-                    <span className="text-[11px] font-semibold text-[#77808C]">
+                    <span className="text-xs font-semibold text-muted">
                       Shared with you · {trip.myRole === 'EDITOR' ? 'Editor' : 'View only'}
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setTripToDelete(trip.id)}
-                      className="text-[#77808C] hover:text-red-600 p-1 rounded-md transition-colors"
+                      className="text-muted hover:text-red-600 p-1 rounded-md transition-colors"
                       title="Delete Trip"
                     >
                       <Trash2 className="h-4 w-4" />

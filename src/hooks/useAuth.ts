@@ -5,6 +5,7 @@
 // Owner: Dhanvi / Yaksh
 // ============================================================
 
+import { mutate } from 'swr'
 import { useEffect, useState, useCallback } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
@@ -77,6 +78,8 @@ export function useAuth() {
     await signOutUser()
     setUser(null)
     setSession(null)
+    // The next person on this device must not see cached documents or booking codes
+    await mutate(() => true, undefined, { revalidate: false })
     router.push('/login')
     router.refresh()
   }, [router])

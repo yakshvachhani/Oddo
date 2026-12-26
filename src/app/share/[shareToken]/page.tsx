@@ -85,13 +85,13 @@ export default function PublicSharePage() {
     return (
       <div className="min-h-screen bg-[#F8F6F1] flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center space-y-6 p-8 bg-white rounded-3xl border border-[#EAE5DA] shadow-xl">
-          <div className="h-16 w-16 bg-[#C6A66B]/15 text-[#A8894F] rounded-2xl flex items-center justify-center mx-auto">
+          <div className="h-16 w-16 bg-[#C6A66B]/15 text-[#A8894F] rounded-2xl flex items-center justify-center mx-auto shrink-0">
             <Compass className="h-8 w-8" />
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold text-[#14243A]">Itinerary Link Unavailable</h1>
-            <p className="text-sm text-[#77808C] leading-relaxed">
+            <h1 className="font-serif text-2xl font-semibold text-[#14243A]">Itinerary Link Unavailable</h1>
+            <p className="text-sm text-muted leading-relaxed">
               {error ? error.message : 'This shared itinerary link is invalid, expired, or has been revoked by the owner.'}
             </p>
           </div>
@@ -119,13 +119,13 @@ export default function PublicSharePage() {
     <div className="min-h-screen bg-[#F8F6F1] text-[#14243A]">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#EAE5DA] shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 font-black text-xl text-[#14243A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="flex items-center gap-2 font-black text-lg sm:text-xl text-[#14243A]">
             <Compass className="h-6 w-6" />
             <span>GlobeTrotter</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Button
               variant="secondary"
               size="sm"
@@ -134,7 +134,7 @@ export default function PublicSharePage() {
             >
               {isCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#6D7D6C]" />
+                  <Check className="h-3.5 w-3.5 text-sage-ink" />
                   <span>Copied!</span>
                 </>
               ) : (
@@ -147,7 +147,9 @@ export default function PublicSharePage() {
 
             <Link href="/signup">
               <Button size="sm" className="text-xs font-bold px-3.5 h-8">
-                <span>Plan Your Trip</span>
+                <span>
+                  Plan<span className="hidden sm:inline"> Your Trip</span>
+                </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
@@ -169,7 +171,7 @@ export default function PublicSharePage() {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-tight">
             {trip.title}
           </h1>
 
@@ -197,7 +199,7 @@ export default function PublicSharePage() {
 
             {trip.owner?.fullName && (
               <div className="flex items-center gap-2 bg-white/5 px-3.5 py-2 rounded-xl border border-white/10">
-                <div className="h-5 w-5 rounded-full bg-[#14243A] text-white text-[10px] font-bold flex items-center justify-center">
+                <div className="h-5 w-5 rounded-full bg-[#14243A] text-white text-xs font-bold flex items-center justify-center shrink-0">
                   {trip.owner.fullName.charAt(0)}
                 </div>
                 <span>Curated by {trip.owner.fullName}</span>
@@ -212,12 +214,12 @@ export default function PublicSharePage() {
         {/* Share & Social Row */}
         <div className="bg-white p-5 rounded-2xl border border-[#EAE5DA]/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#F8F6F1] text-[#14243A] flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-[#F8F6F1] text-[#14243A] flex items-center justify-center shrink-0">
               <Share2 className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#14243A]">Share this Travel Plan</h3>
-              <p className="text-xs text-[#77808C]">Send to friends, family, or fellow travel companions.</p>
+              <p className="text-sm text-muted">Send to friends, family, or fellow travel companions.</p>
             </div>
           </div>
 
@@ -228,7 +230,7 @@ export default function PublicSharePage() {
               onClick={handleCopyLink}
               className="text-xs font-semibold h-8 px-3"
             >
-              {isCopied ? <Check className="h-3.5 w-3.5 text-[#6D7D6C]" /> : <Copy className="h-3.5 w-3.5" />}
+              {isCopied ? <Check className="h-3.5 w-3.5 text-sage-ink" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{isCopied ? 'Copied' : 'Copy Link'}</span>
             </Button>
             <Button
@@ -253,11 +255,11 @@ export default function PublicSharePage() {
         {/* Read-Only Itinerary View */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[#14243A] flex items-center gap-2">
+            <h2 className="font-serif text-xl font-semibold text-[#14243A] flex items-center gap-2">
               <Layers className="h-5 w-5 text-[#14243A]" />
               <span>Full Daily Itinerary</span>
             </h2>
-            <span className="text-xs text-[#77808C] font-medium">
+            <span className="text-xs text-muted font-medium">
               {days.reduce((acc, d) => acc + d.items.length, 0)} Scheduled Activities
             </span>
           </div>
@@ -267,7 +269,7 @@ export default function PublicSharePage() {
 
         {/* Bottom CTA Card */}
         <div className="rounded-3xl bg-gradient-to-r from-primary-600 via-primary-700 to-indigo-700 p-8 sm:p-10 text-white shadow-xl text-center space-y-4">
-          <div className="inline-flex h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md items-center justify-center mx-auto text-white">
+          <div className="inline-flex h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md items-center justify-center mx-auto text-white shrink-0">
             <Sparkles className="h-6 w-6" />
           </div>
 
@@ -291,7 +293,7 @@ export default function PublicSharePage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#EAE5DA] bg-white py-8 text-center text-xs text-[#77808C]">
+      <footer className="border-t border-[#EAE5DA] bg-white py-8 text-center text-xs text-muted">
         <p>© 2025 GlobeTrotter — Empowering Personalized Travel Planning</p>
       </footer>
     </div>

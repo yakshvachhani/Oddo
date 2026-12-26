@@ -41,6 +41,8 @@ export type Destination = {
 export type TripActivity = {
   id: string
   dayId: string
+  /** 1-indexed trip day, when known */
+  dayNumber?: number
   title: string
   description?: string
   category: PlaceCategory

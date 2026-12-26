@@ -15,11 +15,12 @@ import {
   Plane,
 } from 'lucide-react'
 import type { City, Activity, Trip, ItineraryDay, ApiResponse } from '@/types'
-import { Modal } from '@/components/ui/Modal'
+import { Modal, ModalActions } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import { Badge } from '@/components/ui/Badge'
+import { formatDisplayDate } from '@/lib/utils/date'
 
 export interface AddToTripModalProps {
   isOpen: boolean
@@ -230,13 +231,13 @@ export function AddToTripModal({
       {/* Success State */}
       {successTripId ? (
         <div className="py-6 flex flex-col items-center text-center">
-          <div className="h-16 w-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-4">
+          <div className="h-16 w-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-4 shrink-0">
             <Check className="h-8 w-8" />
           </div>
           <h3 className="text-lg font-bold text-[#14243A]">
             Successfully Added!
           </h3>
-          <p className="text-sm text-[#77808C] mt-1 max-w-sm">
+          <p className="text-sm text-muted mt-1 max-w-sm">
             {city
               ? `${city.name} has been set as the destination for the selected day.`
               : `${activity?.name} has been added to your itinerary.`}
@@ -281,22 +282,22 @@ export function AddToTripModal({
                   className="h-12 w-12 rounded-lg object-cover border border-[#EAE5DA]"
                 />
               ) : (
-                <div className="h-12 w-12 rounded-lg bg-primary-100 text-[#263F5B] flex items-center justify-center">
+                <div className="h-12 w-12 rounded-lg bg-primary-100 text-[#263F5B] flex items-center justify-center shrink-0">
                   <MapPin className="h-6 w-6" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-bold text-[#14243A] truncate">
+                  <h4 className="text-sm font-bold text-[#14243A] line-clamp-2">
                     {city ? city.name : activity?.name}
                   </h4>
                   {activity && (
-                    <Badge activityCategory={activity.category} className="text-[10px]">
+                    <Badge activityCategory={activity.category} className="text-xs">
                       {activity.category}
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-[#77808C] truncate">
+                <p className="text-sm text-muted truncate">
                   {city ? `${city.country}` : activity?.description || 'Activity'}
                 </p>
               </div>
@@ -310,9 +311,9 @@ export function AddToTripModal({
             </div>
           ) : trips.length === 0 ? (
             <div className="py-8 text-center bg-[#F8F6F1] border border-dashed border-[#EAE5DA] rounded-xl p-6">
-              <Plane className="h-10 w-10 text-[#77808C] mx-auto mb-2" />
+              <Plane className="h-10 w-10 text-muted mx-auto mb-2" />
               <p className="text-sm font-semibold text-[#252A31]">No Trips Created Yet</p>
-              <p className="text-xs text-[#77808C] mt-1 max-w-xs mx-auto">
+              <p className="text-sm text-muted mt-1 max-w-xs mx-auto">
                 You need an active trip before adding destinations or activities.
               </p>
               <Link href="/trips/new" className="inline-block mt-4">
@@ -336,7 +337,7 @@ export function AddToTripModal({
                 >
                   {trips.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.title} ({t.startDate} to {t.endDate})
+                      {t.title} ({formatDisplayDate(t.startDate)} – {formatDisplayDate(t.endDate)})
                     </option>
                   ))}
                 </select>
@@ -364,7 +365,7 @@ export function AddToTripModal({
                   >
                     {days.map((d) => (
                       <option key={d.id} value={d.id}>
-                        Day {d.dayNumber} — {d.date} {d.city ? `(${d.city.name})` : '(No city assigned)'}
+                        Day {d.dayNumber} · {formatDisplayDate(d.date)} {d.city ? `(${d.city.name})` : '(No city assigned)'}
                       </option>
                     ))}
                   </select>
@@ -420,7 +421,7 @@ export function AddToTripModal({
               )}
 
               {/* Modal Footer */}
-              <div className="pt-4 border-t border-[#EAE5DA] flex items-center justify-end gap-3">
+              <ModalActions>
                 <Button variant="secondary" type="button" onClick={onClose} disabled={isSubmitting}>
                   Cancel
                 </Button>
@@ -434,7 +435,7 @@ export function AddToTripModal({
                   <Plus className="h-4 w-4 mr-1" />
                   {city ? 'Assign City to Day' : 'Add to Day'}
                 </Button>
-              </div>
+              </ModalActions>
             </>
           )}
         </form>

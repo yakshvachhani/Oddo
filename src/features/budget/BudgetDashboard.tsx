@@ -15,6 +15,7 @@ import { apiClient } from '@/lib/api/client';
 import { convertCurrency, formatCurrency, SUPPORTED_CURRENCIES } from '@/services/currencyService';
 import { Spinner } from '@/components/ui/Spinner';
 import { buildExpenseSplits, calculateSimplifiedDebts, validateSplitInput } from './debtCalculator';
+import { formatDisplayDate } from '@/lib/utils/date'
 
 interface BudgetDashboardProps {
   tripId: string;
@@ -186,19 +187,19 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center">
+          <div className="h-10 w-10 rounded-xl bg-[#14243A] text-[#C6A66B] flex items-center justify-center shrink-0">
             <Users className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-[#14243A]">Group Expense Splitting</h2>
-            <p className="text-sm text-[#77808C]">
+            <h2 className="font-serif text-lg font-semibold text-[#14243A]">Group Expense Splitting</h2>
+            <p className="text-sm text-muted">
               {formatCurrency(totalShared, tripCurrency)} shared across {activeMembers.length}{' '}
               {activeMembers.length === 1 ? 'person' : 'people'}
             </p>
           </div>
         </div>
         {activeMembers.length < 2 && !readOnly && (
-          <p className="text-xs text-[#77808C]">
+          <p className="text-sm text-muted">
             Add trip members (Group &amp; Journal tab) to split costs with them.
           </p>
         )}
@@ -269,7 +270,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
         </div>
 
         {currency !== tripCurrency && convertedAmount > 0 && (
-          <p className="text-xs text-[#77808C]">
+          <p className="text-sm text-muted">
             Recorded as {formatCurrency(convertedAmount, tripCurrency)} (static exchange rate).
           </p>
         )}
@@ -323,7 +324,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
                     />
                   )}
                   {preview && (
-                    <span className="text-xs text-[#77808C]">
+                    <span className="text-xs text-muted">
                       {formatCurrency(preview.amount, tripCurrency)}
                     </span>
                   )}
@@ -333,11 +334,11 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
           </div>
         </div>
 
-        {formError && <p className="text-xs text-red-600">{formError}</p>}
+        {formError && <p className="text-sm text-red-600">{formError}</p>}
         <button
           type="submit"
           disabled={isSaving || activeMembers.length === 0}
-          className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
+          className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-75"
         >
           {isSaving ? 'Saving...' : 'Add Shared Expense'}
         </button>
@@ -349,7 +350,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
         <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
           <h3 className="mb-3 text-base font-semibold text-[#14243A]">Who Owes Whom (Simplified)</h3>
           {debts.length === 0 ? (
-            <p className="text-sm text-[#77808C]">All group expenses are settled!</p>
+            <p className="text-sm text-muted">All group expenses are settled!</p>
           ) : (
             <ul className="space-y-2">
               {debts.map((d) => (
@@ -367,7 +368,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-[#77808C]">
+          <p className="mt-3 text-sm text-muted">
             Mark individual shares as settled in the list to update balances.
           </p>
         </div>
@@ -376,7 +377,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
         <div className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-sm">
           <h3 className="mb-3 text-base font-semibold text-[#14243A]">Shared Expenses</h3>
           {expenses.length === 0 ? (
-            <p className="text-sm text-[#77808C]">No shared expenses logged yet.</p>
+            <p className="text-sm text-muted">No shared expenses logged yet.</p>
           ) : (
             <ul className="divide-y divide-[#EAE5DA]">
               {expenses.map((exp) => (
@@ -384,9 +385,9 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium text-[#14243A]">{exp.label}</p>
-                      <p className="text-xs text-[#77808C]">
+                      <p className="text-sm text-muted">
                         {CATEGORIES.find((c) => c.value === exp.category)?.label ?? exp.category} • Paid by{' '}
-                        {nameOf(exp.paidByEmail)} • {new Date(exp.createdAt).toLocaleDateString()}
+                        {nameOf(exp.paidByEmail)} • {formatDisplayDate(exp.createdAt)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -397,7 +398,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
                         type="button"
                         onClick={() => handleDelete(exp)}
                         aria-label={`Delete ${exp.label}`}
-                        className="p-1 text-[#77808C] hover:text-red-600"
+                        className="p-1 text-muted hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>)}
@@ -413,7 +414,7 @@ export const BudgetDashboard: React.FC<BudgetDashboardProps> = ({ tripId, readOn
                           onClick={() => toggleSettled(s.id, !s.isSettled)}
                           disabled={readOnly}
                           title={s.isSettled ? 'Mark as unsettled' : 'Mark as settled'}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
                             s.isSettled
                               ? 'border-[#879786]/40 bg-[#879786]/10 text-[#4D5D4C] line-through'
                               : 'border-[#EAE5DA] bg-white text-[#252A31]'

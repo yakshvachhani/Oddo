@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -15,6 +15,14 @@ export const metadata: Metadata = {
     title: 'GlobeTrotter — Luxury Travel & Bespoke Itineraries',
     description: 'Curate your journeys, discover iconic destinations, build bespoke itineraries, and share your adventures.',
   },
+}
+
+// resizes-content: on Android the page shrinks above the keyboard, so Save stays visible.
+// (iPhones ignore it; Modal handles those with visualViewport.)
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  interactiveWidget: 'resizes-content',
 }
 
 export default function RootLayout({

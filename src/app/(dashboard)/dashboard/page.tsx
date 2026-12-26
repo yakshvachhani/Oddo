@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Spinner } from '@/components/ui/Spinner'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatDisplayDate, tripDurationDays } from '@/lib/utils/date'
+import { formatAmount } from '@/lib/utils/budget'
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -79,42 +80,42 @@ export default function DashboardPage() {
 
       {/* Quick Stats Grid */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#14243A]/5 text-[#14243A] flex items-center justify-center shrink-0">
             <Plane className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Total Trips</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider">Total Trips</p>
             <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{totalTrips}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-[#879786]/15 text-[#6D7D6C] flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <div className="h-12 w-12 rounded-xl bg-[#879786]/15 text-sage-ink flex items-center justify-center shrink-0">
             <Clock className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Active & Upcoming</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider">Active & Upcoming</p>
             <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{upcomingTrips.length}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#263F5B]/10 text-[#263F5B] flex items-center justify-center shrink-0">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Completed</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider">Completed</p>
             <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{completedTrips}</p>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex items-center gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-[#EAE5DA] shadow-luxury flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="h-12 w-12 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center shrink-0">
             <Bookmark className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-[#77808C] uppercase tracking-wider">Saved Places</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider">Saved Places</p>
             <p className="text-2xl font-semibold text-[#14243A] mt-0.5">{savedDestinations.length}</p>
           </div>
         </div>
@@ -125,7 +126,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-serif text-2xl font-semibold text-[#14243A]">Your Recent Travel Plans</h2>
-            <p className="text-xs text-[#77808C] mt-0.5">Quick access to manage and view itineraries</p>
+            <p className="text-sm text-muted mt-0.5">Quick access to manage and view itineraries</p>
           </div>
           <Link href="/trips" className="text-xs font-semibold text-[#263F5B] hover:text-[#14243A] flex items-center gap-1 transition-colors">
             <span>View All Trips</span>
@@ -166,30 +167,30 @@ export default function DashboardPage() {
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <Badge tripStatus={trip.status}>{trip.status}</Badge>
-                        <span className="text-xs font-medium text-[#77808C]">
+                        <span className="text-xs font-medium text-muted">
                           {duration} Days
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-semibold text-[#14243A] group-hover:text-[#263F5B] transition-colors line-clamp-1">
+                      <h3 className="text-lg font-semibold text-[#14243A] group-hover:text-[#263F5B] transition-colors line-clamp-2">
                         {trip.title}
                       </h3>
 
                       {trip.description && (
-                        <p className="text-xs text-[#77808C] line-clamp-2 leading-relaxed">
+                        <p className="text-sm text-muted line-clamp-2 leading-relaxed">
                           {trip.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-[#77808C] font-medium">
+                    <div className="pt-3 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-muted font-medium">
                       <div className="flex items-center gap-1.5">
                         <Calendar className="h-3.5 w-3.5 text-[#879786]" />
                         <span>{formatDisplayDate(trip.startDate)}</span>
                       </div>
                       {trip.totalBudget && (
                         <span className="font-semibold text-[#14243A]">
-                          {trip.currency} {parseFloat(trip.totalBudget).toLocaleString()}
+                          {formatAmount(trip.totalBudget, trip.currency)}
                         </span>
                       )}
                     </div>
@@ -206,7 +207,7 @@ export default function DashboardPage() {
                     </Link>
                     <Link
                       href={`/trips/${trip.id}/budget`}
-                      className="text-xs font-medium text-[#77808C] hover:text-[#14243A]"
+                      className="inline-flex items-center text-xs font-medium text-muted hover:text-[#14243A]"
                     >
                       Budget
                     </Link>
@@ -224,7 +225,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-serif text-2xl font-semibold text-[#14243A]">Your Bookmarked Destinations</h2>
-              <p className="text-xs text-[#77808C] mt-0.5">Cities saved for upcoming journeys</p>
+              <p className="text-sm text-muted mt-0.5">Cities saved for upcoming journeys</p>
             </div>
             <Link href="/discover" className="text-xs font-semibold text-[#263F5B] hover:text-[#14243A] flex items-center gap-1 transition-colors">
               <span>Explore More</span>
@@ -255,7 +256,7 @@ export default function DashboardPage() {
                   <h4 className="text-xs font-semibold text-[#14243A] truncate group-hover:text-[#263F5B]">
                     {saved.city.name}
                   </h4>
-                  <p className="text-[10px] text-[#77808C] truncate">{saved.city.country}</p>
+                  <p className="text-sm text-muted truncate">{saved.city.country}</p>
                 </div>
               </Link>
             ))}

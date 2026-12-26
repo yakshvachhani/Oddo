@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import type { CommunityReview } from '@/types'
+import { formatDisplayDate } from '@/lib/utils/date'
 
 const fetcher = async (url: string) => {
   const res = await fetch(url)
@@ -59,7 +60,7 @@ export function CommunityReviews({ defaultPlaceName = '' }: { defaultPlaceName?:
           <h3 className="font-serif text-xl font-semibold text-[#14243A]">
             Community Place Reviews
           </h3>
-          <p className="text-xs text-[#77808C]">
+          <p className="text-sm text-muted">
             Share your experience and read verified impressions from fellow travelers.
           </p>
         </div>
@@ -129,7 +130,7 @@ export function CommunityReviews({ defaultPlaceName = '' }: { defaultPlaceName?:
           <Spinner size="md" label="Loading community reviews..." />
         </div>
       ) : reviews.length === 0 ? (
-        <p className="text-xs text-[#77808C] text-center py-4">
+        <p className="text-sm text-muted text-center py-4">
           No community reviews yet. Be the first to share a place you&apos;ve visited!
         </p>
       ) : (
@@ -142,8 +143,8 @@ export function CommunityReviews({ defaultPlaceName = '' }: { defaultPlaceName?:
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-semibold text-[#14243A]">{rev.placeName}</h4>
-                  <p className="text-[11px] text-[#77808C]">
-                    by {rev.authorName} · {new Date(rev.createdAt).toLocaleDateString()}
+                  <p className="text-sm text-muted">
+                    by {rev.authorName} · {formatDisplayDate(rev.createdAt)}
                   </p>
                 </div>
                 <div className="flex items-center gap-0.5">
@@ -157,7 +158,7 @@ export function CommunityReviews({ defaultPlaceName = '' }: { defaultPlaceName?:
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-[#252A31] leading-relaxed">{rev.comment}</p>
+              <p className="text-sm text-[#252A31] leading-relaxed">{rev.comment}</p>
             </div>
           ))}
         </div>
