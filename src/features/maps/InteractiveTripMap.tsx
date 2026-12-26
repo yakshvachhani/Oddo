@@ -17,7 +17,6 @@ import type { Coordinates, PlaceCategory, TripActivity } from '@/types/trip'
 import { Button } from '@/components/ui/Button'
 import { formatTimeRange } from '@/lib/utils/date'
 import {
-  computeBoundsCenterAndZoom,
   latLngToWorldPixel,
   worldPixelToLatLng,
 } from './routeOptimizer'
@@ -53,6 +52,9 @@ const WORLD_VIEW: View = { center: { lat: 20, lng: 0 }, zoom: 1 }
 /** Finger/mouse movement below this is a tap, not a drag */
 const TAP_SLOP_PX = 8
 
+/** Zoom buttons (44px + margin) plus half a pin */
+const CONTROLS_GUTTER_PX = 76
+
 const clampZoom = (z: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z))
 
 /** "35.6586, 139.7454" → coordinates, or null */
@@ -62,6 +64,23 @@ function parseCoordinateText(text: string): Coordinates | null {
   const lat = Number(match[1])
   const lng = Number(match[2])
   return Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lat, lng } : null
+}
+
+/** The closest view that shows every pin, clear of the edges and the zoom buttons. */
+function fitPins(points: Coordinates[], w: number, h: number): View {
+  const world = points.map((p) => latLngToWorldPixel(p.lat, p.lng, 0))
+  const xs = world.map((p) => p.x)
+  const ys = world.map((p) => p.y)
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const scale = Math.min(
+    Math.max(w - 2 * CONTROLS_GUTTER_PX, 60) / (maxX - minX),
+    Math.max(h - 90, 60) / (maxY - minY)
+  )
+  return {
+    center: worldPixelToLatLng((minX + maxX) / 2, (minY + maxY) / 2, 0),
+    // One pin, or several at the same spot: scale is Infinity, so use street level
+    zoom: clampZoom(Math.min(Math.log2(scale), 14)),
+  }
 }
 
 /** Moves the view so the point under (px, py) stays put while the zoom changes. */
@@ -129,7 +148,7 @@ export function InteractiveTripMap({
   const h = size?.h ?? 0
   const view = useMemo<View>(() => {
     if (userView) return userView
-    if (pinned.length > 0) return computeBoundsCenterAndZoom(pinned.map((a) => a.coordinates), w, h)
+    if (pinned.length > 0) return fitPins(pinned.map((a) => a.coordinates), w, h)
     return fallbackCenter ? { center: fallbackCenter, zoom: 12 } : WORLD_VIEW
   }, [userView, pinned, fallbackCenter, w, h])
 
@@ -241,11 +260,15 @@ export function InteractiveTripMap({
   }, [viewport, size, view])
 
   /** On narrow maps the details card covers the lower part, so slide the tapped pin above it. */
-  const handlePinClick = (pin: { activity: PinnedActivity; y: number }, isActive: boolean) => {
-    if (!isActive && w < 640 && pin.y > h * 0.3) {
+  const handlePinClick = (clicked: (typeof pins)[number]) => {
+    // Pins on top of each other: every further tap moves on to the next one underneath
+    const stack = pins.filter((p) => Math.hypot(p.x - clicked.x, p.y - clicked.y) < 24)
+    const current = stack.findIndex((p) => p.activity.id === selected?.id)
+    const pin = current === -1 ? clicked : stack.length > 1 ? stack[(current + 1) % stack.length] : null
+    if (pin && w < 640 && pin.y > h * 0.3) {
       setUserView({ zoom: view.zoom, center: worldPixelToLatLng(centerWorld.x, centerWorld.y + pin.y - h * 0.2, view.zoom) })
     }
-    onSelectPin(isActive ? null : pin.activity.id)
+    onSelectPin(pin?.activity.id ?? null)
   }
 
   // ── Placing ────────────────────────────────────────────────
@@ -371,17 +394,18 @@ export function InteractiveTripMap({
           )}
 
           {size &&
-            pins.map(({ activity, order, x, y }) => {
+            pins.map((pin) => {
+              const { activity, order, x, y } = pin
               const isActive = activity.id === selected?.id
               return (
                 <button
                   key={activity.id}
                   type="button"
                   disabled={placing !== null}
-                  onClick={() => handlePinClick({ activity, y }, isActive)}
+                  onClick={() => handlePinClick(pin)}
                   aria-label={`Stop ${order}: ${activity.title}`}
                   aria-pressed={isActive}
-                  className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-75"
+                  className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-75 shrink-0"
                   style={{ left: x, top: y, zIndex: isActive ? 30 : 10 }}
                 >
                   <span
@@ -416,7 +440,7 @@ export function InteractiveTripMap({
                 onClick={onClick}
                 aria-label={label}
                 title={label}
-                className="flex h-11 w-11 items-center justify-center rounded-lg border border-sand bg-white text-navy shadow-sm hover:bg-ivory"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-sand bg-white text-navy shadow-sm hover:bg-ivory shrink-0"
               >
                 <Icon className="h-5 w-5" />
               </button>
