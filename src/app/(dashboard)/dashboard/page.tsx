@@ -45,7 +45,7 @@ export default function DashboardPage() {
         <div className="relative z-10 max-w-2xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#263F5B] border border-[#C6A66B]/30 text-[#C6A66B] text-xs font-medium tracking-wide">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Welcome back to GlobeTrotter</span>
+            <span>Welcome back to Tripweave</span>
           </div>
 
           <h1 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-white">

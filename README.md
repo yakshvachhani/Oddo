@@ -1,4 +1,6 @@
-# GlobeTrotter
+# Tripweave
+
+Formerly GlobeTrotter, started for the Odoo x LDCE hackathon in August 2026.
 
 A travel planner for multi-city trips: build a day-by-day itinerary, track the budget and split costs, keep bookings and packing lists, and plan together with other people.
 
@@ -44,6 +46,7 @@ npm run dev                   # http://localhost:3000
 | `DIRECT_URL` | Direct or session connection used for migrations |
 | `NEXT_PUBLIC_APP_URL` | Public address of the app |
 | `GEMINI_API_KEY` | Optional. Enables the live AI planner |
+| `NEXT_PUBLIC_ENABLE_APPLE_LOGIN` | Optional. `true` shows the Apple sign-in button; off by default. Read at build time |
 
 Never commit `.env.local`.
 
@@ -76,7 +79,7 @@ UPDATE users SET is_admin = true WHERE email = 'you@example.com';
 4. Set `NEXT_PUBLIC_APP_URL` to that address and deploy again (it is built into the app).
 5. In Supabase Realtime settings, turn off "Allow public access".
 
-Google and Apple sign-in buttons work only if those providers are enabled in your Supabase project.
+Google sign-in works only if that provider is enabled in your Supabase project. The Apple button is hidden unless `NEXT_PUBLIC_ENABLE_APPLE_LOGIN=true`, and needs the Apple provider too.
 
 ## Documentation
 

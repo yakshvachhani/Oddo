@@ -59,21 +59,27 @@ export async function requireAuth(
   }
 
   // Ensure the authenticated Supabase user has a corresponding row in Prisma `users`
-  const row = await prisma.user.upsert({
-    where: { id: user.id },
-    update: {},
-    create: {
-      id: user.id,
-      email: user.email ?? `${user.id}@placeholder.local`,
-      fullName:
-        (user.user_metadata?.full_name as string | undefined) ??
-        (user.user_metadata?.name as string | undefined) ??
-        user.email?.split('@')[0] ??
-        'Traveler',
-      avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
-    },
-    select: { suspendedAt: true },
-  })
+  const find = () => prisma.user.findUnique({ where: { id: user.id }, select: { suspendedAt: true } })
+  let row = await find()
+  if (!row) {
+    // A first sign-in sends several requests at once; skipDuplicates lets all but one do nothing
+    await prisma.user.createMany({
+      data: {
+        id: user.id,
+        email: user.email ?? `${user.id}@placeholder.local`,
+        fullName:
+          (user.user_metadata?.full_name as string | undefined) ??
+          (user.user_metadata?.name as string | undefined) ??
+          user.email?.split('@')[0] ??
+          'Traveler',
+        avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
+      },
+      skipDuplicates: true,
+    })
+    row = await find()
+    // Still missing = the email belongs to another (older) account
+    if (!row) throw new ApiError(409, 'This email is already used by another account. Please contact support.')
+  }
   if (row.suspendedAt) {
     throw new ApiError(403, 'This account is suspended.', { 'X-Error-Code': ACCOUNT_SUSPENDED })
   }

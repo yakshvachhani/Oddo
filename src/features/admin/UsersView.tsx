@@ -21,7 +21,7 @@ export function UsersView() {
       },
       restore: {
         title: 'Restore this user?', confirmLabel: 'Restore', done: `${u.email} is restored.`,
-        message: `${name} will be able to use GlobeTrotter again, and their share links will work again.`,
+        message: `${name} will be able to use Tripweave again, and their share links will work again.`,
       },
       'make-admin': {
         title: 'Make this user an admin?', confirmLabel: 'Make admin', done: `${u.email} is now an admin.`,

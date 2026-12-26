@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, Suspense } from 'react'
+import React, { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Mail, Lock, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react'
@@ -9,19 +9,26 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { AuthShell, GoogleIcon, AppleIcon } from '@/features/authentication/components/AuthShell'
 
+// Needs the Apple provider set up in Supabase too
+const APPLE_LOGIN = process.env.NEXT_PUBLIC_ENABLE_APPLE_LOGIN === 'true'
+
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { login, loginWithOAuth } = useAuth()
 
   const redirectTo = searchParams?.get('redirectTo') || '/dashboard'
-  const callbackError = searchParams?.get('error') === 'auth_callback_failed'
+  const callbackError = searchParams?.get('error')
   const resetSuccess = searchParams?.get('reset') === 'success'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(
-    callbackError ? 'Authentication could not be completed. Please try again.' : null
+    callbackError === 'auth_cancelled'
+      ? 'Sign-in was cancelled. Please try again.'
+      : callbackError === 'auth_callback_failed'
+        ? 'Authentication could not be completed. Please try again.'
+        : null
   )
   const [isLoading, setIsLoading] = useState(false)
   const [oauthLoading, setOauthLoading] = useState<'google' | 'apple' | null>(null)
@@ -54,6 +61,18 @@ function LoginForm() {
     }
   }
 
+  // "Back" from Google can restore this page as it was, with the button still spinning
+  useEffect(() => {
+    if (!oauthLoading) return
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      setOauthLoading(null)
+      setError('Sign-in was cancelled. Please try again.')
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [oauthLoading])
+
   return (
     <AuthShell
       title="Welcome Back"
@@ -74,7 +93,7 @@ function LoginForm() {
       )}
 
       {/* OAuth Providers */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${APPLE_LOGIN ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <Button
           type="button"
           variant="secondary"
@@ -84,20 +103,22 @@ function LoginForm() {
           className="w-full font-medium"
         >
           {oauthLoading !== 'google' && <GoogleIcon />}
-          <span>Google</span>
+          <span>{APPLE_LOGIN ? 'Google' : 'Sign in with Google'}</span>
         </Button>
 
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => handleOAuth('apple')}
-          isLoading={oauthLoading === 'apple'}
-          disabled={isLoading || oauthLoading !== null}
-          className="w-full font-medium"
-        >
-          {oauthLoading !== 'apple' && <AppleIcon />}
-          <span>Apple</span>
-        </Button>
+        {APPLE_LOGIN && (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => handleOAuth('apple')}
+            isLoading={oauthLoading === 'apple'}
+            disabled={isLoading || oauthLoading !== null}
+            className="w-full font-medium"
+          >
+            {oauthLoading !== 'apple' && <AppleIcon />}
+            <span>Apple</span>
+          </Button>
+        )}
       </div>
 
       <div className="relative flex items-center py-1">
@@ -155,7 +176,7 @@ function LoginForm() {
       </form>
 
       <p className="text-center text-sm text-muted">
-        New to GlobeTrotter?{' '}
+        New to Tripweave?{' '}
         <Link href="/signup" className="font-semibold text-[#14243A] hover:text-[#263F5B] underline underline-offset-4">
           Create an account
         </Link>

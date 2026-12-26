@@ -8,7 +8,7 @@ import { AdminShell } from '@/features/admin/AdminShell'
 
 export const dynamic = 'force-dynamic'
 export const generateMetadata = adminMetadata({
-  title: { default: 'Admin', template: '%s | GlobeTrotter Admin' },
+  title: { default: 'Admin', template: '%s | Tripweave Admin' },
   robots: { index: false, follow: false },
 })
 

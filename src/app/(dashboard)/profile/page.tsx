@@ -121,7 +121,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <h2 className="font-serif text-lg font-semibold text-[#14243A]">
-              {fullName || 'GlobeTrotter Member'}
+              {fullName || 'Tripweave Member'}
             </h2>
             <p className="text-sm text-muted">{user?.email}</p>
           </div>
@@ -273,7 +273,7 @@ export default function ProfilePage() {
           <span>Danger Zone</span>
         </div>
         <p className="text-sm text-red-700 leading-relaxed max-w-xl">
-          Permanently delete your GlobeTrotter account and all associated travel plans, day-by-day itineraries, and budget records. This action is irreversible.
+          Permanently delete your Tripweave account and all associated travel plans, day-by-day itineraries, and budget records. This action is irreversible.
         </p>
         <Button
           variant="danger"

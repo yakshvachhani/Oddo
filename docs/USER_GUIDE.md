@@ -1,8 +1,8 @@
-# User guide
+# Tripweave user guide
 
 ## Sign in
 
-Create an account with your name, email and a password of at least 8 characters, then open the verification link sent to you. "Forgot password?" sends a reset link. Google or Apple sign-in works if the site owner has enabled it.
+Create an account with your name, email and a password of at least 8 characters, then open the verification link sent to you. "Forgot password?" sends a reset link. Google sign-in works if the site owner has enabled it.
 
 ## Trips
 

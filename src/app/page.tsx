@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import { LegalLinks } from '@/components/layout/LegalLinks'
 import {
   Compass,
   ArrowRight,
@@ -107,7 +108,7 @@ export default async function HomePage() {
             <div className="h-9 w-9 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
-            <span>GlobeTrotter</span>
+            <span>Tripweave</span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-8 text-xs font-medium uppercase tracking-widest text-[#F8F6F1]/75">
@@ -489,7 +490,7 @@ export default async function HomePage() {
             Your next chapter awaits.
           </h2>
           <p className="text-sm sm:text-base text-muted max-w-xl mx-auto leading-relaxed">
-            Sign in with Google, Apple, or email to start crafting your next itinerary in minutes.
+            Sign in with Google{process.env.NEXT_PUBLIC_ENABLE_APPLE_LOGIN === 'true' ? ', Apple,' : ''} or email to start crafting your next itinerary in minutes.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
@@ -514,9 +515,9 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5 font-serif text-lg text-white">
             <Compass className="h-4 w-4 text-[#C6A66B]" />
-            <span>GlobeTrotter</span>
+            <span>Tripweave</span>
           </div>
-          <p>© {new Date().getFullYear()} GlobeTrotter. Crafted for discerning travelers.</p>
+          <p>© {new Date().getFullYear()} Tripweave. Crafted for discerning travelers.</p>
           <div className="flex items-center gap-5">
             <Link href="/discover" className="inline-flex items-center hover:text-white transition-colors">
               Discover
@@ -528,6 +529,7 @@ export default async function HomePage() {
               Sign In
             </Link>
           </div>
+          <LegalLinks />
         </div>
       </footer>
     </div>

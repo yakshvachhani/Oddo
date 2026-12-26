@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { User, Mail, Lock, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react'
@@ -8,6 +8,9 @@ import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { AuthShell, GoogleIcon, AppleIcon } from '@/features/authentication/components/AuthShell'
+
+// Needs the Apple provider set up in Supabase too
+const APPLE_LOGIN = process.env.NEXT_PUBLIC_ENABLE_APPLE_LOGIN === 'true'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -58,6 +61,18 @@ export default function SignupPage() {
     }
   }
 
+  // "Back" from Google can restore this page as it was, with the button still spinning
+  useEffect(() => {
+    if (!oauthLoading) return
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      setOauthLoading(null)
+      setError('Sign-in was cancelled. Please try again.')
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [oauthLoading])
+
   if (verificationSent) {
     return (
       <AuthShell
@@ -86,7 +101,7 @@ export default function SignupPage() {
   return (
     <AuthShell
       title="Begin Your Journey"
-      subtitle="Create your GlobeTrotter account to curate bespoke travel plans."
+      subtitle="Create your Tripweave account to curate bespoke travel plans."
     >
       {error && (
         <div className="flex items-start gap-2.5 rounded-lg bg-red-50 border border-red-200 p-3 text-xs text-red-800">
@@ -96,7 +111,7 @@ export default function SignupPage() {
       )}
 
       {/* OAuth Providers */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${APPLE_LOGIN ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <Button
           type="button"
           variant="secondary"
@@ -106,20 +121,22 @@ export default function SignupPage() {
           className="w-full font-medium"
         >
           {oauthLoading !== 'google' && <GoogleIcon />}
-          <span>Google</span>
+          <span>{APPLE_LOGIN ? 'Google' : 'Sign up with Google'}</span>
         </Button>
 
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => handleOAuth('apple')}
-          isLoading={oauthLoading === 'apple'}
-          disabled={isLoading || oauthLoading !== null}
-          className="w-full font-medium"
-        >
-          {oauthLoading !== 'apple' && <AppleIcon />}
-          <span>Apple</span>
-        </Button>
+        {APPLE_LOGIN && (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => handleOAuth('apple')}
+            isLoading={oauthLoading === 'apple'}
+            disabled={isLoading || oauthLoading !== null}
+            className="w-full font-medium"
+          >
+            {oauthLoading !== 'apple' && <AppleIcon />}
+            <span>Apple</span>
+          </Button>
+        )}
       </div>
 
       <div className="relative flex items-center py-1">

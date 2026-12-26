@@ -3,16 +3,16 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default: 'GlobeTrotter — Luxury Travel & Bespoke Itineraries',
-    template: '%s | GlobeTrotter',
+    default: 'Tripweave — Luxury Travel & Bespoke Itineraries',
+    template: '%s | Tripweave',
   },
   description:
-    'Curate your journeys with GlobeTrotter. Discover iconic destinations, craft day-by-day itineraries, manage travel budgets, and share bespoke travel plans.',
-  keywords: ['luxury travel', 'itinerary', 'trip planning', 'travel planner', 'globetrotter'],
+    'Curate your journeys with Tripweave. Discover iconic destinations, craft day-by-day itineraries, manage travel budgets, and share bespoke travel plans.',
+  keywords: ['luxury travel', 'itinerary', 'trip planning', 'travel planner', 'tripweave'],
   openGraph: {
     type: 'website',
-    siteName: 'GlobeTrotter',
-    title: 'GlobeTrotter — Luxury Travel & Bespoke Itineraries',
+    siteName: 'Tripweave',
+    title: 'Tripweave — Luxury Travel & Bespoke Itineraries',
     description: 'Curate your journeys, discover iconic destinations, build bespoke itineraries, and share your adventures.',
   },
 }

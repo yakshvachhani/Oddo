@@ -3,6 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { Compass } from 'lucide-react'
+import { LegalLinks } from '@/components/layout/LegalLinks'
 
 interface AuthShellProps {
   title: string
@@ -20,7 +21,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
             <div className="h-10 w-10 rounded-lg bg-[#263F5B] border border-[#C6A66B]/40 text-[#C6A66B] flex items-center justify-center shrink-0">
               <Compass className="h-5 w-5" />
             </div>
-            <span>GlobeTrotter</span>
+            <span>Tripweave</span>
           </Link>
         </div>
 
@@ -61,7 +62,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
               <div className="h-9 w-9 rounded-lg bg-[#14243A] text-[#C6A66B] flex items-center justify-center shrink-0">
                 <Compass className="h-5 w-5" />
               </div>
-              <span>GlobeTrotter</span>
+              <span>Tripweave</span>
             </Link>
           </div>
 
@@ -75,6 +76,8 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
 
             {children}
           </div>
+
+          <LegalLinks className="text-xs text-muted" />
         </div>
       </main>
     </div>
