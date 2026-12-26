@@ -4,6 +4,7 @@
 // ============================================================
 
 import { randomBytes } from 'crypto'
+import { siteUrl } from '@/lib/utils/siteUrl'
 
 /**
  * Generates a cryptographically random 16-character alphanumeric
@@ -22,13 +23,11 @@ export function generateShareToken(): string {
 }
 
 /**
- * Builds the full public share URL for a given token.
- * e.g. "https://globetrotter.app/share/AbCdEfGhIjKlMnOp"
+ * Builds the public share URL for a given token: full in production,
+ * a path on this site in local development.
  */
 export function buildShareUrl(shareToken: string): string {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-  return `${baseUrl}/share/${shareToken}`
+  return siteUrl(`/share/${shareToken}`)
 }
 
 /**
