@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Mail, Lock, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { safeRedirectPath } from '@/lib/utils/redirect'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { AuthShell, GoogleIcon, AppleIcon } from '@/features/authentication/components/AuthShell'
@@ -17,7 +18,7 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const { login, loginWithOAuth } = useAuth()
 
-  const redirectTo = searchParams?.get('redirectTo') || '/dashboard'
+  const redirectTo = safeRedirectPath(searchParams?.get('redirectTo') ?? null)
   const callbackError = searchParams?.get('error')
   const resetSuccess = searchParams?.get('reset') === 'success'
 

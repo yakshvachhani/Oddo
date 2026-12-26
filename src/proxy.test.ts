@@ -41,3 +41,13 @@ describe('proxy redirects', () => {
     expect(await go('/dashboard')).toBe('http://localhost:10000/login?redirectTo=%2Fdashboard')
   })
 })
+
+describe('proxy: hostile redirectTo on /login', () => {
+  it.each(['//evil.example', '/\\evil.example', '/%2F%2Fevil.example', '/%5Cevil.example', 'https://evil.example'])(
+    'goes to the dashboard for %j',
+    async (next) => {
+      user = { id: 'u' }
+      expect(await go(`/login?redirectTo=${encodeURIComponent(next)}`)).toBe(`${SITE}/dashboard`)
+    }
+  )
+})
