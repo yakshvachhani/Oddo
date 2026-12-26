@@ -1,0 +1,31 @@
+# Render Blueprint for GlobeTrotter (Next.js 16 App Router)
+# MUST be a Node Web Service — NOT a Static Site (app uses API routes, SSR, and proxy/middleware).
+# All secret values are set in the Render Dashboard (sync: false) — never commit secrets.
+
+services:
+  - type: web
+    name: globetrotter
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: ""
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      # Optional — enables live AI itinerary assistant (/api/ai/assistant):
+      # - key: GEMINI_API_KEY
+      #   sync: false

@@ -225,3 +225,51 @@ UPDATE users SET is_admin = true WHERE email = 'you@example.com' RETURNING id, e
 -- to revoke:
 UPDATE users SET is_admin = false WHERE email = 'you@example.com';
 ```
+
+---
+
+## ☁️ Deploy on Render
+
+GlobeTrotter uses Next.js 16 App Router with API routes, server rendering, and middleware/proxy — it **must** be deployed as a **Node Web Service**, **not** a Static Site.
+
+> **Why you might see `Publish directory default does not exist!`:** Render shows this error when the repository is created as a **Static Site** (which expects a static folder like `out/` or `dist/`). Render does not let you convert a Static Site into a Web Service in place — **delete the Static Site** and recreate it as a **Web Service** using the steps below (or deploy via the root `render.yaml` Blueprint).
+
+### Option A — Deploy with `render.yaml` (Blueprint)
+
+1. Push `render.yaml` to `main`.
+2. In Render Dashboard, click **New + → Blueprint**.
+3. Select the repository (`yakshvachhani/Oddo`) and branch `main`.
+4. Fill in the prompted environment variables (listed below) and click **Apply**.
+
+### Option B — Manual Web Service Setup
+
+1. If you previously created a Static Site for this repo, open it → **Settings → Delete Static Site**.
+2. Click **New + → Web Service** and connect `yakshvachhani/Oddo` (branch: `main`).
+3. Configure:
+   - **Language / Runtime:** `Node`
+   - **Root Directory:** *(leave blank — repo root)*
+   - **Build Command:** `npm install && npx prisma generate && npm run build`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/login` *(optional)*
+   - **Instance Type:** `Free` *(or your preferred plan)*
+4. Add Environment Variables under **Environment** (paste real values from Supabase; never commit `.env` / `.env.local`):
+   - `NEXT_PUBLIC_SUPABASE_URL` — Supabase Project URL (`https://<ref>.supabase.co`)
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon / publishable key
+   - `SUPABASE_SERVICE_ROLE_KEY` — server-only key (used for private `trip-photos` signing/deletes)
+   - `DATABASE_URL` — Supabase transaction pooler (port `6543`, `?pgbouncer=true&connection_limit=1`)
+   - `DIRECT_URL` — Supabase session pooler / direct connection (port `5432`, used for Prisma migrations)
+   - `NEXT_PUBLIC_APP_URL` — set to your Render HTTPS URL (e.g. `https://<service>.onrender.com`) after the first deploy, then **Manual Deploy** so client links pick it up
+   - `GEMINI_API_KEY` *(optional)* — enables `/api/ai/assistant`
+5. Click **Create Web Service**.
+
+### Post-Deploy Checklist
+
+1. **Database migrations:** Open Render **Shell** (or run locally with `DIRECT_URL` set) and run:
+   ```bash
+   npx prisma migrate deploy
+   ```
+   *(If running against a brand-new database, also run `npm run db:seed` to populate cities and activities.)*
+2. **Supabase Auth URLs:** Go to **Supabase Dashboard → Authentication → URL Configuration**:
+   - Set **Site URL** to `https://<service>.onrender.com`
+   - Add **Redirect URLs**: `https://<service>.onrender.com/auth/callback` (and `https://<service>.onrender.com/**` if needed for password reset flows)
+3. **Redeploy** once `NEXT_PUBLIC_APP_URL` is set to the final Render URL (since `NEXT_PUBLIC_*` variables are baked in at build time).
