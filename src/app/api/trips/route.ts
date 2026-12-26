@@ -10,9 +10,9 @@ import {
   requireAuth,
   withErrorHandler,
   apiSuccess,
-  ApiError,
 } from '@/lib/auth/helpers'
 import { accessibleTripsWhere, type TripRole } from '@/lib/auth/tripAccess'
+import { parseBody } from '@/lib/validation/parseBody'
 import { createTripSchema } from '@/lib/validation/trip.schema'
 import { dayNumberToDate, tripDurationDays } from '@/lib/utils/date'
 import type { Trip } from '@/types'
@@ -89,14 +89,8 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
 export const POST = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
 
-  const body = await request.json()
-  const result = createTripSchema.safeParse(body)
-  if (!result.success) {
-    throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-  }
-
   const { title, description, startDate, endDate, totalBudget, currency, status } =
-    result.data
+    await parseBody(request, createTripSchema)
 
   // Create the trip AND auto-generate itinerary days in a transaction
   const durationDays = tripDurationDays(startDate, endDate)

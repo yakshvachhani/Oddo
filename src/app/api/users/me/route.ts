@@ -10,8 +10,8 @@ import {
   requireUser,
   withErrorHandler,
   apiSuccess,
-  ApiError,
 } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
 import { updateProfileSchema } from '@/lib/validation/user.schema'
 import type { UserProfile } from '@/types'
 
@@ -23,21 +23,17 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
 export const PATCH = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireUser(request)
 
-  const body = await request.json()
-  const result = updateProfileSchema.safeParse(body)
-  if (!result.success) {
-    throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-  }
+  const data = await parseBody(request, updateProfileSchema)
 
   const updated = await prisma.user.update({
     where: { id: userId },
     data: {
-      ...(result.data.fullName !== undefined ? { fullName: result.data.fullName } : {}),
-      ...(result.data.bio !== undefined ? { bio: result.data.bio } : {}),
-      ...(result.data.preferredCurrency !== undefined
-        ? { preferredCurrency: result.data.preferredCurrency }
+      ...(data.fullName !== undefined ? { fullName: data.fullName } : {}),
+      ...(data.bio !== undefined ? { bio: data.bio } : {}),
+      ...(data.preferredCurrency !== undefined
+        ? { preferredCurrency: data.preferredCurrency }
         : {}),
-      ...(result.data.avatarUrl !== undefined ? { avatarUrl: result.data.avatarUrl } : {}),
+      ...(data.avatarUrl !== undefined ? { avatarUrl: data.avatarUrl } : {}),
     },
   })
 

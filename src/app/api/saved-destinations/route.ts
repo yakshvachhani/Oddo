@@ -12,11 +12,12 @@ import {
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
 import { z } from 'zod'
 import type { SavedDestination, City } from '@/types'
 
 const saveDestinationSchema = z.object({
-  cityId: z.string().uuid('Valid city ID is required'),
+  cityId: z.string().max(36).uuid('Valid city ID is required'),
 })
 
 function serializeCity(city: {
@@ -66,13 +67,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
 export const POST = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
 
-  const body = await request.json()
-  const result = saveDestinationSchema.safeParse(body)
-  if (!result.success) {
-    throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid city ID')
-  }
-
-  const { cityId } = result.data
+  const { cityId } = await parseBody(request, saveDestinationSchema)
 
   const city = await prisma.city.findUnique({
     where: { id: cityId },

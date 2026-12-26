@@ -12,6 +12,7 @@ import {
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
 import { createItineraryItemSchema } from '@/lib/validation/itinerary.schema'
 import { createItemWithBudget } from '@/lib/trips/itinerary'
 import type { ItineraryItem } from '@/types'
@@ -79,11 +80,7 @@ export const POST = withErrorHandler(
     })
     if (!day) throw new ApiError(404, 'Itinerary day not found.')
 
-    const body = await request.json()
-    const result = createItineraryItemSchema.safeParse(body)
-    if (!result.success) {
-      throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-    }
+    const data = await parseBody(request, createItineraryItemSchema)
 
     const trip = await prisma.trip.findUnique({
       where: { id: params.tripId },
@@ -96,7 +93,7 @@ export const POST = withErrorHandler(
         tripId: params.tripId,
         dayId: params.dayId,
         tripCurrency: trip?.currency ?? 'USD',
-        data: result.data,
+        data,
       })
     )
 

@@ -67,7 +67,7 @@ export const packingItemSchema = z.object({
 
 /** POST accepts a single item, or `{ items: [...] }` to apply a template in one call. */
 export const createPackingSchema = z.union([
-  z.object({ items: z.array(packingItemSchema).min(1).max(100) }),
+  z.object({ items: z.array(packingItemSchema).min(1).max(250) }),
   packingItemSchema,
 ])
 
@@ -91,7 +91,7 @@ export const journalEntrySchema = z.object({
 export const MEMBER_ROLES = ['EDITOR', 'VIEWER'] as const
 
 export const memberSchema = z.object({
-  email: z.string().email().max(254).transform((e) => e.toLowerCase()),
+  email: z.string().max(254).email().transform((e) => e.toLowerCase()),
   name: z.string().max(100).optional(),
   role: z.enum(MEMBER_ROLES).default('VIEWER'),
 })
@@ -110,10 +110,10 @@ export const groupExpenseSchema = z.object({
   category: z.enum(BUDGET_CATEGORIES),
   /** Amount in the trip currency */
   amount: z.number().positive().max(1_000_000),
-  paidByEmail: z.string().email().max(254),
+  paidByEmail: z.string().max(254).email(),
   splitType: z.enum(SPLIT_TYPES).default('equal'),
   /** Members sharing the cost */
-  participantEmails: z.array(z.string().email().max(254)).min(1).max(50),
+  participantEmails: z.array(z.string().max(254).email()).min(1).max(50),
   /** Per-member amount (unequal) or percentage (percentage), keyed by email */
   customValues: z
     .record(z.string().max(254), z.number().nonnegative().max(1_000_000))
@@ -141,7 +141,7 @@ export const aiPlannerRequestSchema = z.object({
   groupType: z.enum(['SOLO', 'COUPLE', 'FAMILY', 'FRIENDS']),
   currency: z.string().length(3).optional(),
   /** When planning for an existing trip: caller must be its owner or an editor */
-  tripId: z.string().uuid().optional(),
+  tripId: z.string().max(36).uuid().optional(),
   /** Free-form extra wishes ("vegetarian", "avoid museums"...) */
   notes: z.string().max(1000).optional(),
 })
@@ -166,8 +166,8 @@ export const aiPlanSchema = z.object({
               title: z.string().min(1).max(200),
               description: z.string().max(500),
               category: z.enum(PLACE_CATEGORIES).catch('OTHER'),
-              startTime: z.string().regex(HHMM),
-              endTime: z.string().regex(HHMM),
+              startTime: z.string().max(5).regex(HHMM),
+              endTime: z.string().max(5).regex(HHMM),
               durationMinutes: z.number().int().positive().max(1440),
               estimatedCostUsd: z.number().nonnegative().max(100_000),
               latitude: z.number().min(-90).max(90).optional(),

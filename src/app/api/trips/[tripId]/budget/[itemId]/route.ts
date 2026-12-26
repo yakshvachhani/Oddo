@@ -12,6 +12,7 @@ import {
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
 import { updateBudgetItemSchema } from '@/lib/validation/budget.schema'
 import type { BudgetItem } from '@/types'
 
@@ -53,13 +54,7 @@ export const PATCH = withErrorHandler(
     })
     if (!item) throw new ApiError(404, 'Budget item not found.')
 
-    const body = await request.json()
-    const result = updateBudgetItemSchema.safeParse(body)
-    if (!result.success) {
-      throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-    }
-
-    const { paidAt, ...rest } = result.data
+    const { paidAt, ...rest } = await parseBody(request, updateBudgetItemSchema)
 
     const updated = await prisma.budgetItem.update({
       where: { id: params.itemId },

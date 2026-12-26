@@ -12,7 +12,7 @@ import { NextRequest } from 'next/server'
 import { requireAuth, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
 import { requireTripAccess } from '@/lib/auth/tripAccess'
 import { enforceRateLimit, AI_ASSISTANT_LIMIT } from '@/lib/rateLimit'
-import { parseBody } from '@/lib/validation/parseBody'
+import { parseBody, assertPayloadBounds } from '@/lib/validation/parseBody'
 import { aiPlannerRequestSchema, aiPlanSchema } from '@/lib/validation/tripModules.schema'
 import { buildSmartItinerary } from '@/services/aiPlannerService'
 import type { AIPlannerRequest, AIPlannerResponse } from '@/types/trip'
@@ -63,9 +63,13 @@ async function generateWithGemini(
 
   const body = await res.json()
   const text: unknown = body?.candidates?.[0]?.content?.parts?.[0]?.text
-  if (typeof text !== 'string') throw new Error('AI provider returned no content')
+  if (typeof text !== 'string' || text.length > 512 * 1024) {
+    throw new Error('AI provider returned no usable content')
+  }
 
-  const parsed = aiPlanSchema.safeParse(JSON.parse(text))
+  const rawPlan: unknown = JSON.parse(text)
+  assertPayloadBounds(rawPlan)
+  const parsed = aiPlanSchema.safeParse(rawPlan)
   if (!parsed.success) throw new Error('AI response did not match the itinerary schema')
 
   // Normalise: keep only days inside the requested range, add ids and totals

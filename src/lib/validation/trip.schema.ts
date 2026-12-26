@@ -25,9 +25,11 @@ export const createTripSchema = z
       .optional(),
     startDate: z
       .string()
+      .max(10, 'Start date must be in YYYY-MM-DD format')
       .regex(DATE_REGEX, 'Start date must be in YYYY-MM-DD format'),
     endDate: z
       .string()
+      .max(10, 'End date must be in YYYY-MM-DD format')
       .regex(DATE_REGEX, 'End date must be in YYYY-MM-DD format'),
     totalBudget: z
       .number()
@@ -60,12 +62,12 @@ export const createTripSchema = z
 export const updateTripSchema = z.object({
   title: z.string().min(1).max(100).optional(),
   description: z.string().max(500).optional().nullable(),
-  startDate: z.string().regex(DATE_REGEX).optional(),
-  endDate: z.string().regex(DATE_REGEX).optional(),
+  startDate: z.string().max(10).regex(DATE_REGEX).optional(),
+  endDate: z.string().max(10).regex(DATE_REGEX).optional(),
   totalBudget: z.number().positive().max(10_000_000).optional().nullable(),
   currency: z.enum(SUPPORTED_CURRENCIES).optional(),
   status: z.enum(TRIP_STATUSES).optional(),
-  coverImageUrl: z.string().url().optional().nullable(),
+  coverImageUrl: z.string().max(2048, 'Cover image URL is too long').url().optional().nullable(),
   /** Set after the user confirmed that days holding activities may be removed */
   confirmRemoveDays: z.boolean().optional(),
   /** updated_at of the trip as the form last saw it; a mismatch is a 409 EDIT_CONFLICT */

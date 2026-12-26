@@ -9,12 +9,12 @@ export const citySearchSchema = z.object({
   q: z.string().max(100).optional(),
   country: z.string().length(2).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
-  cursor: z.string().uuid().optional(),
+  cursor: z.string().max(36).uuid().optional(),
 })
 
 export const activitySearchSchema = z.object({
   q: z.string().max(100).optional(),
-  cityId: z.string().uuid().optional(),
+  cityId: z.string().max(36).uuid().optional(),
   category: z
     .enum([
       'SIGHTSEEING', 'FOOD', 'ADVENTURE', 'CULTURE',
@@ -22,7 +22,7 @@ export const activitySearchSchema = z.object({
     ])
     .optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
-  cursor: z.string().uuid().optional(),
+  cursor: z.string().max(36).uuid().optional(),
 })
 
 export type CitySearchInput = z.infer<typeof citySearchSchema>

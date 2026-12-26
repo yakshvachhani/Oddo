@@ -12,6 +12,7 @@ import {
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
 import { updateItineraryDaySchema } from '@/lib/validation/itinerary.schema'
 import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
 import { editConflict, versionGuard } from '@/lib/trips/concurrency'
@@ -23,11 +24,7 @@ export const PATCH = withErrorHandler(
   ) => {
     await requireTripAccess(request, params.tripId, 'edit')
 
-    const body = await request.json()
-    const result = updateItineraryDaySchema.safeParse(body)
-    if (!result.success) {
-      throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-    }
+    const data = await parseBody(request, updateItineraryDaySchema)
 
     // Verify day belongs to this trip
     const day = await prisma.itineraryDay.findFirst({
@@ -36,10 +33,10 @@ export const PATCH = withErrorHandler(
     if (!day) throw new ApiError(404, 'Itinerary day not found.')
 
     const { count } = await prisma.itineraryDay.updateMany({
-      where: { id: params.dayId, ...versionGuard(result.data.ifUpdatedAt) },
+      where: { id: params.dayId, ...versionGuard(data.ifUpdatedAt) },
       data: {
-        cityId: result.data.cityId,
-        notes: result.data.notes,
+        cityId: data.cityId,
+        notes: data.notes,
       },
     })
     if (count === 0) throw editConflict()

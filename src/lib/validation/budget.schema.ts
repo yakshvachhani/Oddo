@@ -29,7 +29,7 @@ export const updateBudgetItemSchema = z.object({
   amount: z.number().positive().max(1_000_000).optional(),
   currency: z.string().length(3).optional(),
   isPaid: z.boolean().optional(),
-  paidAt: z.string().datetime().optional().nullable(),
+  paidAt: z.string().max(64).datetime().optional().nullable(),
 })
 
 export type CreateBudgetItemInput = z.infer<typeof createBudgetItemSchema>

@@ -14,7 +14,7 @@ const ACTIVITY_CATEGORIES = [
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/ // HH:MM 24-hour
 
 const baseItineraryItemSchema = z.object({
-  activityId: z.string().uuid().optional(),
+  activityId: z.string().max(36).uuid().optional(),
   title: z
     .string()
     .min(1, 'Item title is required')
@@ -23,10 +23,12 @@ const baseItineraryItemSchema = z.object({
   category: z.enum(ACTIVITY_CATEGORIES).default('OTHER'),
   startTime: z
     .string()
+    .max(5, 'Start time must be in HH:MM format (24-hour)')
     .regex(TIME_REGEX, 'Start time must be in HH:MM format (24-hour)')
     .optional(),
   endTime: z
     .string()
+    .max(5, 'End time must be in HH:MM format (24-hour)')
     .regex(TIME_REGEX, 'End time must be in HH:MM format (24-hour)')
     .optional(),
   durationMinutes: z
@@ -64,7 +66,7 @@ export const createItineraryItemSchema = baseItineraryItemSchema.refine(
 export const updateItineraryItemSchema = baseItineraryItemSchema.partial().extend({ ifUpdatedAt: ifUpdatedAtField })
 
 export const updateItineraryDaySchema = z.object({
-  cityId: z.string().uuid().optional().nullable(),
+  cityId: z.string().max(36).uuid().optional().nullable(),
   notes: z.string().max(500).optional().nullable(),
   ifUpdatedAt: ifUpdatedAtField,
 })

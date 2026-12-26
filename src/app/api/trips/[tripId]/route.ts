@@ -9,6 +9,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withErrorHandler, apiSuccess, ApiError } from '@/lib/auth/helpers'
 import { requireTripAccess, type TripRole } from '@/lib/auth/tripAccess'
+import { parseBody } from '@/lib/validation/parseBody'
 import { updateTripSchema } from '@/lib/validation/trip.schema'
 import { assertValidTripRange, syncItineraryDays } from '@/lib/trips/tripDates'
 import { editConflict, versionGuard } from '@/lib/trips/concurrency'
@@ -45,11 +46,8 @@ export const GET = withErrorHandler(
 export const PATCH = withErrorHandler(
   async (request: NextRequest, { params }: { params: { tripId: string } }) => {
     const { role } = await requireTripAccess(request, params.tripId, 'edit')
-    const body = await request.json()
-    const result = updateTripSchema.safeParse(body)
-    if (!result.success) throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-
-    const { startDate, endDate, totalBudget, coverImageUrl, confirmRemoveDays, ifUpdatedAt, ...rest } = result.data
+    const { startDate, endDate, totalBudget, coverImageUrl, confirmRemoveDays, ifUpdatedAt, ...rest } =
+      await parseBody(request, updateTripSchema)
 
     // Amounts are stored as bare numbers; only the currency label lives on the
     // trip. Changing it once amounts exist would relabel them (100 USD would

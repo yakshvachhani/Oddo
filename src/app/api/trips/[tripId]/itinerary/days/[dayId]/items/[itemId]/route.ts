@@ -12,6 +12,7 @@ import {
   apiSuccess,
   ApiError,
 } from '@/lib/auth/helpers'
+import { parseBody } from '@/lib/validation/parseBody'
 import { updateItineraryItemSchema } from '@/lib/validation/itinerary.schema'
 import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
 import { editConflict, versionGuard } from '@/lib/trips/concurrency'
@@ -29,13 +30,7 @@ export const PATCH = withErrorHandler(
     })
     if (!item) throw new ApiError(404, 'Itinerary item not found.')
 
-    const body = await request.json()
-    const result = updateItineraryItemSchema.safeParse(body)
-    if (!result.success) {
-      throw new ApiError(400, result.error.errors[0]?.message ?? 'Invalid input')
-    }
-
-    const { estimatedCost, ifUpdatedAt, ...rest } = result.data
+    const { estimatedCost, ifUpdatedAt, ...rest } = await parseBody(request, updateItineraryItemSchema)
 
     const updated = await prisma.$transaction(async (tx) => {
       // Only writes if the item is still the version the form was opened on

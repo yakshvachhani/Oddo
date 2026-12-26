@@ -39,7 +39,7 @@ export function assertPayloadBounds(root: unknown): void {
   }
 }
 
-/** Parses the JSON body against a Zod schema, throwing ApiError(400) on failure. */
+/** Parses the JSON body against a Zod schema, throwing ApiError(400/413) on failure. */
 export async function parseBody<S extends z.ZodTypeAny>(
   request: NextRequest,
   schema: S
@@ -49,9 +49,20 @@ export async function parseBody<S extends z.ZodTypeAny>(
     throw new ApiError(413, 'Request body is too large.')
   }
 
+  let rawText: string
+  try {
+    rawText = await request.text()
+  } catch {
+    throw new ApiError(400, 'Request body must be valid JSON.')
+  }
+
+  if (rawText.length > MAX_JSON_BYTES || Buffer.byteLength(rawText, 'utf8') > MAX_JSON_BYTES) {
+    throw new ApiError(413, 'Request body is too large.')
+  }
+
   let body: unknown
   try {
-    body = await request.json()
+    body = JSON.parse(rawText)
   } catch {
     throw new ApiError(400, 'Request body must be valid JSON.')
   }
