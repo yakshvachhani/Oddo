@@ -28,8 +28,8 @@ export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { cityId: string } }) => {
     await requireAuth(request)
 
-    const city = await prisma.city.findUnique({
-      where: { id: params.cityId },
+    const city = await prisma.city.findFirst({
+      where: { id: params.cityId, hiddenAt: null },
       select: { id: true },
     })
     if (!city) throw new ApiError(404, 'City not found.')
@@ -48,6 +48,7 @@ export const GET = withErrorHandler(
     const { q, category, limit, cursor } = queryResult.data
 
     const where = {
+      hiddenAt: null,
       cityId: params.cityId,
       ...(q ? { OR: [
         { name: { contains: q, mode: 'insensitive' as const } },

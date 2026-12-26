@@ -216,9 +216,16 @@ Integration tests rebuild `oddo_test` from `prisma/migrations` on every run, stu
 
 ## Admin dashboard (`/admin`)
 
-Read-only counts (users, trips, photo uploads, AI requests in the last 24h) and the 10 most recent signups. No trip content is ever selected. The page and `/api/admin/stats` each check `users.is_admin` in the database on every request (the page answers 404, the API 401/403). Nothing in the app can set `is_admin`; profile updates ignore it.
+Overview, Users, Trips, Reviews, Cities & activities, System and Audit log. Admins get an **Admin** button in the navbar.
 
-To make your own account admin, sign in once so your row exists, then run this in the Supabase SQL editor (or `psql` against the database you use), with your own email:
+- **Access:** every admin page and every `/api/admin/*` route checks `users.is_admin` in the database on each request. Others get a 404 on pages and 401/403 from the API; the button is only a shortcut.
+- **Suspending:** `requireAuth` refuses a suspended user (403) on their next request in every API route. Their trips are kept, co-travellers keep access, and their public share links stop until they are restored. Migration `7_master_admin` adds the same check to the Realtime and `trip-photos` policies.
+- **Safeguards:** admins can't suspend or demote themselves, and the last admin can't be removed or delete their own account. There is no user deletion and no "log in as user".
+- **Audit log:** each action and its entry are saved in one transaction (`src/lib/admin/actions.ts`). New admin actions must go through `runAdminAction`.
+- **Privacy:** the Trips page only ever selects title, owner, dates, status and member count.
+- **Deploying:** apply migration `7_master_admin` *before* deploying this code; the code reads the new columns.
+
+To create the first admin, sign in once so your row exists, then run this in the Supabase SQL editor (or `psql` against the database you use), with your own email:
 
 ```sql
 UPDATE users SET is_admin = true WHERE email = 'you@example.com' RETURNING id, email, is_admin;

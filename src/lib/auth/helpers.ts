@@ -27,6 +27,9 @@ export class ApiError extends Error {
   }
 }
 
+/** X-Error-Code sent with the 403 below, so the browser can show the "suspended" page */
+export const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED'
+
 // ─── Core Auth Helper ─────────────────────────────────────────
 
 /**
@@ -36,6 +39,8 @@ export class ApiError extends Error {
  * Throws ApiError(401) if:
  *   - No session cookie present
  *   - Session is expired or invalid
+ * Throws ApiError(403) if an admin suspended the account (read from the
+ * database every time, so it applies from the very next request).
  *
  * Usage in Route Handlers:
  *   const { userId } = await requireAuth(request)
@@ -54,7 +59,7 @@ export async function requireAuth(
   }
 
   // Ensure the authenticated Supabase user has a corresponding row in Prisma `users`
-  await prisma.user.upsert({
+  const row = await prisma.user.upsert({
     where: { id: user.id },
     update: {},
     create: {
@@ -67,7 +72,11 @@ export async function requireAuth(
         'Traveler',
       avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
     },
+    select: { suspendedAt: true },
   })
+  if (row.suspendedAt) {
+    throw new ApiError(403, 'This account is suspended.', { 'X-Error-Code': ACCOUNT_SUSPENDED })
+  }
 
   return { userId: user.id }
 }

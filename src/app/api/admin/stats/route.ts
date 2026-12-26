@@ -1,15 +1,16 @@
-// ============================================================
-// GET /api/admin/stats — read-only dashboard numbers. Admins only.
-// Checked here on the server (401 signed out, 403 not admin), not just in middleware.
-// ============================================================
+// GET /api/admin/stats?days=7|30|90 — numbers for the overview. Admins only
+// (401 signed out, 403 not admin), like every route under /api/admin.
 
 import { NextRequest } from 'next/server'
 import { requireAdmin, withErrorHandler, apiSuccess } from '@/lib/auth/helpers'
-import { getAdminStats } from '@/lib/admin/stats'
+import { getAdminOverview } from '@/lib/admin/stats'
+import { parseQuery } from '@/lib/admin/http'
+import { overviewSchema } from '@/lib/validation/admin.schema'
 
 export const dynamic = 'force-dynamic'
 
 export const GET = withErrorHandler(async (request: NextRequest) => {
   await requireAdmin(request)
-  return apiSuccess(await getAdminStats())
+  const { days } = parseQuery(request, overviewSchema)
+  return apiSuccess(await getAdminOverview(days))
 })

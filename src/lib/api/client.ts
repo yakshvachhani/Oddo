@@ -28,6 +28,14 @@ export interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>
 }
 
+/** An admin suspended this account: drop saved offline copies and show the notice. */
+export async function leaveSuspendedAccount() {
+  if (typeof window === 'undefined' || window.location.pathname === '/suspended') return
+  const { clearAllOffline } = await import('@/lib/offline/offlineStore')
+  await clearAllOffline()
+  window.location.replace('/suspended')
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: RequestOptions = {}
@@ -73,6 +81,7 @@ export async function apiClient<T>(
     const json: ApiResponse<T> = await response.json()
 
     if (!response.ok || json.error) {
+      if (response.headers.get('X-Error-Code') === 'ACCOUNT_SUSPENDED') void leaveSuspendedAccount()
       throw new ApiClientError(
         json.error || `HTTP Error ${response.status}: ${response.statusText}`,
         response.status,

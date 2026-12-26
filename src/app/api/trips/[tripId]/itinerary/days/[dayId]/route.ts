@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { updateItineraryDaySchema } from '@/lib/validation/itinerary.schema'
+import { assertCityAvailable } from '@/lib/trips/places'
 import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
 import { editConflict, versionGuard } from '@/lib/trips/concurrency'
 
@@ -31,6 +32,8 @@ export const PATCH = withErrorHandler(
       where: { id: params.dayId, tripId: params.tripId },
     })
     if (!day) throw new ApiError(404, 'Itinerary day not found.')
+
+    if (data.cityId && data.cityId !== day.cityId) await assertCityAvailable(data.cityId)
 
     const { count } = await prisma.itineraryDay.updateMany({
       where: { id: params.dayId, ...versionGuard(data.ifUpdatedAt) },

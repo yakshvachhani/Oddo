@@ -24,7 +24,7 @@ export const GET = withErrorHandler(
         trip: {
           include: {
             user: {
-              select: { fullName: true, avatarUrl: true },
+              select: { fullName: true, avatarUrl: true, suspendedAt: true },
             },
             itineraryDays: {
               orderBy: { dayNumber: 'asc' },
@@ -43,7 +43,8 @@ export const GET = withErrorHandler(
       },
     })
 
-    if (!tripShare || !tripShare.isActive) {
+    // A suspended owner's links stop working until they are restored
+    if (!tripShare || !tripShare.isActive || tripShare.trip.user.suspendedAt) {
       throw new ApiError(404, 'This share link is invalid or has expired.')
     }
 

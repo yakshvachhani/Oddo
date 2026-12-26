@@ -26,6 +26,8 @@ model User {
   bio               String?
   preferredCurrency String   @default("USD") @map("preferred_currency")
   isAdmin           Boolean  @default(false) @map("is_admin")
+  /// Set = suspended by an admin: every signed-in API route answers 403 (requireAuth)
+  suspendedAt       DateTime? @map("suspended_at")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -50,6 +52,8 @@ model City {
   latitude    Decimal? @db.Decimal(10, 7)
   longitude   Decimal? @db.Decimal(10, 7)
   timezone    String?
+  /// Set = hidden from Discover; trips already using it are unchanged
+  hiddenAt    DateTime? @map("hidden_at")
   createdAt   DateTime @default(now()) @map("created_at")
 
   activities        Activity[]
@@ -75,6 +79,8 @@ model Activity {
   imageUrl        String?  @map("image_url")
   address         String?
   rating          Decimal? @db.Decimal(3, 2)
+  /// Set = hidden from Discover; trips already using it are unchanged
+  hiddenAt        DateTime? @map("hidden_at")
   createdAt       DateTime @default(now()) @map("created_at")
 
   itineraryItems ItineraryItem[]
@@ -382,6 +388,7 @@ model PlaceReview {
   rating     Int
   comment    String
   photoUrl   String?  @map("photo_url")
+  hiddenAt   DateTime? @map("hidden_at")
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@index([placeName])
@@ -416,4 +423,22 @@ model RateLimit {
   @@id([key, windowStart])
   @@index([windowStart])
   @@map("rate_limits")
+}
+
+// ─── AdminAuditLog (who did what, when) ─────────────────────
+// Written in the same transaction as the action (src/lib/admin/actions.ts).
+// No relations on purpose: entries outlive the accounts they mention.
+model AdminAuditLog {
+  id          String   @id @default(uuid())
+  actorId     String   @map("actor_id")
+  actorEmail  String   @map("actor_email")
+  action      String
+  targetType  String   @map("target_type") // USER | REVIEW | CITY | ACTIVITY
+  targetId    String   @map("target_id")
+  targetLabel String   @map("target_label")
+  details     Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("admin_audit_log")
 }

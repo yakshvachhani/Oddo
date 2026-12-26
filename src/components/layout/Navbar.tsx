@@ -12,6 +12,7 @@ import {
   Layers,
   Menu,
   X,
+  ShieldCheck,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useProfile } from '@/hooks/useProfile'
@@ -76,6 +77,18 @@ export function Navbar() {
 
         {/* Right Action Area */}
         <div className="flex items-center gap-3">
+          {/* Only a shortcut: isAdmin comes from the database (/api/users/me), and every
+              admin page and API checks it again on the server */}
+          {profile?.isAdmin && (
+            <Link
+              href="/admin"
+              className="hidden h-9 items-center gap-1.5 rounded-lg border border-gold/60 px-3 text-xs font-semibold text-gold transition-colors hover:bg-gold hover:text-navy lg:inline-flex"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>Admin</span>
+            </Link>
+          )}
+
           {/* Quick "Create Trip" CTA */}
           <Link href="/trips/new" className="hidden sm:inline-flex">
             <Button size="sm" variant="accent" className="font-semibold">
@@ -205,6 +218,17 @@ export function Navbar() {
               </Link>
             )
           })}
+
+          {profile?.isAdmin && (
+            <Link
+              href="/admin"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 rounded-lg border border-gold/60 px-4 py-2.5 text-sm font-semibold text-gold"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>Admin</span>
+            </Link>
+          )}
 
           <div className="pt-3 border-t border-[#263F5B] flex flex-col gap-2">
             <Link href="/trips/new" onClick={() => setIsMobileMenuOpen(false)}>

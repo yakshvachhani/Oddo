@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { createItineraryItemSchema } from '@/lib/validation/itinerary.schema'
+import { assertActivityAvailable } from '@/lib/trips/places'
 import { createItemWithBudget } from '@/lib/trips/itinerary'
 import type { ItineraryItem } from '@/types'
 
@@ -81,6 +82,7 @@ export const POST = withErrorHandler(
     if (!day) throw new ApiError(404, 'Itinerary day not found.')
 
     const data = await parseBody(request, createItineraryItemSchema)
+    if (data.activityId) await assertActivityAvailable(data.activityId)
 
     const trip = await prisma.trip.findUnique({
       where: { id: params.tripId },
