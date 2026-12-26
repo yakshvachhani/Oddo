@@ -10,6 +10,7 @@ import { ifUpdatedAtField } from '@/lib/trips/ifUpdatedAt'
 const httpUrl = (message = 'Must be a valid http(s) URL') =>
   z
     .string()
+    .max(2048, 'URL must be 2048 characters or fewer')
     .url(message)
     .refine((value) => /^https?:\/\//i.test(value), message)
 
@@ -21,8 +22,8 @@ export const bookingSchema = z.object({
   title: z.string().min(1).max(200),
   provider: z.string().max(200).optional(),
   confirmationNumber: z.string().max(100).optional(),
-  startDateTime: z.string().min(1),
-  endDateTime: z.string().optional(),
+  startDateTime: z.string().min(1).max(64),
+  endDateTime: z.string().max(64).optional(),
   location: z.string().max(300).optional(),
   notes: z.string().max(2000).optional(),
 })
@@ -109,12 +110,15 @@ export const groupExpenseSchema = z.object({
   category: z.enum(BUDGET_CATEGORIES),
   /** Amount in the trip currency */
   amount: z.number().positive().max(1_000_000),
-  paidByEmail: z.string().email(),
+  paidByEmail: z.string().email().max(254),
   splitType: z.enum(SPLIT_TYPES).default('equal'),
   /** Members sharing the cost */
-  participantEmails: z.array(z.string().email()).min(1),
+  participantEmails: z.array(z.string().email().max(254)).min(1).max(50),
   /** Per-member amount (unequal) or percentage (percentage), keyed by email */
-  customValues: z.record(z.number().nonnegative()).optional(),
+  customValues: z
+    .record(z.string().max(254), z.number().nonnegative().max(1_000_000))
+    .refine((val) => Object.keys(val).length <= 50, 'Too many custom split entries')
+    .optional(),
   isPaid: z.boolean().default(true),
 })
 
@@ -174,5 +178,6 @@ export const aiPlanSchema = z.object({
           .max(6),
       })
     )
-    .min(1),
+    .min(1)
+    .max(31),
 })

@@ -8,7 +8,7 @@ import { z } from 'zod'
 const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'AUD', 'CAD'] as const
 
 export const signUpSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().email('Please enter a valid email address').max(254, 'Email is too long'),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
@@ -20,19 +20,19 @@ export const signUpSchema = z.object({
 })
 
 export const signInSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().email('Please enter a valid email address').max(254, 'Email is too long'),
+  password: z.string().min(1, 'Password is required').max(256, 'Password is too long'),
 })
 
 export const updateProfileSchema = z.object({
   fullName: z.string().min(1).max(100).optional(),
   bio: z.string().max(300, 'Bio must be 300 characters or fewer').optional().nullable(),
   preferredCurrency: z.enum(SUPPORTED_CURRENCIES).optional(),
-  avatarUrl: z.string().url().optional().nullable(),
+  avatarUrl: z.string().url().max(2048, 'Avatar URL is too long').optional().nullable(),
 })
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: z.string().email('Please enter a valid email address').max(254, 'Email is too long'),
 })
 
 export type SignUpInput = z.infer<typeof signUpSchema>
