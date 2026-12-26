@@ -2,10 +2,8 @@
 
 import { Badge } from '@/components/ui/Badge'
 import type { AdminTripRow } from '@/lib/admin/types'
-import type { TripStatus } from '@/types'
+import { TRIP_STATUS_LABELS, type TripStatus } from '@/types'
 import { HEAD_ROW, ListCard, PageHeader, ROW, SearchBox, Select, TABLE, Toolbar, count, useAdminList, utcDate } from './kit'
-
-const STATUS: Record<string, string> = { DRAFT: 'Draft', PLANNED: 'Planned', ONGOING: 'Ongoing', COMPLETED: 'Completed', CANCELLED: 'Cancelled' }
 
 export function TripsView() {
   const list = useAdminList<AdminTripRow>('/api/admin/trips', { status: 'all', sort: 'newest' })
@@ -16,7 +14,7 @@ export function TripsView() {
         <SearchBox value={list.search} onChange={list.setSearch} placeholder="Search title or owner" />
         <div className="grid grid-cols-2 gap-3 sm:flex">
           <Select label="Status" value={list.filters.status} onChange={(v) => list.setFilter('status', v)}
-            options={[['all', 'Any status'], ...Object.entries(STATUS)]} />
+            options={[['all', 'Any status'], ...Object.entries(TRIP_STATUS_LABELS)]} />
           <Select label="Sort" value={list.filters.sort} onChange={(v) => list.setFilter('sort', v)}
             options={[['newest', 'Newest'], ['start', 'Latest start'], ['title', 'Title']]} />
         </div>
@@ -37,7 +35,7 @@ export function TripsView() {
                       </span>
                     </td>
                     <td data-label="Dates">{utcDate(t.startDate)} – {utcDate(t.endDate)}</td>
-                    <td data-label="Status"><Badge tripStatus={t.status as TripStatus}>{STATUS[t.status] ?? t.status}</Badge></td>
+                    <td data-label="Status"><Badge tripStatus={t.status as TripStatus} /></td>
                     <td data-label="Members" className="tabular-nums">{count(t.memberCount)}</td>
                   </tr>
                 ))}

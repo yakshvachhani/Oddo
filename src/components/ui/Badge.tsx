@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { twMerge } from 'tailwind-merge'
-import type { TripStatus, ActivityCategory } from '@/types'
+import { TRIP_STATUS_LABELS, type TripStatus, type ActivityCategory } from '@/types'
 
 type BadgeVariant =
   | 'default'
@@ -73,7 +73,7 @@ export function Badge({
       )}
       {...props}
     >
-      {children}
+      {children ?? (tripStatus && TRIP_STATUS_LABELS[tripStatus])}
     </span>
   )
 }
