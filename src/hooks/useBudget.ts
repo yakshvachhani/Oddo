@@ -6,12 +6,13 @@
 // ============================================================
 
 import useSWR from 'swr'
+import { apiClient } from '@/lib/api/client'
+import { optimisticToggle } from '@/lib/utils/optimistic'
 import type {
   ApiResponse,
   BudgetSummary,
   BudgetItem,
   CreateBudgetItemRequest,
-  UpdateBudgetItemRequest,
 } from '@/types'
 
 const fetcher = async (url: string) => {
@@ -52,38 +53,25 @@ export function useBudget(tripId: string | undefined | null) {
   }
 
   /**
-   * Toggle paid status of a budget item
+   * Toggle paid status of a budget item. Rejects, with the screen put back, if it wasn't saved.
    */
   const togglePaidStatus = async (item: BudgetItem): Promise<void> => {
     if (!tripId) throw new Error('Trip ID is required')
 
-    // Optimistically update local summary
-    if (data) {
-      const updatedItems = data.items.map((i) =>
-        i.id === item.id ? { ...i, isPaid: !i.isPaid, paidAt: !i.isPaid ? new Date().toISOString() : null } : i
-      )
-      const totalPaid = updatedItems
-        .filter((i) => i.isPaid)
-        .reduce((sum, i) => sum + parseFloat(i.amount), 0)
-        .toFixed(2)
-
-      mutate({ ...data, items: updatedItems, totalPaid }, false)
+    const setPaid = (isPaid: boolean, paidAt: string | null) => (summary: BudgetSummary): BudgetSummary => {
+      const items = summary.items.map((i) => (i.id === item.id ? { ...i, isPaid, paidAt } : i))
+      const totalPaid = items.filter((i) => i.isPaid).reduce((sum, i) => sum + parseFloat(i.amount), 0)
+      return { ...summary, items, totalPaid: totalPaid.toFixed(2) }
     }
+    const isPaid = !item.isPaid
+    const paidAt = isPaid ? new Date().toISOString() : null
 
-    // Since Yaksh might implement PATCH /api/trips/[tripId]/budget/[itemId] or we try PATCH
-    try {
-      const res = await fetch(`/api/trips/${tripId}/budget/${item.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isPaid: !item.isPaid, paidAt: !item.isPaid ? new Date().toISOString() : null }),
-      })
-      if (res.ok) {
-        await mutate()
-      }
-    } catch {
-      // If endpoint is pending on Yaksh side, mutate retains cache or re-fetches
-      await mutate()
-    }
+    await optimisticToggle(
+      mutate,
+      setPaid(isPaid, paidAt),
+      setPaid(item.isPaid, item.paidAt),
+      () => apiClient(`/api/trips/${tripId}/budget/${item.id}`, { method: 'PATCH', body: JSON.stringify({ isPaid, paidAt }) })
+    )
   }
 
   return {
