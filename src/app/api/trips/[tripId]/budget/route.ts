@@ -80,6 +80,7 @@ export const POST = withErrorHandler(
         amount: data.amount,
         currency: data.currency ?? trip?.currency ?? 'USD',
         isPaid: data.isPaid ?? false,
+        paidAt: data.isPaid ? new Date() : null,
       },
     })
 
