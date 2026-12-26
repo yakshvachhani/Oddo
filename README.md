@@ -164,7 +164,7 @@ Schema changes go through Prisma migrations (`prisma/migrations/`). Do **not** u
 npm run db:migrate          # create + apply a new migration; refuses unless DATABASE_URL and DIRECT_URL are localhost
 npm run db:migrate:deploy   # apply pending migrations; the only command for Supabase, and only after approval
 npm run db:migrate:status   # compare the database with prisma/migrations
-npm run db:seed             # seed cities & activities
+npm run db:seed             # DELETES all trips and cities, then adds sample ones; refuses unless both URLs are localhost
 ```
 
 `1_lock_down_client_roles` revokes the Supabase `anon` / `authenticated` grants and enables RLS on every table. The app reads and writes only through Prisma (`postgres`, which bypasses RLS), never through the Supabase Data API. New tables need RLS enabled in their migration too.
@@ -248,11 +248,14 @@ GlobeTrotter uses Next.js 16 App Router with API routes, server rendering, and m
 3. Configure:
    - **Language / Runtime:** `Node`
    - **Root Directory:** *(leave blank — repo root)*
-   - **Build Command:** `npm install && npx prisma generate && npm run build`
+   - **Region:** `Frankfurt` (closest to our Supabase project in Ireland; it can't be changed later)
+   - **Build Command:** `npm ci --include=dev && npx prisma generate && npm run build`
    - **Start Command:** `npm start`
    - **Health Check Path:** `/login` *(optional)*
    - **Instance Type:** `Free` *(or your preferred plan)*
+   - **Auto-Deploy:** `Off` (we deploy by hand)
 4. Add Environment Variables under **Environment** (paste real values from Supabase; never commit `.env` / `.env.local`):
+   - `NODE_VERSION` — `24.17.0`, the version we test with
    - `NEXT_PUBLIC_SUPABASE_URL` — Supabase Project URL (`https://<ref>.supabase.co`)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon / publishable key
    - `SUPABASE_SERVICE_ROLE_KEY` — server-only key (used for private `trip-photos` signing/deletes)
@@ -264,12 +267,9 @@ GlobeTrotter uses Next.js 16 App Router with API routes, server rendering, and m
 
 ### Post-Deploy Checklist
 
-1. **Database migrations:** Open Render **Shell** (or run locally with `DIRECT_URL` set) and run:
-   ```bash
-   npx prisma migrate deploy
-   ```
-   *(If running against a brand-new database, also run `npm run db:seed` to populate cities and activities.)*
+1. **Database migrations:** Render never runs them. If `npm run db:migrate:status` shows a pending migration, get the project owner's approval first, then run `npm run db:migrate:deploy` from your own computer. Never use `db push`, `migrate dev`, a reset or `db:seed` on Supabase.
 2. **Supabase Auth URLs:** Go to **Supabase Dashboard → Authentication → URL Configuration**:
    - Set **Site URL** to `https://<service>.onrender.com`
    - Add **Redirect URLs**: `https://<service>.onrender.com/auth/callback` (and `https://<service>.onrender.com/**` if needed for password reset flows)
-3. **Redeploy** once `NEXT_PUBLIC_APP_URL` is set to the final Render URL (since `NEXT_PUBLIC_*` variables are baked in at build time).
+3. **Deploys are manual:** pushing to `main` does not update the site. In the Render Dashboard choose **Manual Deploy → Deploy latest commit**.
+4. **Redeploy** once `NEXT_PUBLIC_APP_URL` is set to the final Render URL (since `NEXT_PUBLIC_*` variables are baked in at build time).

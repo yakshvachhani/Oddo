@@ -7,13 +7,17 @@ services:
     name: globetrotter
     runtime: node
     plan: free
-    region: oregon
+    region: frankfurt # closest to our Supabase project (Ireland)
     branch: main
     rootDir: ""
-    buildCommand: npm install && npx prisma generate && npm run build
+    # --include=dev: the build needs Tailwind, TypeScript and Prisma even if NODE_ENV=production
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
     startCommand: npm start
     healthCheckPath: /login
+    autoDeployTrigger: "off" # deploy by hand from the Render Dashboard
     envVars:
+      - key: NODE_VERSION
+        value: 24.17.0
       - key: NEXT_PUBLIC_SUPABASE_URL
         sync: false
       - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
