@@ -27,6 +27,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { formatAmount } from '@/lib/utils/budget'
+import { getScheduleWarnings } from '@/lib/trips/scheduleWarnings'
 
 interface ItineraryBuilderProps {
   tripId: string
@@ -205,6 +206,9 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
     return { ...d, items: matchingItems }
   }).filter((d) => !searchQuery.trim() || d.items.length > 0 || d.city?.name.toLowerCase().includes(searchQuery.toLowerCase()))
 
+  // From the full days: the search filter must not hide a clash
+  const warningsByDay = new Map(days.map((d) => [d.id, getScheduleWarnings(d.items)]))
+
   return (
     <div className="space-y-6">
       {/* Toast Notification */}
@@ -305,6 +309,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
             <DayCard
               key={day.id}
               day={day}
+              warnings={warningsByDay.get(day.id)}
               currency={currency}
               isExpanded={expandedDays[day.id] !== false}
               onToggleExpand={() => handleToggleExpand(day.id)}

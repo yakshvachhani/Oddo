@@ -9,6 +9,7 @@ import { EditConflictNotice } from '@/components/ui/EditConflictNotice'
 import { isEditConflict } from '@/lib/api/conflict'
 import React, { useState } from 'react'
 import {
+  AlertTriangle,
   Calendar,
   MapPin,
   ChevronDown,
@@ -26,9 +27,12 @@ import { Modal } from '@/components/ui/Modal'
 import { ItineraryItemCard } from './ItineraryItemCard'
 import { formatDisplayDate, formatLongDate } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
+import type { ScheduleWarning } from '@/lib/trips/scheduleWarnings'
 
 interface DayCardProps {
   day: ItineraryDay
+  /** Schedule advice (overlaps, short gaps, overfull day) */
+  warnings?: ScheduleWarning[]
   currency?: string
   isExpanded?: boolean
   onToggleExpand?: () => void
@@ -42,6 +46,7 @@ interface DayCardProps {
 
 export function DayCard({
   day,
+  warnings = [],
   currency = 'USD',
   isExpanded = true,
   onToggleExpand,
@@ -211,7 +216,13 @@ export function DayCard({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Day metrics */}
-          <div className="flex items-center gap-2 text-xs font-medium">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {warnings.length > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-amber-900">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                {warnings.length} {warnings.length === 1 ? 'warning' : 'warnings'}
+              </span>
+            )}
             <span className="bg-[#F1EDE4] text-[#252A31] px-2.5 py-1 rounded-lg border border-[#EAE5DA]/60">
               {day.items.length} {day.items.length === 1 ? 'activity' : 'activities'}
             </span>
@@ -350,6 +361,22 @@ export function DayCard({
                 </Button>
               )}
             </div>
+
+            {warnings.length > 0 && (
+              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-900">
+                <p className="flex items-center gap-2 font-semibold">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  Check this day&apos;s schedule
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                  {warnings.map((warning, index) => (
+                    <li key={index} className="break-words">
+                      {warning.message}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {day.items.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#EAE5DA] p-8 text-center bg-[#F8F6F1]/50">
