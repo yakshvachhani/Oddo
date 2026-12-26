@@ -32,10 +32,9 @@ export default function TripItineraryPage() {
   const [mapDayId, setMapDayId] = useState<string>('')
 
   // Shares the SWR cache with ItineraryBuilder, so edits there refresh the map
-  const { days, addItem } = useItinerary(tripId)
+  const { days, addItem, updateItem } = useItinerary(tripId)
   const mapActivities = useMemo(() => itineraryToMapActivities(days, mapDayId), [days, mapDayId])
-  const fallbackCenter = useMemo(() => itineraryFallbackCenter(days), [days])
-  const unpinnedCount = mapActivities.filter((a) => !a.coordinates).length
+  const fallbackCenter = useMemo(() => itineraryFallbackCenter(days, mapDayId), [days, mapDayId])
 
   const { data: trip, error, isLoading, mutate } = useSWR(
     tripId ? `/api/trips/${tripId}` : null,
@@ -115,22 +114,20 @@ export default function TripItineraryPage() {
                   </option>
                 ))}
               </select>
-              {unpinnedCount > 0 && (
-                <span className="text-[11px] text-[#77808C]">
-                  {unpinnedCount} {unpinnedCount === 1 ? 'item has' : 'items have'} no location
-                </span>
-              )}
             </div>
-            <div className="h-[420px] lg:h-[600px] w-full rounded-lg overflow-hidden">
-              <InteractiveTripMap
-                // Remount when the fallback city changes: the map only reads it on mount / refit
-                key={fallbackCenter ? `${fallbackCenter.lat},${fallbackCenter.lng}` : 'default'}
-                activities={mapActivities}
-                fallbackCenter={fallbackCenter}
-                highlightedActivityId={highlightedActivityId}
-                onSelectPin={(id) => setHighlightedActivityId(id)}
-              />
-            </div>
+            <InteractiveTripMap
+              activities={mapActivities}
+              fallbackCenter={fallbackCenter}
+              highlightedActivityId={highlightedActivityId}
+              onSelectPin={setHighlightedActivityId}
+              onSetLocation={
+                trip.myRole === 'VIEWER'
+                  ? undefined
+                  : async (activity, { lat, lng }) => {
+                      await updateItem(activity.dayId, activity.id, { latitude: lat, longitude: lng })
+                    }
+              }
+            />
           </div>
         </div>
       </div>

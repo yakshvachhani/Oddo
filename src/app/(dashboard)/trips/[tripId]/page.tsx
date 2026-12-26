@@ -111,7 +111,7 @@ function TripDetailContent() {
   } = useBudget(tripId)
 
   // Itinerary Hook for Calendar / Overview
-  const { days, isLoading: isItineraryLoading } = useItinerary(tripId)
+  const { days, isLoading: isItineraryLoading, updateItem } = useItinerary(tripId)
   const mapActivities = useMemo(() => itineraryToMapActivities(days), [days])
   const mapFallbackCenter = useMemo(() => itineraryFallbackCenter(days), [days])
 
@@ -576,11 +576,17 @@ function TripDetailContent() {
         {activeTab === 'map' && (
           <div className="rounded-xl border border-[#EAE5DA] bg-white p-3 shadow-luxury">
             <InteractiveTripMap
-              key={mapFallbackCenter ? `${mapFallbackCenter.lat},${mapFallbackCenter.lng}` : 'default'}
               activities={mapActivities}
               fallbackCenter={mapFallbackCenter}
               highlightedActivityId={highlightedPinId}
               onSelectPin={setHighlightedPinId}
+              onSetLocation={
+                canEdit
+                  ? async (activity, { lat, lng }) => {
+                      await updateItem(activity.dayId, activity.id, { latitude: lat, longitude: lng })
+                    }
+                  : undefined
+              }
             />
           </div>
         )}
