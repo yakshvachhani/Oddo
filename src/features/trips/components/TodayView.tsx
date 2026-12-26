@@ -11,6 +11,7 @@ import { CalendarCheck, Clock, FileText, MapPin, Navigation } from 'lucide-react
 import type { ItineraryDay, Trip, TripBooking } from '@/types'
 import { apiClient } from '@/lib/api/client'
 import { Spinner } from '@/components/ui/Spinner'
+import { DocumentExpiryWarnings } from '@/features/bookings/DocumentExpiryWarnings'
 import { directionsUrl, getToday, isAppleMobile, localNow, nextBooking } from '@/lib/trips/today'
 import { formatDateTime, formatDisplayDate, formatLongDate, formatTime, formatTimeRange } from '@/lib/utils/date'
 
@@ -97,6 +98,8 @@ export function TodayView({ trip, days, isLoading = false }: TodayViewProps) {
           </>
         )}
       </section>
+
+      {today.phase !== 'after' && <DocumentExpiryWarnings trip={trip} />}
 
       {today.phase === 'during' && (
         <section className="rounded-2xl border border-sand bg-white p-5 shadow-luxury">

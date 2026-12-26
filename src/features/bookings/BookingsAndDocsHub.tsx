@@ -19,13 +19,14 @@ import type {
 import { apiClient } from '@/lib/api/client';
 import { downloadTextFile, generateIcsCalendar } from '@/services/exportService';
 import { Spinner } from '@/components/ui/Spinner';
+import { DocumentExpiryWarnings } from './DocumentExpiryWarnings';
 import type { ParsedConfirmation } from '@/lib/bookings/parseConfirmation';
 import { EditConflictNotice } from '@/components/ui/EditConflictNotice';
 import { isEditConflict } from '@/lib/api/conflict';
 import { formatDisplayDate, formatDateTime } from '@/lib/utils/date'
 
 interface BookingsAndDocsHubProps {
-  trip: Pick<Trip, 'id' | 'title'>;
+  trip: Pick<Trip, 'id' | 'title' | 'endDate'>;
   /** Viewers: no add/edit/delete of reservations (and the API hides confirmation codes from them) */
   readOnly?: boolean;
 }
@@ -88,6 +89,8 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
   const [docType, setDocType] = useState<DocumentCategory>('PASSPORT');
   const [docTitle, setDocTitle] = useState('');
   const [docUrl, setDocUrl] = useState('');
+  const [docExpiry, setDocExpiry] = useState('');
+  const docCanExpire = docType === 'PASSPORT' || docType === 'VISA';
 
   const run = async (action: () => Promise<unknown>) => {
     setError(null);
@@ -211,10 +214,16 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
     run(async () => {
       await apiClient(documentsUrl, {
         method: 'POST',
-        body: JSON.stringify({ category: docType, title: docTitle.trim(), fileUrl: docUrl.trim() }),
+        body: JSON.stringify({
+          category: docType,
+          title: docTitle.trim(),
+          fileUrl: docUrl.trim(),
+          expiryDate: (docCanExpire && docExpiry) || undefined,
+        }),
       });
       setDocTitle('');
       setDocUrl('');
+      setDocExpiry('');
       await documentsQuery.mutate();
     });
   };
@@ -503,6 +512,17 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
               className="rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm sm:col-span-2"
               required
             />
+            {docCanExpire && (
+              <label className="text-sm text-muted sm:col-span-2">
+                Expiry date (optional, so we can warn you)
+                <input
+                  type="date"
+                  value={docExpiry}
+                  onChange={(e) => setDocExpiry(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-[#EAE5DA] px-3 py-1.5 text-sm text-[#252A31]"
+                />
+              </label>
+            )}
             <button
               type="submit"
               disabled={isSaving}
@@ -511,6 +531,9 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
               Add Document
             </button>
           </form>
+          <div className="mb-3">
+            <DocumentExpiryWarnings trip={trip} />
+          </div>
           {documentsQuery.isLoading ? (
             <Spinner size="sm" label="Loading documents..." />
           ) : documents.length === 0 ? (
@@ -527,13 +550,14 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
                       href={d.fileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-[#14243A] hover:underline break-words block"
+                      className="flex min-h-[44px] items-center break-words font-medium text-[#14243A] hover:underline lg:min-h-0"
                     >
                       {d.title}
                     </a>
                     <p className="text-sm text-muted">
                       {DOCUMENT_LABELS[d.category] ?? d.category} • Added{' '}
                       {formatDisplayDate(d.createdAt)}
+                      {d.expiryDate ? ` • Expires ${formatDisplayDate(d.expiryDate)}` : ''}
                     </p>
                   </div>
                   <button

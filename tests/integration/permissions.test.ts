@@ -195,6 +195,20 @@ describe('what each role actually gets back', () => {
     }
   })
 
+  it('a passport and its expiry date reach only the member who added it', async () => {
+    const { POST, GET } = await R.documents()
+    setSession(who.viewer)
+    const params = { tripId: t.tripId }
+    const body = { category: 'PASSPORT', title: 'Viewer passport', fileUrl: 'https://example.com/p', expiryDate: '2027-06-02' }
+    expect((await call(POST, { method: 'POST', params, body })).status).toBe(201)
+    for (const [p, sees] of [['viewer', true], ['editor', false], ['owner', false]] as const) {
+      setSession(who[p])
+      const text = JSON.stringify((await call(GET, { method: 'GET', params })).json)
+      expect(text.includes('Viewer passport'), p).toBe(sees)
+      expect(text.includes('2027-06-02'), p).toBe(sees)
+    }
+  })
+
   it('GET trip returns the caller\'s role', async () => {
     const { GET } = await R.trip()
     for (const p of ['owner', 'editor', 'viewer'] as const) {
