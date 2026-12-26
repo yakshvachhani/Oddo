@@ -1,9 +1,15 @@
 -- Master admin panel: account suspension, hidden reviews/cities/activities,
 -- and an audit log of every admin action.
 --
--- NOT applied to Supabase until the owner approves it. Must be applied BEFORE
--- the matching code is deployed (the code reads the new columns). Adds only:
--- the previous version of the app keeps working after this runs.
+-- Must be applied BEFORE the matching code is deployed (the code reads the new
+-- columns). The previous version of the app keeps working after this runs.
+--
+-- ADDS:     users.suspended_at; hidden_at on place_reviews, cities, activities;
+--           table admin_audit_log and its index; private.is_not_suspended().
+-- REPLACES: private.can_join_trip_channel(text) from migration 6, and the three
+--           "trip-photos" storage policies from migration 2. Same rules as
+--           before, plus "and the account is not suspended".
+-- No existing table, column or row is removed or changed.
 
 -- NULL = active / visible
 ALTER TABLE "users"         ADD COLUMN "suspended_at" TIMESTAMP(3);
