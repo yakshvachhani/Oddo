@@ -27,6 +27,8 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const { q, cityId, category, limit, cursor } = queryResult.data
 
   const where = {
+    hiddenAt: null,
+    city: { is: { hiddenAt: null } }, // a hidden city hides its activities too
     ...(q ? { OR: [
       { name: { contains: q, mode: 'insensitive' as const } },
       { description: { contains: q, mode: 'insensitive' as const } },

@@ -41,6 +41,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const { q, country, limit, cursor } = queryResult.data
 
   const where = {
+    hiddenAt: null,
     ...(q ? { OR: [
       { name: { contains: q, mode: 'insensitive' as const } },
       { country: { contains: q, mode: 'insensitive' as const } },

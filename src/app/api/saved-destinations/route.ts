@@ -48,7 +48,7 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const { userId } = await requireAuth(request)
 
   const saved = await prisma.savedDestination.findMany({
-    where: { userId },
+    where: { userId, city: { is: { hiddenAt: null } } }, // comes back if the city is shown again
     include: { city: true },
     orderBy: { createdAt: 'desc' },
   })
@@ -69,8 +69,8 @@ export const POST = withErrorHandler(async (request: NextRequest) => {
 
   const { cityId } = await parseBody(request, saveDestinationSchema)
 
-  const city = await prisma.city.findUnique({
-    where: { id: cityId },
+  const city = await prisma.city.findFirst({
+    where: { id: cityId, hiddenAt: null },
   })
   if (!city) {
     throw new ApiError(404, 'City not found')

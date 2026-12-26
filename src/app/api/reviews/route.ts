@@ -22,7 +22,10 @@ export const GET = withErrorHandler(async (request: NextRequest) => {
   const placeName = new URL(request.url).searchParams.get('placeName')?.trim()
 
   const reviews = await prisma.placeReview.findMany({
-    where: placeName ? { placeName: { contains: placeName, mode: 'insensitive' } } : undefined,
+    where: {
+      hiddenAt: null, // hidden by an admin
+      ...(placeName ? { placeName: { contains: placeName, mode: 'insensitive' } } : {}),
+    },
     orderBy: { createdAt: 'desc' },
     take: 50,
   })

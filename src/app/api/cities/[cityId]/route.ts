@@ -11,7 +11,7 @@ export const GET = withErrorHandler(
   async (request: NextRequest, { params }: { params: { cityId: string } }) => {
     await requireAuth(request)
 
-    const city = await prisma.city.findUnique({ where: { id: params.cityId } })
+    const city = await prisma.city.findFirst({ where: { id: params.cityId, hiddenAt: null } })
     if (!city) throw new ApiError(404, 'City not found.')
 
     return apiSuccess({

@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth/helpers'
 import { parseBody } from '@/lib/validation/parseBody'
 import { updateItineraryItemSchema } from '@/lib/validation/itinerary.schema'
+import { assertActivityAvailable } from '@/lib/trips/places'
 import { deleteItemsWithBudget } from '@/lib/trips/itinerary'
 import { editConflict, versionGuard } from '@/lib/trips/concurrency'
 
@@ -31,6 +32,7 @@ export const PATCH = withErrorHandler(
     if (!item) throw new ApiError(404, 'Itinerary item not found.')
 
     const { estimatedCost, ifUpdatedAt, ...rest } = await parseBody(request, updateItineraryItemSchema)
+    if (rest.activityId && rest.activityId !== item.activityId) await assertActivityAvailable(rest.activityId)
 
     const updated = await prisma.$transaction(async (tx) => {
       // Only writes if the item is still the version the form was opened on
