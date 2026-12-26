@@ -27,6 +27,7 @@ import { useSavedDestinations } from '@/hooks/useSavedDestinations'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
+import { ContactLink } from '@/components/layout/LegalPage'
 import { Spinner } from '@/components/ui/Spinner'
 import type { SupportedCurrency } from '@/types'
 
@@ -273,7 +274,15 @@ export default function ProfilePage() {
           <span>Danger Zone</span>
         </div>
         <p className="text-sm text-red-700 leading-relaxed max-w-xl">
-          Permanently delete your Tripweave account and all associated travel plans, day-by-day itineraries, and budget records. This action is irreversible.
+          Removes your profile, your trips and what is in them, your reviews and your saved destinations. This cannot be
+          undone.
+        </p>
+        <p className="text-sm text-red-700 leading-relaxed max-w-xl">
+          It does <strong>not</strong> currently remove your sign-in record (signing in again starts an empty profile),
+          uploaded photo files still in storage, things you added to other people&apos;s trips, your name or email address
+          where someone else recorded it, or entries in the administrator log. To have these deleted too, email{' '}
+          <ContactLink /> from the address on your account. See the{' '}
+          <Link href="/privacy" className="font-semibold underline underline-offset-4">Privacy Policy</Link>.
         </p>
         <Button
           variant="danger"
@@ -290,9 +299,13 @@ export default function ProfilePage() {
         isOpen={isDeleteDialogOpen}
         onClose={() => setIsDeleteDialogOpen(false)}
         title="Confirm Account Deletion"
-        description="Are you absolutely sure? All your trips, saved destinations, and personal travel records will be permanently erased."
+        description="Are you sure? Your profile, your trips, your reviews and your saved destinations will be removed for good."
         size="sm"
       >
+        <p className="mb-4 text-sm text-muted leading-relaxed">
+          Your sign-in record, uploaded photo files, administrator log entries and things recorded on other people&apos;s trips stay. For full
+          deletion, email <ContactLink />.
+        </p>
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EAE5DA]">
           <Button
             variant="secondary"
