@@ -118,7 +118,7 @@ export function Navbar() {
                 />
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-[#EAE5DA] py-2 z-40">
                   <div className="px-4 py-2.5 border-b border-[#EAE5DA]">
-                    <p className="text-[11px] uppercase tracking-wider text-[#77808C] font-semibold">Signed in as</p>
+                    <p className="text-xs uppercase tracking-wider text-muted font-semibold">Signed in as</p>
                     <p className="text-sm font-semibold text-[#14243A] truncate">{user?.email}</p>
                   </div>
 
@@ -128,7 +128,7 @@ export function Navbar() {
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1] hover:text-[#14243A]"
                     >
-                      <User className="h-4 w-4 text-[#77808C]" />
+                      <User className="h-4 w-4 text-muted" />
                       <span>Profile & Settings</span>
                     </Link>
                     <Link
@@ -136,7 +136,7 @@ export function Navbar() {
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1] hover:text-[#14243A]"
                     >
-                      <Layers className="h-4 w-4 text-[#77808C]" />
+                      <Layers className="h-4 w-4 text-muted" />
                       <span>My Travel Plans</span>
                     </Link>
                     <Link
@@ -144,7 +144,7 @@ export function Navbar() {
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#252A31] hover:bg-[#F8F6F1] hover:text-[#14243A]"
                     >
-                      <MapPin className="h-4 w-4 text-[#77808C]" />
+                      <MapPin className="h-4 w-4 text-muted" />
                       <span>Explore Destinations</span>
                     </Link>
                   </div>

@@ -35,7 +35,7 @@ export function CardTitle({ className = '', children, ...props }: React.HTMLAttr
 
 export function CardDescription({ className = '', children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-sm text-[#77808C] ${className}`} {...props}>
+    <p className={`text-sm text-muted ${className}`} {...props}>
       {children}
     </p>
   )

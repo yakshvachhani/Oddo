@@ -23,7 +23,7 @@ export function Spinner({ size = 'md', className = '', label = 'Loading...' }: S
         aria-label={label}
       />
       {size === 'lg' && (
-        <p className="text-sm text-[#77808C]">{label}</p>
+        <p className="text-sm text-muted">{label}</p>
       )}
     </div>
   )

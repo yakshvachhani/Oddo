@@ -82,7 +82,7 @@ export function BudgetItemForm({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 text-xs bg-red-50 text-red-700 rounded-lg border border-red-200">
+          <div className="p-3 text-sm bg-red-50 text-red-700 rounded-lg border border-red-200">
             {error}
           </div>
         )}

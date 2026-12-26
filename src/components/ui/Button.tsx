@@ -1,8 +1,9 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { twMerge } from 'tailwind-merge'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#263F5B] focus:ring-offset-2 focus:ring-offset-[#F8F6F1] disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#263F5B] focus:ring-offset-2 focus:ring-offset-[#F8F6F1] disabled:pointer-events-none disabled:border-transparent disabled:bg-[#E4DED1] disabled:text-ink disabled:shadow-none',
   {
     variants: {
       variant: {
@@ -17,7 +18,7 @@ const buttonVariants = cva(
         danger:
           'bg-red-700 text-white hover:bg-red-800 active:bg-red-900',
         link:
-          'text-[#263F5B] underline-offset-4 hover:underline hover:text-[#14243A] p-0 h-auto',
+          'text-[#263F5B] underline-offset-4 hover:underline hover:text-[#14243A] p-0 h-auto disabled:bg-transparent',
       },
       size: {
         sm:  'h-8  px-3 text-xs tracking-wide',
@@ -45,7 +46,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
-        className={`${buttonVariants({ variant, size })} ${className}`}
+        // twMerge: a colour or size passed in replaces the variant's instead of fighting it
+        className={twMerge(buttonVariants({ variant, size }), className)}
         {...props}
       >
         {isLoading && (

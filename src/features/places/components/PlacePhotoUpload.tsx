@@ -114,7 +114,7 @@ export function PlacePhotoUpload({ tripId, canUpload = true, isOwner = true, onP
           <h3 className="font-serif text-xl font-semibold text-[#14243A]">
             Place Memories & Photos
           </h3>
-          <p className="text-xs text-[#77808C]">
+          <p className="text-sm text-muted">
             Upload photos of places you&apos;ve visited during your journey.
           </p>
         </div>
@@ -181,7 +181,7 @@ export function PlacePhotoUpload({ tripId, canUpload = true, isOwner = true, onP
       </form>
       )}
       {!canUpload && (
-        <p className="text-xs text-[#77808C]">You have view-only access: you can see this trip&apos;s photos but not add or remove them.</p>
+        <p className="text-sm text-muted">You have view-only access: you can see this trip&apos;s photos but not add or remove them.</p>
       )}
 
       {photos.length > 0 && (
@@ -199,18 +199,18 @@ export function PlacePhotoUpload({ tripId, canUpload = true, isOwner = true, onP
                   className="h-32 w-full object-cover group-hover:scale-[1.03] transition-transform"
                 />
               ) : (
-                <div className="h-32 w-full flex items-center justify-center text-[11px] text-[#77808C]">
+                <div className="h-32 w-full flex items-center justify-center text-xs text-muted">
                   Preview unavailable
                 </div>
               )}
               <div className="p-2.5 flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#14243A] truncate">{photo.placeName}</p>
+                <p className="text-sm font-semibold text-[#14243A] truncate">{photo.placeName}</p>
                 {canUpload && (isOwner || photo.uploadedByMe) && (<button
                   type="button"
                   onClick={() => handleDelete(photo)}
                   disabled={deletingId === photo.id}
                   aria-label={`Delete photo of ${photo.placeName}`}
-                  className="p-1 text-[#77808C] hover:text-red-600 disabled:opacity-50 shrink-0"
+                  className="p-1 text-muted hover:text-red-600 disabled:opacity-75 shrink-0"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>)}

@@ -67,7 +67,7 @@ export default function TripItineraryPage() {
       <div className="flex items-center justify-between">
         <Link
           href={`/trips/${tripId}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A] transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-[#14243A] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Trip Overview</span>
@@ -82,7 +82,7 @@ export default function TripItineraryPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#14243A]">
             {trip.title}
           </h1>
-          <p className="text-xs text-[#77808C] mt-0.5">
+          <p className="text-sm text-muted mt-0.5">
             Organize daily activities, timings, and routes alongside your interactive map.
           </p>
         </div>

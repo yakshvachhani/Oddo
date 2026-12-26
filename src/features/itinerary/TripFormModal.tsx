@@ -141,14 +141,14 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
     >
       <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-[#EAE5DA] overflow-hidden max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5DA]">
-          <h2 id="trip-form-title" className="text-lg font-bold text-[#14243A]">
+          <h2 id="trip-form-title" className="font-serif text-lg font-semibold text-[#14243A]">
             Edit Trip Details
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-[#77808C] hover:text-[#252A31] hover:bg-[#F1EDE4]"
+            className="p-1.5 rounded-lg text-muted hover:text-[#252A31] hover:bg-[#F1EDE4]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -179,7 +179,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
                 type="button"
                 disabled={isSaving}
                 onClick={(e) => handleSubmit(e as unknown as React.FormEvent, true)}
-                className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 disabled:opacity-60"
+                className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 disabled:opacity-75"
               >
                 Remove those days and save
               </button>
@@ -200,7 +200,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
               <label htmlFor="trip-end" className="block text-xs font-semibold text-[#252A31] mb-1">End Date</label>
               <input id="trip-end" type="date" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} className={field} />
             </div>
-            <p className="sm:col-span-2 text-[11px] text-[#77808C]">
+            <p className="sm:col-span-2 text-sm text-muted">
               Day numbers stay the same: moving the start shifts every day, a longer trip adds empty days at the end, and a shorter one removes the last days.
             </p>
           </div>
@@ -213,7 +213,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
                   <option key={cur} value={cur}>{cur}</option>
                 ))}
               </select>
-              <p className="mt-1 text-[10px] text-[#77808C]">Locked once the trip has a budget or priced items.</p>
+              <p className="mt-1 text-sm text-muted">Locked once the trip has a budget or priced items.</p>
             </div>
             <div>
               <label htmlFor="trip-budget" className="block text-xs font-semibold text-[#252A31] mb-1">Total Budget</label>
@@ -243,7 +243,7 @@ export function TripFormModal({ isOpen, trip, onClose, onSubmit }: TripFormModal
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-[#EAE5DA] text-[#252A31] hover:bg-[#F8F6F1]">
               Cancel
             </button>
-            <button type="submit" disabled={isSaving} className="px-4 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B] shadow-sm disabled:opacity-60">
+            <button type="submit" disabled={isSaving} className="px-4 py-2 text-xs font-bold rounded-xl bg-[#14243A] text-white hover:bg-[#263F5B] shadow-sm disabled:opacity-75">
               {isSaving ? 'Saving…' : 'Save Changes'}
             </button>
           </div>

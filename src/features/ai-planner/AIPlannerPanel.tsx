@@ -183,7 +183,7 @@ export function AIPlannerPanel({
           </div>
           <div>
             <h3 className="text-base font-bold text-[#14243A]">AI Itinerary Generator</h3>
-            <p className="text-xs text-[#77808C]">
+            <p className="text-sm text-muted">
               Generate structured Morning / Afternoon / Evening plans with cost estimates.
             </p>
           </div>
@@ -227,8 +227,8 @@ export function AIPlannerPanel({
                   key={tier}
                   type="button"
                   onClick={() => setBudgetTier(tier)}
-                  className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
-                    budgetTier === tier ? 'bg-white text-[#263F5B] shadow-xs' : 'text-[#77808C]'
+                  className={`py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    budgetTier === tier ? 'bg-white text-[#263F5B] shadow-xs' : 'text-muted'
                   }`}
                 >
                   {tier[0] + tier.slice(1).toLowerCase()}
@@ -286,7 +286,7 @@ export function AIPlannerPanel({
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-primary-600 text-white text-sm font-bold shadow-md hover:opacity-95 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-primary-600 text-white text-sm font-bold shadow-md hover:opacity-95 disabled:opacity-75"
           >
             <Sparkles className="h-4 w-4" />
             {isLoading ? 'Generating Plan...' : 'Generate AI Itinerary'}
@@ -338,12 +338,12 @@ export function AIPlannerPanel({
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h4 className="text-lg font-black text-[#14243A]">{plan.title}</h4>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
                   {plan.source === 'LIVE_AI' ? 'Live AI' : 'Smart Engine'}
                 </span>
               </div>
-              <p className="text-xs text-[#77808C]">{plan.summary}</p>
-              <p className="text-xs font-bold text-[#4D5D4C] inline-flex items-center gap-1 pt-0.5">
+              <p className="text-sm text-muted">{plan.summary}</p>
+              <p className="text-sm font-bold text-[#4D5D4C] inline-flex items-center gap-1 pt-0.5">
                 <DollarSign className="h-3.5 w-3.5" />
                 Est. Total Activities Cost: ${plan.totalEstimatedCostUsd}
               </p>
@@ -354,7 +354,7 @@ export function AIPlannerPanel({
                 type="button"
                 onClick={() => handleApply('APPEND')}
                 disabled={isApplying}
-                className="disabled:opacity-50 px-3.5 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-700 text-xs font-bold hover:bg-indigo-50"
+                className="disabled:opacity-75 px-3.5 py-2 rounded-xl border border-indigo-300 bg-white text-indigo-700 text-xs font-bold hover:bg-indigo-50"
               >
                 Append to Trip
               </button>
@@ -362,7 +362,7 @@ export function AIPlannerPanel({
                 type="button"
                 onClick={() => handleApply('REPLACE')}
                 disabled={isApplying}
-                className="disabled:opacity-50 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14243A] text-white text-xs font-bold hover:bg-[#263F5B] shadow-sm"
+                className="disabled:opacity-75 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14243A] text-white text-xs font-bold hover:bg-[#263F5B] shadow-sm"
               >
                 <Check className="h-4 w-4" />
                 {isApplying ? 'Applying...' : 'Replace Trip Days'}
@@ -379,7 +379,7 @@ export function AIPlannerPanel({
 
           {appliedBanner && (
             <div className="rounded-xl border border-emerald-200 bg-[#879786]/15 px-4 py-2.5 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-              <Check className="h-4 w-4 text-[#6D7D6C]" />
+              <Check className="h-4 w-4 text-sage-ink" />
               {appliedBanner}
             </div>
           )}
@@ -395,7 +395,7 @@ export function AIPlannerPanel({
                     <h5 className="text-sm font-bold text-[#14243A]">
                       Day {day.dayNumber} — {day.cityLabel}
                     </h5>
-                    <p className="text-[11px] text-[#77808C]">{day.theme}</p>
+                    <p className="text-sm text-muted">{day.theme}</p>
                   </div>
                 </div>
 
@@ -406,17 +406,17 @@ export function AIPlannerPanel({
                       className="rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/50 p-3 flex flex-col justify-between gap-2"
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#263F5B]">
+                        <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#263F5B]">
                           <span>{act.slot}</span>
                           <span className="text-[#4D5D4C]">
                             {act.estimatedCostUsd > 0 ? `$${act.estimatedCostUsd}` : 'Free'}
                           </span>
                         </div>
                         <h6 className="text-xs font-bold text-[#14243A]">{act.title}</h6>
-                        <p className="text-[11px] text-[#77808C] leading-relaxed line-clamp-3">
+                        <p className="text-sm text-muted leading-relaxed line-clamp-3">
                           {act.description}
                         </p>
-                        <div className="flex items-center gap-1 text-[10px] text-[#77808C]">
+                        <div className="flex items-center gap-1 text-xs text-muted">
                           <Clock className="h-3 w-3" />
                           {act.startTime} – {act.endTime}
                         </div>
@@ -426,7 +426,7 @@ export function AIPlannerPanel({
                         type="button"
                         onClick={() => handleAddOne(day.dayNumber, act)}
                         disabled={addedIds.has(act.id) || addingId === act.id || isApplying}
-                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-white border border-[#EAE5DA] text-[11px] font-semibold text-[#263F5B] hover:bg-[#F8F6F1] disabled:opacity-60 disabled:hover:bg-white"
+                        className="inline-flex items-center justify-center gap-1 w-full py-1.5 rounded-lg bg-white border border-[#EAE5DA] text-xs font-semibold text-[#263F5B] hover:bg-[#F8F6F1] disabled:opacity-75 disabled:hover:bg-white"
                       >
                         {addedIds.has(act.id) ? (
                           <>

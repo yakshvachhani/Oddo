@@ -172,7 +172,7 @@ export function DayCard({
         <div className="flex items-start sm:items-center gap-3">
           {/* Day number badge */}
           <div className="flex flex-col items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-primary-600 to-primary-700 text-white font-bold shadow-sm shrink-0">
-            <span className="text-[10px] uppercase tracking-wider text-primary-100 font-semibold">Day</span>
+            <span className="text-xs uppercase tracking-wider text-primary-100 font-semibold">Day</span>
             <span className="text-base leading-none">{day.dayNumber}</span>
           </div>
 
@@ -181,7 +181,7 @@ export function DayCard({
               <h3 className="text-base font-bold text-[#14243A]">
                 {formatLongDate(day.date)}
               </h3>
-              <span className="hidden sm:inline text-xs text-[#77808C] font-medium">
+              <span className="hidden sm:inline text-xs text-muted font-medium">
                 ({formatDisplayDate(day.date)})
               </span>
             </div>
@@ -195,7 +195,7 @@ export function DayCard({
                 </span>
               ) : (
                 !readOnly && (
-                  <span className="inline-flex items-center gap-1 text-xs text-[#77808C] font-normal">
+                  <span className="inline-flex items-center gap-1 text-xs text-muted font-normal">
                     <MapPin className="h-3 w-3" />
                     No city assigned
                   </span>
@@ -242,7 +242,7 @@ export function DayCard({
             type="button"
             onClick={onToggleExpand}
             aria-label={isExpanded ? 'Collapse day' : 'Expand day'}
-            className="p-1.5 rounded-lg text-[#77808C] hover:text-[#252A31] hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-muted hover:text-[#252A31] hover:bg-slate-200/60 transition-colors"
           >
             {isExpanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
           </button>
@@ -278,7 +278,7 @@ export function DayCard({
             </div>
 
             {dayError && (
-              <p role="alert" className="mb-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] text-amber-900">{dayError}</p>
+              <p role="alert" className="mb-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-sm text-amber-900">{dayError}</p>
             )}
             {isEditingNotes ? (
               <div className="space-y-2 mt-2">
@@ -308,7 +308,7 @@ export function DayCard({
                       setNotesText(day.notes || '')
                       setIsEditingNotes(false)
                     }}
-                    className="px-2.5 py-1 text-xs text-[#77808C] hover:bg-slate-200 rounded-md"
+                    className="px-2.5 py-1 text-xs text-muted hover:bg-slate-200 rounded-md"
                   >
                     Cancel
                   </button>
@@ -324,7 +324,7 @@ export function DayCard({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#77808C] leading-relaxed italic">
+              <p className="text-sm text-muted leading-relaxed italic">
                 {day.notes || (readOnly ? 'No notes for this day.' : 'No notes added yet.')}
               </p>
             )}
@@ -333,7 +333,7 @@ export function DayCard({
           {/* Activities List */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#77808C]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
                 Scheduled Activities ({day.items.length})
               </h4>
 
@@ -356,7 +356,7 @@ export function DayCard({
                   <Sparkles className="h-5 w-5" />
                 </div>
                 <p className="text-sm font-semibold text-[#252A31]">No activities scheduled yet</p>
-                <p className="text-xs text-[#77808C] mt-1 max-w-xs mx-auto">
+                <p className="text-sm text-muted mt-1 max-w-xs mx-auto">
                   Start building your itinerary for Day {day.dayNumber} by searching activities or adding a custom spot.
                 </p>
                 {!readOnly && (
@@ -403,7 +403,7 @@ export function DayCard({
         <div className="space-y-4">
           {/* Search bar */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
             <input
               type="text"
               value={citySearchQuery}
@@ -428,9 +428,9 @@ export function DayCard({
           {/* Cities List */}
           <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
             {isSearchingCities ? (
-              <div className="py-8 text-center text-xs text-[#77808C]">Searching cities...</div>
+              <div className="py-8 text-center text-xs text-muted">Searching cities...</div>
             ) : availableCities.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#77808C]">
+              <div className="py-8 text-center text-xs text-muted">
                 No cities found matching &quot;{citySearchQuery}&quot;
               </div>
             ) : (
@@ -465,7 +465,7 @@ export function DayCard({
                       )}
                       <div>
                         <h4 className="text-sm font-semibold text-[#14243A]">{city.name}</h4>
-                        <p className="text-xs text-[#77808C]">{city.country}</p>
+                        <p className="text-sm text-muted">{city.country}</p>
                       </div>
                     </div>
 

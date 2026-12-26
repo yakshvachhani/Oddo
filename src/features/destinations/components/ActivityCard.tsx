@@ -20,6 +20,7 @@ import type { Activity, ActivityCategory } from '@/types'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { formatAmount } from '@/lib/utils/budget'
 
 export interface ActivityCardProps {
   activity: Activity
@@ -90,7 +91,7 @@ export function ActivityCard({
             className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
           />
         ) : (
-          <div className="h-full w-full flex flex-col items-center justify-center text-[#77808C] p-4 bg-gradient-to-br from-slate-800 to-slate-900">
+          <div className="h-full w-full flex flex-col items-center justify-center text-muted p-4 bg-gradient-to-br from-slate-800 to-slate-900">
             <CategoryIcon className="h-10 w-10 text-primary-400 mb-1" />
             <span className="text-xs font-semibold text-slate-300 tracking-wider uppercase">
               {activity.category}
@@ -105,14 +106,14 @@ export function ActivityCard({
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
           <Badge
             activityCategory={activity.category}
-            className="shadow-sm font-semibold text-[11px] px-2.5 py-0.5 backdrop-blur-md"
+            className="bg-white/95 shadow-sm font-semibold"
           >
             <CategoryIcon className="h-3 w-3 inline mr-1" />
             {activity.category}
           </Badge>
 
           {parsedRating && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#C6A66B]/15 text-amber-900 border border-amber-200/80 shadow-sm backdrop-blur-md">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-white/95 text-amber-900 border border-amber-200 shadow-sm backdrop-blur-md">
               <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
               {parsedRating.toFixed(1)}
             </span>
@@ -123,7 +124,7 @@ export function ActivityCard({
         <div className="absolute bottom-2.5 right-2.5">
           <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-black/70 text-white backdrop-blur-md border border-white/10 shadow-sm">
             {parsedCost && parsedCost > 0 ? (
-              <span className="text-emerald-400">${parsedCost.toFixed(2)}</span>
+              <span className="text-emerald-400">{formatAmount(parsedCost, activity.currency || 'USD')}</span>
             ) : (
               <span className="text-emerald-300">Free</span>
             )}
@@ -137,35 +138,35 @@ export function ActivityCard({
           {/* Title */}
           <h4
             onClick={() => onViewDetails?.(activity)}
-            className="text-base font-bold text-[#14243A] hover:text-[#14243A] cursor-pointer transition-colors line-clamp-1"
+            className="text-base font-bold text-[#14243A] hover:text-[#14243A] cursor-pointer transition-colors line-clamp-2"
           >
             {activity.name}
           </h4>
 
           {/* Address if available */}
           {activity.address && (
-            <p className="text-xs text-[#77808C] flex items-center gap-1 mt-0.5 line-clamp-1">
-              <MapPin className="h-3 w-3 text-[#77808C] shrink-0" />
+            <p className="text-sm text-muted flex items-center gap-1 mt-0.5">
+              <MapPin className="h-3 w-3 text-muted shrink-0" />
               {activity.address}
             </p>
           )}
 
           {/* Description */}
-          <p className="text-xs text-[#77808C] line-clamp-2 mt-1.5 leading-relaxed">
+          <p className="text-sm text-muted line-clamp-2 mt-1.5 leading-relaxed">
             {activity.description || 'Explore this popular attraction and add it to your travel plans.'}
           </p>
         </div>
 
         {/* Metadata stats bar */}
-        <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-[#77808C]">
+        <div className="pt-2 border-t border-[#EAE5DA] flex items-center justify-between text-xs text-muted">
           <div className="flex items-center gap-3">
             {formattedDurationStr && (
-              <span className="inline-flex items-center gap-1 text-[#77808C] font-medium">
-                <Clock className="h-3.5 w-3.5 text-[#77808C]" />
+              <span className="inline-flex items-center gap-1 text-muted font-medium">
+                <Clock className="h-3.5 w-3.5 text-muted" />
                 {formattedDurationStr}
               </span>
             )}
-            <span className="text-[#77808C] font-medium">
+            <span className="text-muted font-medium">
               {activity.currency || 'USD'}
             </span>
           </div>
@@ -178,7 +179,7 @@ export function ActivityCard({
                 variant="ghost"
                 size="sm"
                 onClick={() => onViewDetails(activity)}
-                className="h-8 px-2.5 text-xs text-[#77808C] hover:text-[#14243A]"
+                className="h-8 px-2.5 text-xs text-muted hover:text-[#14243A]"
                 aria-label="Quick view activity details"
               >
                 <Eye className="h-3.5 w-3.5" />

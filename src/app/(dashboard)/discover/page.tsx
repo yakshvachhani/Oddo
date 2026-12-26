@@ -33,7 +33,7 @@ export default function DiscoverPage() {
             <span>Curated Travel Discovery</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
             Discover Your Next <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-300 via-blue-200 to-indigo-200">Adventure</span>
           </h1>
 
@@ -75,7 +75,7 @@ export default function DiscoverPage() {
       {activeTab === 'cities' ? (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[#14243A] flex items-center gap-2">
+            <h2 className="font-serif text-xl font-semibold text-[#14243A] flex items-center gap-2">
               <Globe className="h-5 w-5 text-[#14243A]" />
               Destinations & Cities
             </h2>
@@ -85,7 +85,7 @@ export default function DiscoverPage() {
       ) : (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[#14243A] flex items-center gap-2">
+            <h2 className="font-serif text-xl font-semibold text-[#14243A] flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-[#14243A]" />
               Activities & Attractions Worldwide
             </h2>

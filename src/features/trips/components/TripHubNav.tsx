@@ -61,11 +61,11 @@ export function TripHubNav({ tripId, activeTab, role }: TripHubNavProps) {
                 relative flex items-center gap-2 px-3.5 py-3.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap
                 ${isActive
                   ? 'text-[#14243A] font-semibold'
-                  : 'text-[#77808C] hover:text-[#14243A]'
+                  : 'text-muted hover:text-[#14243A]'
                 }
               `}
             >
-              <Icon className={`h-4 w-4 ${isActive ? 'text-[#C6A66B]' : 'text-[#77808C]'}`} />
+              <Icon className={`h-4 w-4 ${isActive ? 'text-[#C6A66B]' : 'text-muted'}`} />
               <span>{tab.label}</span>
               {isActive && (
                 <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#C6A66B] rounded-full" />

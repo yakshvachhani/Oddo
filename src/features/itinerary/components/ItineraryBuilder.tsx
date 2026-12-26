@@ -221,24 +221,24 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
           {/* Left: Summary Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-[#F8F6F1] p-3 rounded-xl border border-[#EAE5DA]/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77808C]">Trip Length</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">Trip Length</span>
               <p className="text-lg font-bold text-[#14243A] mt-0.5">{days.length} Days</p>
             </div>
 
             <div className="bg-[#F8F6F1] p-3 rounded-xl border border-[#EAE5DA]/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77808C]">Activities</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">Activities</span>
               <p className="text-lg font-bold text-[#14243A] mt-0.5">{totalActivities} Planned</p>
             </div>
 
             <div className="bg-[#F8F6F1] p-3 rounded-xl border border-[#EAE5DA]/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77808C]">Destinations</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">Destinations</span>
               <p className="text-lg font-bold text-[#14243A] mt-0.5">
                 {citiesVisited.length > 0 ? `${citiesVisited.length} Cities` : 'None assigned'}
               </p>
             </div>
 
             <div className="bg-[#879786]/10 p-3 rounded-xl border border-emerald-200/60">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Est. Activity Cost</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">Est. Activity Cost</span>
               <p className="text-lg font-bold text-[#4D5D4C] mt-0.5">{formatAmount(totalEstimatedCost, currency)}</p>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
           {/* Right: Quick Tools */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 sm:w-60">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
               <input
                 type="text"
                 value={searchQuery}
@@ -288,7 +288,7 @@ export function ItineraryBuilder({ tripId, currency = 'USD', readOnly = false }:
           <div className="py-16 text-center bg-white rounded-2xl border border-[#EAE5DA] p-6">
             <Search className="h-8 w-8 text-slate-300 mx-auto mb-2" />
             <h3 className="text-sm font-semibold text-[#252A31]">No activities match &quot;{searchQuery}&quot;</h3>
-            <p className="text-xs text-[#77808C] mt-1">Clear your search filter to see all days and activities.</p>
+            <p className="text-sm text-muted mt-1">Clear your search filter to see all days and activities.</p>
             <Button
               variant="secondary"
               size="sm"

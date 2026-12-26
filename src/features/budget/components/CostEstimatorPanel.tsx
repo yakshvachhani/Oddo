@@ -43,7 +43,7 @@ export function CostEstimatorPanel({ currency, daysCount, defaultCity = '' }: Co
     <section className="rounded-xl border border-[#EAE5DA] bg-white p-5 shadow-luxury space-y-4" aria-label="Trip cost estimator">
       <div className="flex items-center gap-2">
         <Calculator className="h-4 w-4 text-[#C6A66B]" />
-        <h2 className="text-sm font-bold text-[#14243A]">Cost estimator</h2>
+        <h2 className="font-serif text-lg font-semibold text-[#14243A]">Cost estimator</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -77,21 +77,21 @@ export function CostEstimatorPanel({ currency, daysCount, defaultCity = '' }: Co
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <p className="text-2xl font-serif font-semibold text-[#14243A]">
           {money(estimate.dailyTotal * days)}
-          <span className="ml-2 text-xs font-sans font-medium text-[#77808C]">for {days} day{days === 1 ? '' : 's'}</span>
+          <span className="ml-2 text-xs font-sans font-medium text-muted">for {days} day{days === 1 ? '' : 's'}</span>
         </p>
-        <p className="text-xs text-[#77808C]">{money(estimate.dailyTotal)} per day</p>
+        <p className="text-sm text-muted">{money(estimate.dailyTotal)} per day</p>
       </div>
 
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         {ROWS.map((r) => (
           <div key={r.key} className="rounded-lg bg-[#F8F6F1] border border-[#EAE5DA] px-3 py-2">
-            <dt className="text-[#77808C]">{r.label} / day</dt>
+            <dt className="text-muted">{r.label} / day</dt>
             <dd className="font-bold text-[#14243A]">{money(estimate.breakdown[r.key])}</dd>
           </div>
         ))}
       </dl>
 
-      <p className="text-[11px] text-[#77808C]">
+      <p className="text-sm text-muted">
         A rough guide from built-in average costs for a few well-known cities, with a generic figure for anywhere else.
         Converted with approximate rates. It is not saved or added to your budget.
       </p>

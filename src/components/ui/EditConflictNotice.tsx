@@ -29,7 +29,7 @@ export function EditConflictNotice({ message, busy = false, onOverwrite, onDisca
           type="button"
           disabled={busy}
           onClick={onOverwrite}
-          className="rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700 disabled:opacity-60"
+          className="rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700 disabled:opacity-75"
         >
           Overwrite with mine
         </button>
@@ -37,7 +37,7 @@ export function EditConflictNotice({ message, busy = false, onOverwrite, onDisca
           type="button"
           disabled={busy}
           onClick={onDiscard}
-          className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+          className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-75"
         >
           Discard mine and see theirs
         </button>

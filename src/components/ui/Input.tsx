@@ -22,7 +22,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#77808C]">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
               {leftIcon}
             </div>
           )}
@@ -31,9 +31,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             className={`
               w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#252A31]
-              placeholder:text-[#77808C] focus:outline-none focus:ring-2
+              placeholder:text-muted focus:outline-none focus:ring-2
               focus:ring-[#263F5B]/25 focus:border-[#263F5B]
-              disabled:cursor-not-allowed disabled:bg-[#F8F6F1] disabled:text-[#77808C]
+              disabled:cursor-not-allowed disabled:bg-[#F8F6F1] disabled:text-muted
               transition-colors
               ${error
                 ? 'border-red-500 focus:ring-red-200'
@@ -46,10 +46,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           />
         </div>
         {error && (
-          <p className="text-xs text-red-700">{error}</p>
+          <p className="text-sm text-red-700">{error}</p>
         )}
         {hint && !error && (
-          <p className="text-xs text-[#77808C]">{hint}</p>
+          <p className="text-sm text-muted">{hint}</p>
         )}
       </div>
     )
@@ -79,15 +79,15 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={inputId}
           className={`
             w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#252A31]
-            placeholder:text-[#77808C] focus:outline-none focus:ring-2
+            placeholder:text-muted focus:outline-none focus:ring-2
             focus:ring-[#263F5B]/25 focus:border-[#263F5B] resize-none transition-colors
             ${error ? 'border-red-500 focus:ring-red-200' : 'border-[#EAE5DA] bg-white'}
             ${className}
           `}
           {...props}
         />
-        {error && <p className="text-xs text-red-700">{error}</p>}
-        {hint && !error && <p className="text-xs text-[#77808C]">{hint}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
+        {hint && !error && <p className="text-sm text-muted">{hint}</p>}
       </div>
     )
   }

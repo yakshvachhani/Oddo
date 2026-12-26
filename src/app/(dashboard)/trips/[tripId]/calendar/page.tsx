@@ -69,7 +69,7 @@ export default function TripCalendarPage() {
       <div className="flex items-center justify-between">
         <Link
           href={`/trips/${tripId}`}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A]"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-[#14243A]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Trip Overview</span>
@@ -85,7 +85,7 @@ export default function TripCalendarPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#14243A]">
               {trip.title} — Calendar & Timeline
             </h1>
-            <p className="text-xs text-[#77808C] mt-0.5">
+            <p className="text-sm text-muted mt-0.5">
               View your travel dates on a monthly calendar grid and browse a connected chronological timeline.
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function TripCalendarPage() {
       />
 
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-[#14243A] flex items-center gap-2">
+        <h2 className="font-serif text-lg font-semibold text-[#14243A] flex items-center gap-2">
           <Clock className="h-5 w-5 text-[#14243A]" />
           <span>Chronological Schedule</span>
         </h2>

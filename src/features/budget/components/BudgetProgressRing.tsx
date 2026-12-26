@@ -61,8 +61,8 @@ export function BudgetProgressRing({
         </div>
       </div>
       <div className="text-center">
-        <p className="text-xs font-semibold text-[#14243A]">{label}</p>
-        {sublabel && <p className="text-[11px] text-[#77808C]">{sublabel}</p>}
+        <p className="text-sm font-semibold text-[#14243A]">{label}</p>
+        {sublabel && <p className="text-sm text-muted">{sublabel}</p>}
       </div>
     </div>
   )

@@ -22,6 +22,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import type { ParsedConfirmation } from '@/lib/bookings/parseConfirmation';
 import { EditConflictNotice } from '@/components/ui/EditConflictNotice';
 import { isEditConflict } from '@/lib/api/conflict';
+import { formatDisplayDate, formatDateTime } from '@/lib/utils/date'
 
 interface BookingsAndDocsHubProps {
   trip: Pick<Trip, 'id' | 'title'>;
@@ -236,17 +237,17 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
       {/* Offline & Export Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EAE5DA] bg-white p-4 shadow-sm">
         <div>
-          <h2 className="text-base font-semibold text-[#14243A]">
+          <h2 className="font-serif text-lg font-semibold text-[#14243A]">
             Offline Access & Exports
           </h2>
-          <p className="text-xs text-[#77808C]">
+          <p className="text-sm text-muted">
             Save a read-only copy on this device from the print page. Booking codes are never saved offline.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/trips/${trip.id}/print`}
-            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
           >
             Offline copy
           </Link>
@@ -254,7 +255,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
             type="button"
             onClick={handleExportIcs}
             disabled={bookings.length === 0}
-            className="rounded-lg bg-[#263F5B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#14243A] disabled:opacity-50"
+            className="rounded-lg bg-[#263F5B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#14243A] disabled:opacity-75"
           >
             Export Calendar (.ics)
           </button>
@@ -280,7 +281,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
         <h3 className="mb-2 text-sm font-semibold text-[#14243A]">
           Quick Import from Confirmation Email / Text
         </h3>
-        <p className="mb-2 text-[11px] text-[#77808C]">
+        <p className="mb-2 text-sm text-muted">
           Paste the email text. We suggest the details; you check them and press Save. The pasted text is not saved.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -295,7 +296,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
             type="button"
             onClick={handleParseConfirmation}
             disabled={isParsing || !rawImportText.trim()}
-            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
+            className="shrink-0 rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-75"
           >
             {isParsing ? 'Reading…' : 'Auto-Fill'}
           </button>
@@ -393,7 +394,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-60"
+            className="rounded-lg bg-[#14243A] px-4 py-2 text-sm font-medium text-white hover:bg-[#263F5B] disabled:opacity-75"
           >
             {editingId ? 'Save Changes' : 'Save Booking'}
           </button>
@@ -422,7 +423,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
           ) : bookingsQuery.error ? (
             <p className="text-sm text-red-600">{bookingsQuery.error.message}</p>
           ) : bookings.length === 0 ? (
-            <p className="text-sm text-[#77808C]">No bookings added yet.</p>
+            <p className="text-sm text-muted">No bookings added yet.</p>
           ) : (
             <ul className="space-y-3">
               {bookings.map((b) => (
@@ -438,7 +439,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
                         type="button"
                         onClick={() => startEditing(b)}
                         aria-label={`Edit ${b.title}`}
-                        className="p-1 text-[#77808C] hover:text-[#14243A]"
+                        className="p-1 text-muted hover:text-[#14243A]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -446,20 +447,20 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
                         type="button"
                         onClick={() => handleDeleteBooking(b)}
                         aria-label={`Delete ${b.title}`}
-                        className="p-1 text-[#77808C] hover:text-red-600"
+                        className="p-1 text-muted hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                       </>)}
                     </div>
                   </div>
-                  <p className="mt-1 text-xs text-[#77808C]">
-                    {new Date(b.startDateTime).toLocaleString()}
+                  <p className="mt-1 text-sm text-muted">
+                    {formatDateTime(b.startDateTime)}
                     {b.provider ? ` • ${b.provider}` : ''}
                     {b.location ? ` • ${b.location}` : ''}
                   </p>
                   {b.confirmationNumber && (
-                    <p className="mt-1 text-xs font-medium text-[#263F5B]">
+                    <p className="mt-1 text-sm font-medium text-[#263F5B]">
                       Ref: {b.confirmationNumber}
                     </p>
                   )}
@@ -505,7 +506,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60 sm:col-span-2"
+              className="rounded-lg bg-[#14243A] px-3 py-1.5 text-sm font-medium text-white disabled:opacity-75 sm:col-span-2"
             >
               Add Document
             </button>
@@ -513,7 +514,7 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
           {documentsQuery.isLoading ? (
             <Spinner size="sm" label="Loading documents..." />
           ) : documents.length === 0 ? (
-            <p className="text-sm text-[#77808C]">No documents added yet.</p>
+            <p className="text-sm text-muted">No documents added yet.</p>
           ) : (
             <ul className="space-y-2">
               {documents.map((d) => (
@@ -526,20 +527,20 @@ export const BookingsAndDocsHub: React.FC<BookingsAndDocsHubProps> = ({ trip, re
                       href={d.fileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-[#14243A] hover:underline truncate block"
+                      className="font-medium text-[#14243A] hover:underline break-words block"
                     >
                       {d.title}
                     </a>
-                    <p className="text-xs text-[#77808C]">
+                    <p className="text-sm text-muted">
                       {DOCUMENT_LABELS[d.category] ?? d.category} • Added{' '}
-                      {new Date(d.createdAt).toLocaleDateString()}
+                      {formatDisplayDate(d.createdAt)}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteDocument(d)}
                     aria-label={`Remove ${d.title}`}
-                    className="p-1 text-[#77808C] hover:text-red-600 shrink-0"
+                    className="p-1 text-muted hover:text-red-600 shrink-0"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -16,7 +16,7 @@ import type { ApiResponse } from '@/types'
 import type { PrintableTrip } from '@/app/api/trips/[tripId]/print/route'
 import { Spinner } from '@/components/ui/Spinner'
 import { ErrorState } from '@/components/ui/ErrorState'
-import { formatDisplayDate, formatLongDate, formatTimeRange } from '@/lib/utils/date'
+import { formatDisplayDate, formatLongDate, formatTimeRange, formatDateTime } from '@/lib/utils/date'
 import { formatAmount } from '@/lib/utils/budget'
 import {
   clearAllOffline, findOfflineTripForDevice, removeOfflineTripForDevice, type SavedTrip,
@@ -40,11 +40,6 @@ const fetcher = async (url: string) => {
 }
 
 const label = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ')
-
-function when(iso: string) {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: iso.includes('T') ? 'short' : undefined })
-}
 
 export default function PrintTripPage() {
   const params = useParams()
@@ -139,7 +134,7 @@ export default function PrintTripPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 print:p-0 print:max-w-none space-y-6 text-[#252A31]">
       <div className="flex items-center justify-between print:hidden">
-        <Link href={`/trips/${tripId}`} className="inline-flex items-center gap-2 text-xs font-semibold text-[#77808C] hover:text-[#14243A]">
+        <Link href={`/trips/${tripId}`} className="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-[#14243A]">
           <ArrowLeft className="h-4 w-4" />
           <span>Back to trip</span>
         </Link>
@@ -153,18 +148,18 @@ export default function PrintTripPage() {
         </button>
       </div>
       {offline && (
-        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 print:hidden">
-          You are offline. Showing the copy saved on this device on {new Date(saved!.savedAt).toLocaleString()} (read-only, no booking codes).
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden">
+          You are offline. Showing the copy saved on this device on {formatDateTime(saved!.savedAt)} (read-only, no booking codes).
         </p>
       )}
       {!offline && live && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#EAE5DA] bg-white px-3 py-2 text-xs print:hidden">
-          <span className="text-[#77808C]">
+          <span className="text-muted">
             {saved
-              ? `Saved for offline use on this device (${new Date(saved.savedAt).toLocaleString()}). Removed automatically after 7 days, on logout, or if you lose access.`
+              ? `Saved for offline use on this device (${formatDateTime(saved.savedAt)}). Removed automatically after 7 days, on logout, or if you lose access.`
               : 'Offline copy: read-only, saved only on this device, without booking codes.'}
           </span>
-          <button type="button" onClick={saveOffline} disabled={offlineBusy || !userId} className="rounded-lg border border-[#EAE5DA] px-2.5 py-1 font-semibold text-[#14243A] hover:bg-[#F8F6F1] disabled:opacity-50">
+          <button type="button" onClick={saveOffline} disabled={offlineBusy || !userId} className="rounded-lg border border-[#EAE5DA] px-2.5 py-1 font-semibold text-[#14243A] hover:bg-[#F8F6F1] disabled:opacity-75">
             {offlineBusy ? 'Saving…' : saved ? 'Refresh offline copy' : 'Save for offline'}
           </button>
           {saved && (
@@ -175,21 +170,21 @@ export default function PrintTripPage() {
           {offlineNote && <span role="status" className="text-[#4D5D4C]">{offlineNote}</span>}
         </div>
       )}
-      <p className="text-[11px] text-[#77808C] print:hidden">
+      <p className="text-sm text-muted print:hidden">
         In the print dialog choose <strong>Save as PDF</strong> as the destination.
         {(trip.myRole === 'VIEWER' || offline) && ' Booking confirmation codes are not shown here.'}
       </p>
 
       <header className="border-b border-[#EAE5DA] pb-4">
         <h1 className="font-serif text-3xl font-semibold text-[#14243A]">{trip.title}</h1>
-        <p className="text-sm text-[#77808C]">
+        <p className="text-sm text-muted">
           {formatDisplayDate(trip.startDate)} – {formatDisplayDate(trip.endDate)} · {days.length} day{days.length === 1 ? '' : 's'}
         </p>
         {trip.description && <p className="mt-2 text-sm">{trip.description}</p>}
       </header>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-[#14243A]">Itinerary</h2>
+        <h2 className="font-serif text-lg font-semibold text-[#14243A]">Itinerary</h2>
         {days.map((day) => (
           <div key={day.dayNumber} className="break-inside-avoid">
             <h3 className="text-sm font-bold text-[#14243A] border-b border-[#EAE5DA] pb-1">
@@ -197,16 +192,16 @@ export default function PrintTripPage() {
               {day.city ? ` · ${day.city}` : ''}
             </h3>
             {day.items.length === 0 ? (
-              <p className="mt-1 text-xs text-[#77808C]">Nothing planned.</p>
+              <p className="mt-1 text-sm text-muted">Nothing planned.</p>
             ) : (
               <ul className="mt-1 space-y-1.5">
                 {day.items.map((item, i) => (
                   <li key={i} className="flex gap-3 text-sm">
-                    <span className="w-28 shrink-0 text-xs text-[#77808C]">{formatTimeRange(item.startTime, item.endTime)}</span>
+                    <span className="w-28 shrink-0 text-xs text-muted">{formatTimeRange(item.startTime, item.endTime)}</span>
                     <span className="flex-1">
                       <span className="font-semibold">{item.title}</span>
-                      <span className="text-xs text-[#77808C]"> · {label(item.category)}</span>
-                      {item.description && <span className="block text-xs text-[#77808C]">{item.description}</span>}
+                      <span className="text-xs text-muted"> · {label(item.category)}</span>
+                      {item.description && <span className="block text-xs text-muted">{item.description}</span>}
                     </span>
                     {item.estimatedCost && Number(item.estimatedCost) > 0 && (
                       <span className="text-xs font-semibold">{money(item.estimatedCost, item.currency)}</span>
@@ -221,10 +216,10 @@ export default function PrintTripPage() {
 
       {bookings.length > 0 && (
         <section className="space-y-2 break-inside-avoid">
-          <h2 className="text-lg font-bold text-[#14243A]">Bookings</h2>
+          <h2 className="font-serif text-lg font-semibold text-[#14243A]">Bookings</h2>
           <table className="w-full text-xs border-collapse">
             <thead>
-              <tr className="text-left text-[#77808C] border-b border-[#EAE5DA]">
+              <tr className="text-left text-muted border-b border-[#EAE5DA]">
                 <th className="py-1 pr-2">Booking</th>
                 <th className="py-1 pr-2">When</th>
                 <th className="py-1 pr-2">Where</th>
@@ -236,9 +231,9 @@ export default function PrintTripPage() {
                 <tr key={i} className="border-b border-[#EAE5DA] align-top">
                   <td className="py-1 pr-2">
                     <span className="font-semibold">{b.title}</span>
-                    <span className="block text-[#77808C]">{label(b.type)}{b.provider ? ` · ${b.provider}` : ''}</span>
+                    <span className="block text-muted">{label(b.type)}{b.provider ? ` · ${b.provider}` : ''}</span>
                   </td>
-                  <td className="py-1 pr-2">{when(b.startDateTime)}{b.endDateTime ? ` → ${when(b.endDateTime)}` : ''}</td>
+                  <td className="py-1 pr-2">{formatDateTime(b.startDateTime)}{b.endDateTime ? ` → ${formatDateTime(b.endDateTime)}` : ''}</td>
                   <td className="py-1 pr-2">{b.location ?? ''}</td>
                   {trip.myRole !== 'VIEWER' && !offline && <td className="py-1 font-mono">{b.confirmationNumber ?? ''}</td>}
                 </tr>
@@ -249,12 +244,12 @@ export default function PrintTripPage() {
       )}
 
       <section className="space-y-2 break-inside-avoid">
-        <h2 className="text-lg font-bold text-[#14243A]">Budget summary</h2>
+        <h2 className="font-serif text-lg font-semibold text-[#14243A]">Budget summary</h2>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm max-w-md">
-          {budget.totalBudget && (<><dt className="text-[#77808C]">Total budget</dt><dd className="text-right font-semibold">{money(budget.totalBudget)}</dd></>)}
-          <dt className="text-[#77808C]">Planned spend</dt><dd className="text-right font-semibold">{money(budget.totalEstimated)}</dd>
-          <dt className="text-[#77808C]">Paid so far</dt><dd className="text-right font-semibold">{money(budget.totalPaid)}</dd>
-          {budget.remaining !== null && (<><dt className="text-[#77808C]">Remaining</dt><dd className="text-right font-semibold">{money(budget.remaining)}</dd></>)}
+          {budget.totalBudget && (<><dt className="text-muted">Total budget</dt><dd className="text-right font-semibold">{money(budget.totalBudget)}</dd></>)}
+          <dt className="text-muted">Planned spend</dt><dd className="text-right font-semibold">{money(budget.totalEstimated)}</dd>
+          <dt className="text-muted">Paid so far</dt><dd className="text-right font-semibold">{money(budget.totalPaid)}</dd>
+          {budget.remaining !== null && (<><dt className="text-muted">Remaining</dt><dd className="text-right font-semibold">{money(budget.remaining)}</dd></>)}
         </dl>
         <table className="w-full max-w-md text-xs border-collapse">
           <tbody>

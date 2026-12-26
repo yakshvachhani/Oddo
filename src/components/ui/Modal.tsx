@@ -67,12 +67,12 @@ export function Modal({
           <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-[#EAE5DA]">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-lg font-semibold text-[#14243A]">
+                <h2 id="modal-title" className="font-serif text-lg font-semibold text-[#14243A]">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="mt-1 text-sm text-[#77808C]">{description}</p>
+                <p className="mt-1 text-sm text-muted">{description}</p>
               )}
             </div>
             <Button

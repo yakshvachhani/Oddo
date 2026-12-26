@@ -104,7 +104,7 @@ export function TripNotesPanel({ tripId }: { tripId: string }) {
           <input type="checkbox" checked={isPinned} onChange={(e) => setIsPinned(e.target.checked)} />
           Pin to top
         </label>
-        {submitError && <p className="text-xs text-red-600">{submitError}</p>}
+        {submitError && <p className="text-sm text-red-600">{submitError}</p>}
         <Button type="submit" isLoading={isSubmitting} className="w-full font-semibold">
           <Plus className="h-4 w-4" />
           Save Note
@@ -133,14 +133,14 @@ export function TripNotesPanel({ tripId }: { tripId: string }) {
                   {note.title}
                 </p>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#77808C]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted">
                     {note.folder}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleTogglePin(note)}
                     aria-label={note.isPinned ? `Unpin ${note.title}` : `Pin ${note.title}`}
-                    className="p-1 text-[#77808C] hover:text-[#C6A66B]"
+                    className="p-1 text-muted hover:text-[#C6A66B]"
                   >
                     {note.isPinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                   </button>
@@ -148,13 +148,13 @@ export function TripNotesPanel({ tripId }: { tripId: string }) {
                     type="button"
                     onClick={() => handleDelete(note)}
                     aria-label={`Delete ${note.title}`}
-                    className="p-1 text-[#77808C] hover:text-red-600"
+                    className="p-1 text-muted hover:text-red-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
-              <p className="mt-2 text-xs text-[#252A31] whitespace-pre-wrap">{note.content}</p>
+              <p className="mt-2 text-sm text-[#252A31] whitespace-pre-wrap">{note.content}</p>
             </div>
           ))
         )}

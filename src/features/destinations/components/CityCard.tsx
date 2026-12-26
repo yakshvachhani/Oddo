@@ -7,6 +7,7 @@ import type { City } from '@/types'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { useSavedDestinations } from '@/hooks/useSavedDestinations'
+import { formatCoordinates } from '@/lib/utils/geo'
 
 export interface CityCardProps {
   city: City
@@ -57,7 +58,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
           />
         ) : (
           <div className="h-full w-full flex flex-col items-center justify-center text-slate-300 p-4 text-center">
-            <Compass className="h-12 w-12 text-[#77808C]/80 mb-2 animate-pulse" />
+            <Compass className="h-12 w-12 text-muted mb-2 animate-pulse" />
             <span className="text-sm font-semibold tracking-wide uppercase text-slate-300">
               {city.name}
             </span>
@@ -65,7 +66,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
         )}
 
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
         {/* Top Badges & Bookmark Action */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-auto">
@@ -76,7 +77,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
 
           <div className="flex items-center gap-1.5">
             {city.timezone && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/90 text-[#252A31] backdrop-blur-md shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white/90 text-[#252A31] backdrop-blur-md shadow-sm">
                 <Globe className="h-3 w-3 text-[#14243A]" />
                 {city.timezone.split('/')[1]?.replace('_', ' ') || city.timezone}
               </span>
@@ -87,7 +88,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
               onClick={handleToggleBookmark}
               className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
                 saved
-                  ? 'bg-[#C6A66B] text-white shadow-xs'
+                  ? 'bg-[#C6A66B] text-navy shadow-xs'
                   : 'bg-black/40 text-white hover:bg-black/60 border border-white/20'
               }`}
               title={saved ? 'Remove Bookmark' : 'Bookmark Destination'}
@@ -102,7 +103,7 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
           <h3 className="text-xl font-bold text-white drop-shadow-md flex items-center gap-1.5">
             {city.name}
           </h3>
-          <p className="text-xs font-medium text-slate-200 drop-shadow flex items-center gap-1">
+          <p className="text-sm font-medium text-slate-200 drop-shadow flex items-center gap-1">
             <MapPin className="h-3 w-3 text-primary-400 shrink-0" />
             {city.country}
           </p>
@@ -112,16 +113,15 @@ export function CityCard({ city, onAddToTrip, className = '' }: CityCardProps) {
       {/* Card Body */}
       <div className="p-4 flex-1 flex flex-col justify-between gap-4">
         {/* Description */}
-        <p className="text-xs text-[#77808C] line-clamp-2 leading-relaxed">
+        <p className="text-sm text-muted line-clamp-2 leading-relaxed">
           {city.description || `Discover the iconic culture, attractions, and sights of ${city.name}, ${city.country}.`}
         </p>
 
         {/* Coordinates / Meta info */}
-        {(city.latitude || city.longitude) && (
-          <div className="flex items-center gap-2 text-[11px] text-[#77808C] font-mono">
+        {formatCoordinates(city.latitude, city.longitude) && (
+          <div className="flex items-center gap-2 text-xs text-muted font-mono">
             <span>
-              {city.latitude ? `${parseFloat(city.latitude).toFixed(2)}°N` : ''}
-              {city.longitude ? `, ${parseFloat(city.longitude).toFixed(2)}°E` : ''}
+              {formatCoordinates(city.latitude, city.longitude)}
             </span>
           </div>
         )}

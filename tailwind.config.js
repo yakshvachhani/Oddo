@@ -1,9 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/features/**/*.{js,ts,jsx,tsx,mdx}',
+    // All of src: some class names live in shared constants (e.g. src/types)
+    './src/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
@@ -28,15 +27,19 @@ module.exports = {
           light: '#D4BA88',
           dark: '#A8894F',
           subtle: '#F6F0E4',
+          // Gold for text on light backgrounds (the accent itself is only 2.3:1)
+          ink: '#765A26',
         },
         sage: {
           DEFAULT: '#879786',
           light: '#A1B0A0',
           dark: '#6D7D6C',
           subtle: '#EEF2EE',
+          ink: '#4D5D4C',
         },
         ink: '#252A31',
-        muted: '#77808C',
+        // Secondary text: at least 4.5:1 on white, ivory and ivory-dark
+        muted: '#5B6470',
         sand: '#EAE5DA',
         primary: {
           50: '#F8F6F1',
@@ -50,6 +53,11 @@ module.exports = {
           800: '#0E1A2A',
           900: '#09111C',
         },
+      },
+      // The two small sizes grow on phones; see the variables in globals.css
+      fontSize: {
+        xs: ['var(--text-xs)', { lineHeight: 'var(--leading-xs)' }],
+        sm: ['var(--text-sm)', { lineHeight: 'var(--leading-sm)' }],
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],

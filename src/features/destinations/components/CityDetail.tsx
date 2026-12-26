@@ -17,6 +17,7 @@ import { ActivitySearch } from './ActivitySearch'
 import { AddToTripModal } from './AddToTripModal'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
+import { formatCoordinates } from '@/lib/utils/geo'
 
 export interface CityDetailProps {
   city: City
@@ -46,7 +47,7 @@ export function CityDetail({
   return (
     <div className={`space-y-8 ${className}`}>
       {/* Breadcrumb Bar */}
-      <nav className="flex items-center gap-2 text-xs font-medium text-[#77808C]">
+      <nav className="flex items-center gap-2 text-xs font-medium text-muted">
         <Link
           href="/discover"
           className="inline-flex items-center gap-1 hover:text-[#14243A] transition-colors"
@@ -76,7 +77,7 @@ export function CityDetail({
         )}
 
         {/* Gradient Overlay for Readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/70 to-black/40" />
 
         {/* Hero Content */}
         <div className="relative p-6 sm:p-8 md:p-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
@@ -95,19 +96,18 @@ export function CityDetail({
                 </span>
               )}
 
-              {(city.latitude || city.longitude) && (
+              {formatCoordinates(city.latitude, city.longitude) && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono text-slate-300 bg-black/40 backdrop-blur-md border border-white/10">
                   <MapPin className="h-3 w-3 text-primary-400" />
                   <span>
-                    {city.latitude ? `${parseFloat(city.latitude).toFixed(2)}°N` : ''}
-                    {city.longitude ? `, ${parseFloat(city.longitude).toFixed(2)}°E` : ''}
+                    {formatCoordinates(city.latitude, city.longitude)}
                   </span>
                 </span>
               )}
             </div>
 
             {/* City Title */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-md">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold text-white tracking-tight drop-shadow-md">
               {city.name}
             </h1>
 
@@ -137,11 +137,11 @@ export function CityDetail({
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EAE5DA] pb-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#14243A] flex items-center gap-2">
+            <h2 className="font-serif text-2xl font-semibold text-[#14243A] flex items-center gap-2">
               <Sparkles className="h-6 w-6 text-[#14243A]" />
               Activities in {city.name}
             </h2>
-            <p className="text-sm text-[#77808C] mt-0.5">
+            <p className="text-sm text-muted mt-0.5">
               Explore curated sightseeing, culinary spots, culture, and adventures in {city.name}.
             </p>
           </div>

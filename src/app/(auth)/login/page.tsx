@@ -102,7 +102,7 @@ function LoginForm() {
 
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-[#EAE5DA]" />
-        <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#77808C] font-medium">
+        <span className="shrink mx-3 text-xs uppercase tracking-wider text-muted font-medium">
           Or continue with email
         </span>
         <div className="flex-grow border-t border-[#EAE5DA]" />
@@ -154,7 +154,7 @@ function LoginForm() {
         </Button>
       </form>
 
-      <p className="text-center text-xs text-[#77808C]">
+      <p className="text-center text-sm text-muted">
         New to GlobeTrotter?{' '}
         <Link href="/signup" className="font-semibold text-[#14243A] hover:text-[#263F5B] underline underline-offset-4">
           Create an account

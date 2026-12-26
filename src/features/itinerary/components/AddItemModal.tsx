@@ -39,6 +39,7 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 import { CATEGORY_ICONS } from './ItineraryItemCard'
+import { formatAmount } from '@/lib/utils/budget'
 
 interface AddItemModalProps {
   isOpen: boolean
@@ -298,7 +299,7 @@ export function AddItemModal({
               className={`pb-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === 'search'
                   ? 'border-[#14243A] text-[#14243A]'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A]'
+                  : 'border-transparent text-muted hover:text-[#14243A]'
               }`}
             >
               <Search className="h-4 w-4" />
@@ -311,7 +312,7 @@ export function AddItemModal({
               className={`pb-3 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === 'custom'
                   ? 'border-[#14243A] text-[#14243A]'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A]'
+                  : 'border-transparent text-muted hover:text-[#14243A]'
               }`}
             >
               <Edit3 className="h-4 w-4" />
@@ -326,7 +327,7 @@ export function AddItemModal({
             {/* Search Input & Category Pills */}
             <div className="space-y-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -344,7 +345,7 @@ export function AddItemModal({
                   className={`px-3 py-1 rounded-full font-medium transition-colors shrink-0 ${
                     selectedCategoryFilter === 'ALL'
                       ? 'bg-[#14243A] text-white'
-                      : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
+                      : 'bg-[#F1EDE4] text-muted hover:bg-slate-200'
                   }`}
                 >
                   All Categories
@@ -357,7 +358,7 @@ export function AddItemModal({
                     className={`px-3 py-1 rounded-full font-medium transition-colors shrink-0 ${
                       selectedCategoryFilter === cat
                         ? 'bg-[#14243A] text-white'
-                        : 'bg-[#F1EDE4] text-[#77808C] hover:bg-slate-200'
+                        : 'bg-[#F1EDE4] text-muted hover:bg-slate-200'
                     }`}
                   >
                     {cat}
@@ -369,11 +370,11 @@ export function AddItemModal({
             {/* Activities List */}
             <div className="max-h-80 overflow-y-auto space-y-2.5 pr-1">
               {isSearching ? (
-                <div className="py-12 text-center text-xs text-[#77808C]">Searching activities...</div>
+                <div className="py-12 text-center text-xs text-muted">Searching activities...</div>
               ) : activities.length === 0 ? (
                 <div className="py-12 text-center space-y-2">
                   <p className="text-sm font-semibold text-[#252A31]">No activities found</p>
-                  <p className="text-xs text-[#77808C] max-w-xs mx-auto">
+                  <p className="text-sm text-muted max-w-xs mx-auto">
                     Try searching with another keyword or category, or switch to the Custom tab to enter your own.
                   </p>
                   <Button
@@ -409,11 +410,11 @@ export function AddItemModal({
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-bold text-[#14243A] group-hover:text-[#14243A] transition-colors truncate">
+                            <h4 className="text-sm font-bold text-[#14243A] group-hover:text-[#14243A] transition-colors line-clamp-2">
                               {act.name}
                             </h4>
                             {act.rating && (
-                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 bg-[#C6A66B]/15 px-1.5 py-0.5 rounded border border-amber-200">
+                              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-800 bg-[#C6A66B]/15 px-1.5 py-0.5 rounded border border-amber-200">
                                 <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
                                 {parseFloat(act.rating).toFixed(1)}
                               </span>
@@ -421,13 +422,13 @@ export function AddItemModal({
                           </div>
 
                           {act.description && (
-                            <p className="text-xs text-[#77808C] line-clamp-1 mt-0.5">
+                            <p className="text-sm text-muted line-clamp-2 mt-0.5">
                               {act.description}
                             </p>
                           )}
 
-                          <div className="flex items-center gap-3 mt-1.5 text-xs text-[#77808C]">
-                            <Badge activityCategory={act.category} className="text-[10px] py-0 px-1.5">
+                          <div className="flex items-center gap-3 mt-1.5 text-xs text-muted">
+                            <Badge activityCategory={act.category} className="text-xs py-0 px-1.5">
                               {act.category}
                             </Badge>
                             {act.durationMinutes && (
@@ -435,10 +436,10 @@ export function AddItemModal({
                             )}
                             {act.estimatedCost && parseFloat(act.estimatedCost) > 0 ? (
                               <span className="font-semibold text-[#4D5D4C]">
-                                ${parseFloat(act.estimatedCost).toFixed(2)}
+                                {formatAmount(act.estimatedCost, act.currency || 'USD')}
                               </span>
                             ) : (
-                              <span className="text-[#77808C]">Free</span>
+                              <span className="text-muted">Free</span>
                             )}
                           </div>
                         </div>
@@ -472,7 +473,7 @@ export function AddItemModal({
               />
             )}
             {formErrors.submit && (
-              <div className="p-3 text-xs bg-red-50 text-red-700 rounded-lg border border-red-200">
+              <div className="p-3 text-sm bg-red-50 text-red-700 rounded-lg border border-red-200">
                 {formErrors.submit}
               </div>
             )}

@@ -77,7 +77,7 @@ export function PackingChecklist({
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-[#14243A]">Packing Progress</h3>
-            <p className="text-xs text-[#77808C]">
+            <p className="text-sm text-muted">
               {progress.packed} of {progress.total} items packed across categories
             </p>
           </div>
@@ -149,7 +149,7 @@ export function PackingChecklist({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
                   <h4 className="font-bold text-[#14243A]">{PACKING_CATEGORY_LABELS[cat]}</h4>
-                  <span className="text-xs font-semibold text-[#77808C]">
+                  <span className="text-xs font-semibold text-muted">
                     {catStats.packed}/{catStats.total} ({catStats.percent}%)
                   </span>
                 </div>
@@ -162,7 +162,7 @@ export function PackingChecklist({
               </div>
 
               {catItems.length === 0 ? (
-                <p className="text-xs text-[#77808C] italic py-2">No items in this category.</p>
+                <p className="text-sm text-muted italic py-2">No items in this category.</p>
               ) : (
                 <ul className="space-y-1.5">
                   {catItems.map((item) => (
@@ -177,19 +177,19 @@ export function PackingChecklist({
                         className="flex items-center gap-2 text-left flex-1 min-w-0"
                       >
                         {item.packed ? (
-                          <CheckSquare className="h-4 w-4 text-[#6D7D6C] shrink-0" />
+                          <CheckSquare className="h-4 w-4 text-sage-ink shrink-0" />
                         ) : (
-                          <Square className="h-4 w-4 text-[#77808C] shrink-0" />
+                          <Square className="h-4 w-4 text-muted shrink-0" />
                         )}
                         <span
-                          className={`text-xs font-medium truncate ${
-                            item.packed ? 'line-through text-[#77808C]' : 'text-[#252A31]'
+                          className={`text-sm font-medium break-words ${
+                            item.packed ? 'line-through text-muted' : 'text-[#252A31]'
                           }`}
                         >
                           {item.label}
                         </span>
                         {item.quantity > 1 && (
-                          <span className="text-[10px] font-bold bg-[#F1EDE4] text-[#77808C] px-1.5 py-0.5 rounded">
+                          <span className="text-xs font-bold bg-[#F1EDE4] text-muted px-1.5 py-0.5 rounded">
                             ×{item.quantity}
                           </span>
                         )}
@@ -221,7 +221,7 @@ export function PackingChecklist({
               <Layers className="h-4 w-4 text-[#14243A]" />
               Reusable Packing Templates
             </h4>
-            <p className="text-xs text-[#77808C]">
+            <p className="text-sm text-muted">
               Save this trip&apos;s checklist as a template or load one into the active trip.
             </p>
           </div>
@@ -237,7 +237,7 @@ export function PackingChecklist({
             <button
               type="submit"
               disabled={!templateName.trim() || packingList.items.length === 0}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#14243A] text-white text-xs font-semibold disabled:opacity-40"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#14243A] text-white text-xs font-semibold disabled:opacity-75"
             >
               <BookmarkPlus className="h-3.5 w-3.5" />
               Save
@@ -253,7 +253,7 @@ export function PackingChecklist({
             >
               <div>
                 <h5 className="text-xs font-bold text-[#14243A]">{tpl.name}</h5>
-                <p className="text-[11px] text-[#77808C] mt-0.5">
+                <p className="text-sm text-muted mt-0.5">
                   {tpl.items.length} items{tpl.description ? ` · ${tpl.description}` : ''}
                 </p>
               </div>

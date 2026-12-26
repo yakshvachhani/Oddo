@@ -15,6 +15,7 @@ import { Users, ShieldCheck, AlertCircle } from 'lucide-react'
 import { apiClient, ApiClientError } from '@/lib/api/client'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
+import { formatDisplayDate } from '@/lib/utils/date'
 
 type InvitePreview = {
   tripTitle: string
@@ -63,10 +64,10 @@ export default function InvitePage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center space-y-3">
         <AlertCircle className="mx-auto h-8 w-8 text-red-500" />
-        <h1 className="text-xl font-bold text-[#14243A]">
+        <h1 className="font-serif text-xl font-semibold text-[#14243A]">
           {status === 410 ? 'This invite has expired' : 'This invite is not valid'}
         </h1>
-        <p className="text-sm text-[#77808C]">
+        <p className="text-sm text-muted">
           {error?.message ?? 'The link may have been used, replaced or revoked.'} Ask the trip owner for a new link.
         </p>
         <Link href="/trips">
@@ -86,15 +87,15 @@ export default function InvitePage() {
             <Users className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">Trip invitation</p>
-            <h1 className="text-xl font-bold text-[#14243A]">{data.tripTitle}</h1>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">Trip invitation</p>
+            <h1 className="font-serif text-xl font-semibold text-[#14243A]">{data.tripTitle}</h1>
           </div>
         </div>
 
         <p className="text-sm text-[#252A31]">
           {data.invitedBy ? `${data.invitedBy} invited you` : 'You were invited'} to join as{' '}
           <strong>{data.role === 'EDITOR' ? 'an editor (can change the trip)' : 'a viewer (read only)'}</strong>.
-          This invite expires on {new Date(data.expiresAt).toLocaleDateString()}.
+          This invite expires on {formatDisplayDate(data.expiresAt)}.
         </p>
 
         {!data.emailVerified && (
@@ -112,7 +113,7 @@ export default function InvitePage() {
             </span>
           </div>
         )}
-        {actionError && <p className="text-xs text-red-700">{actionError}</p>}
+        {actionError && <p className="text-sm text-red-700">{actionError}</p>}
 
         <div className="flex gap-2">
           <Button onClick={() => respond('accept')} isLoading={busy === 'accept'} disabled={!canAccept || busy !== null}>

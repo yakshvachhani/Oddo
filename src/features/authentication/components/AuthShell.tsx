@@ -70,7 +70,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
               <h2 className="font-serif text-3xl font-semibold text-[#14243A] tracking-tight">
                 {title}
               </h2>
-              <p className="text-sm text-[#77808C]">{subtitle}</p>
+              <p className="text-sm text-muted">{subtitle}</p>
             </div>
 
             {children}

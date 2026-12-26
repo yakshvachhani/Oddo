@@ -64,17 +64,17 @@ export function computeBudgetSummary(
 }
 
 /**
- * Formats a numeric amount with the given currency symbol.
- * e.g. formatAmount(15.5, "USD") → "$15.50"
+ * The one money format used everywhere, e.g. formatAmount(1250.5, "USD") → "$1,250.50".
+ * Currencies without cents (JPY) get none. Unknown codes fall back to "XYZ 12.00".
  */
 export function formatAmount(amount: number | string, currency: string): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount
-  const symbols: Record<string, string> = {
-    USD: '$', EUR: '€', GBP: '£', INR: '₹',
-    JPY: '¥', AUD: 'A$', CAD: 'C$',
+  if (!Number.isFinite(num)) return '—'
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(num)
+  } catch {
+    return `${currency.toUpperCase()} ${num.toFixed(2)}`
   }
-  const symbol = symbols[currency] ?? currency + ' '
-  return `${symbol}${num.toFixed(2)}`
 }
 
 /**

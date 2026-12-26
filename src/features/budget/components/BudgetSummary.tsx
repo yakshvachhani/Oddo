@@ -78,7 +78,7 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
         {/* Total Budget */}
         <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Trip Budget
             </span>
             <div className="h-9 w-9 rounded-xl bg-[#F8F6F1] text-[#263F5B] flex items-center justify-center">
@@ -88,13 +88,13 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
           <p className="text-2xl font-black text-[#14243A] mt-2">
             {totalBudgetNum !== null ? formatAmount(totalBudgetNum, curr) : 'No limit set'}
           </p>
-          <span className="text-xs text-[#77808C] mt-1 block">Total planned budget</span>
+          <span className="text-xs text-muted mt-1 block">Total planned budget</span>
         </div>
 
         {/* Total Estimated */}
         <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Total Estimated
             </span>
             <div className="h-9 w-9 rounded-xl bg-[#C6A66B]/15 text-[#A8894F] flex items-center justify-center">
@@ -104,23 +104,23 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
           <p className="text-2xl font-black text-[#14243A] mt-2">
             {formatAmount(totalEstimatedNum, curr)}
           </p>
-          <span className="text-xs text-[#77808C] mt-1 block">From activities & expenses</span>
+          <span className="text-xs text-muted mt-1 block">From activities & expenses</span>
         </div>
 
         {/* Total Paid */}
         <div className="rounded-2xl border border-[#EAE5DA]/80 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Total Paid
             </span>
-            <div className="h-9 w-9 rounded-xl bg-[#879786]/15 text-[#6D7D6C] flex items-center justify-center">
+            <div className="h-9 w-9 rounded-xl bg-[#879786]/15 text-sage-ink flex items-center justify-center">
               <CreditCard className="h-5 w-5" />
             </div>
           </div>
-          <p className="text-2xl font-black text-[#6D7D6C] mt-2">
+          <p className="text-2xl font-black text-sage-ink mt-2">
             {formatAmount(totalPaidNum, curr)}
           </p>
-          <span className="text-xs text-[#77808C] mt-1 block">Already paid or settled</span>
+          <span className="text-xs text-muted mt-1 block">Already paid or settled</span>
         </div>
 
         {/* Remaining */}
@@ -132,12 +132,12 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#77808C]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
               Remaining Budget
             </span>
             <div
               className={`h-9 w-9 rounded-xl flex items-center justify-center ${
-                isOverBudget ? 'bg-red-100 text-red-600' : 'bg-[#879786]/15 text-[#6D7D6C]'
+                isOverBudget ? 'bg-red-100 text-red-600' : 'bg-[#879786]/15 text-sage-ink'
               }`}
             >
               {isOverBudget ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
@@ -149,12 +149,12 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
                 ? 'text-[#14243A]'
                 : isOverBudget
                 ? 'text-red-600'
-                : 'text-[#6D7D6C]'
+                : 'text-sage-ink'
             }`}
           >
             {remainingNum !== null ? formatAmount(remainingNum, curr) : '—'}
           </p>
-          <span className="text-xs text-[#77808C] mt-1 block">
+          <span className="text-xs text-muted mt-1 block">
             {isOverBudget ? 'Over allocated budget' : 'Left to spend'}
           </span>
         </div>
@@ -185,9 +185,9 @@ export function BudgetSummary({ summary, currency = 'USD', daysCount = 1 }: Budg
         )}
 
         {/* Daily metrics row */}
-        <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#EAE5DA] text-xs text-[#77808C] gap-4">
+        <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#EAE5DA] text-xs text-muted gap-4">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-[#77808C]" />
+            <Calendar className="h-4 w-4 text-muted" />
             <span>Average Daily Spend:</span>
             <span className="font-bold text-[#14243A]">{formatAmount(averageDaily, curr)} / day</span>
           </div>

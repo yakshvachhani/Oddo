@@ -381,7 +381,7 @@ export function InteractiveTripMap({
                   onClick={() => handlePinClick({ activity, y }, isActive)}
                   aria-label={`Stop ${order}: ${activity.title}`}
                   aria-pressed={isActive}
-                  className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-60"
+                  className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:pointer-events-none disabled:opacity-75"
                   style={{ left: x, top: y, zIndex: isActive ? 30 : 10 }}
                 >
                   <span
@@ -439,7 +439,7 @@ export function InteractiveTripMap({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-muted">
+                  <p className="text-sm font-semibold text-muted">
                     {selected.dayNumber ? `Day ${selected.dayNumber} · ` : ''}
                     {PIN_STYLES[selected.category].label}
                   </p>

@@ -82,7 +82,7 @@ export function ActivitySearch({
     {
       query: debouncedQuery,
       category: selectedCategory !== 'ALL' ? selectedCategory : undefined,
-      limit: 100,
+      limit: 50, // the API maximum
     }
   )
 
@@ -91,7 +91,7 @@ export function ActivitySearch({
       ? {
           query: debouncedQuery,
           category: selectedCategory !== 'ALL' ? selectedCategory : undefined,
-          limit: 100,
+          limit: 50, // the API maximum
         }
       : { limit: 0 }
   )
@@ -177,18 +177,18 @@ export function ActivitySearch({
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search activities by name, category, or experience..."
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#14243A] placeholder:text-[#77808C] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#EAE5DA] bg-[#F8F6F1]/70 text-sm text-[#14243A] placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77808C] hover:text-[#77808C] p-1 rounded-full hover:bg-slate-200/60"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-muted p-1 rounded-full hover:bg-slate-200/60"
                 aria-label="Clear search"
               >
                 <X className="h-3.5 w-3.5" />
@@ -199,7 +199,7 @@ export function ActivitySearch({
           {/* Cost Filter */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
+              <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
               <select
                 value={costFilter}
                 onChange={(e) => setCostFilter(e.target.value as any)}
@@ -217,7 +217,7 @@ export function ActivitySearch({
           {/* Duration Filter */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
+              <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
               <select
                 value={durationFilter}
                 onChange={(e) => setDurationFilter(e.target.value as any)}
@@ -234,7 +234,7 @@ export function ActivitySearch({
           {/* Sort By */}
           <div className="w-full md:w-44 shrink-0">
             <div className="relative">
-              <SlidersHorizontal className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#77808C] pointer-events-none" />
+              <SlidersHorizontal className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
@@ -273,13 +273,13 @@ export function ActivitySearch({
         </div>
 
         {/* Status bar */}
-        <div className="flex items-center justify-between text-xs text-[#77808C] pt-2 border-t border-[#EAE5DA]">
+        <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-[#EAE5DA]">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-[#252A31]">
               {isLoading ? 'Loading activities...' : `${filteredAndSortedActivities.length} activities found`}
             </span>
             {hasActiveFilters && (
-              <span className="text-[#77808C]">• Filtered results</span>
+              <span className="text-muted">• Filtered results</span>
             )}
           </div>
 

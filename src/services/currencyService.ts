@@ -1,3 +1,5 @@
+import { formatAmount } from '@/lib/utils/budget';
+
 const EXCHANGE_RATES_TO_USD: Record<string, number> = {
   USD: 1,
   EUR: 1.09,
@@ -28,14 +30,5 @@ export function convertCurrency(
   return Number((amountInUsd / toRate).toFixed(2));
 }
 
-export function formatCurrency(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${currency.toUpperCase()} ${amount.toFixed(2)}`;
-  }
-}
+/** Same money format as the rest of the app. */
+export const formatCurrency: (amount: number, currency: string) => string = formatAmount;

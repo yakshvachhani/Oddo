@@ -65,11 +65,11 @@ export default function SignupPage() {
         subtitle="One final step before your journey begins."
       >
         <div className="rounded-xl bg-[#879786]/15 border border-[#879786]/30 p-5 text-center space-y-3">
-          <div className="mx-auto h-11 w-11 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-[#6D7D6C]">
+          <div className="mx-auto h-11 w-11 rounded-full bg-white border border-[#EAE5DA] flex items-center justify-center text-sage-ink">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <p className="text-sm font-semibold text-[#14243A]">Verification link sent</p>
-          <p className="text-xs text-[#77808C] leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             We&apos;ve sent a confirmation email to <span className="font-semibold text-[#14243A]">{email}</span>. Click the link inside to activate your account.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function SignupPage() {
 
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-[#EAE5DA]" />
-        <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#77808C] font-medium">
+        <span className="shrink mx-3 text-xs uppercase tracking-wider text-muted font-medium">
           Or register with email
         </span>
         <div className="flex-grow border-t border-[#EAE5DA]" />
@@ -178,7 +178,7 @@ export default function SignupPage() {
         </Button>
       </form>
 
-      <p className="text-center text-xs text-[#77808C]">
+      <p className="text-center text-sm text-muted">
         Already have an account?{' '}
         <Link href="/login" className="font-semibold text-[#14243A] hover:text-[#263F5B] underline underline-offset-4">
           Sign in

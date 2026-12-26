@@ -228,7 +228,7 @@ function TripDetailContent() {
         <div className="flex items-center justify-between gap-4 pb-4">
           <Link
             href="/trips"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#77808C] hover:text-[#14243A] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-[#14243A] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>My Trips</span>
@@ -300,7 +300,7 @@ function TripDetailContent() {
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white">
                 {trip.title}
               </h1>
 
@@ -353,7 +353,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'itinerary'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -373,7 +373,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'ai'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -390,7 +390,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'budget'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -411,7 +411,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'calendar'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -427,7 +427,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'map'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -443,7 +443,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'bookings'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -459,7 +459,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'packing'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -475,7 +475,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'notes'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -491,7 +491,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'journal'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -507,7 +507,7 @@ function TripDetailContent() {
               ${
                 activeTab === 'overview'
                   ? 'border-[#14243A] text-[#14243A] bg-white shadow-xs'
-                  : 'border-transparent text-[#77808C] hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
+                  : 'border-transparent text-muted hover:text-[#14243A] hover:bg-[#F1EDE4]/60'
               }
             `}
           >
@@ -645,7 +645,7 @@ function TripDetailContent() {
       >
         <div className="space-y-5">
           {shareError && (
-            <div className="p-3 text-xs bg-red-50 text-red-700 rounded-lg border border-red-200">
+            <div className="p-3 text-sm bg-red-50 text-red-700 rounded-lg border border-red-200">
               {shareError}
             </div>
           )}
@@ -657,7 +657,7 @@ function TripDetailContent() {
           ) : shareToken ? (
             <div className="space-y-4">
               <div className="rounded-xl bg-[#F8F6F1] p-3.5 border border-[#EAE5DA]/90 space-y-2">
-                <span className="text-xs font-semibold text-[#77808C] block">Public Link</span>
+                <span className="text-xs font-semibold text-muted block">Public Link</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
