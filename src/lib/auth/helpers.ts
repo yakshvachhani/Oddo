@@ -31,54 +31,89 @@ export class ApiError extends Error {
 /** X-Error-Code sent with the 403 below, so the browser can show the "suspended" page */
 export const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED'
 
-// ─── Temporary Diagnostic Helpers ─────────────────────────────
+// ─── Orphaned Google Account Repair ────────────────────────────
 
-function supabaseProjectRefFromUrl(rawUrl: string | undefined): string | null {
-  if (!rawUrl) return null
-  try {
-    const { hostname } = new URL(rawUrl)
-    const match = hostname.match(/^([^.]+)\.supabase\.co$/i)
-    if (!match) return null
-    const ref = match[1]
-    return ref.toLowerCase() === 'db' || ref.toLowerCase() === 'pooler' ? null : ref
-  } catch {
-    return null
-  }
-}
+type RepairOutcome =
+  | { status: 'repaired'; oldUserId: string }
+  | { status: 'already_present' }
+  | { status: 'refused'; reason: string; oldUserIds: string[] }
 
-function databaseProjectRefFromUrl(rawUrl: string | undefined): string | null {
-  if (!rawUrl) return null
-  try {
-    const parsed = new URL(rawUrl)
-    const directMatch = parsed.hostname.match(/^db\.([^.]+)\.supabase\.co$/i)
-    if (directMatch) return directMatch[1]
+async function tryRepairOrphanedGoogleUser(params: {
+  authUserId: string
+  email: string | undefined
+  emailConfirmedAt: string | null | undefined
+  provider: unknown
+}): Promise<RepairOutcome> {
+  const { authUserId, email, emailConfirmedAt, provider } = params
 
-    if (
-      parsed.hostname.toLowerCase().endsWith('.pooler.supabase.com') ||
-      parsed.hostname.toLowerCase().endsWith('.pooler.supabase.co')
-    ) {
-      const dot = parsed.username.indexOf('.')
-      if (dot > 0 && dot < parsed.username.length - 1) {
-        return decodeURIComponent(parsed.username.slice(dot + 1))
-      }
+  // Only verified Google sign-ins may relink an orphaned users row
+  if (provider !== 'google' || !email || !emailConfirmedAt) {
+    const matches = email
+      ? await prisma.user.findMany({
+          where: { email: { equals: email, mode: 'insensitive' } },
+          select: { id: true },
+        })
+      : []
+    return {
+      status: 'refused',
+      reason: provider !== 'google' ? 'non_google_provider' : 'unconfirmed_email',
+      oldUserIds: matches.map((m) => m.id),
     }
-    return null
-  } catch {
-    return null
   }
-}
 
-function projectRefContext() {
-  const supabaseProjectRef = supabaseProjectRefFromUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)
-  const databaseProjectRef = databaseProjectRefFromUrl(process.env.DATABASE_URL)
-  return {
-    supabaseProjectRef,
-    databaseProjectRef,
-    projectRefsMatch:
-      supabaseProjectRef !== null &&
-      databaseProjectRef !== null &&
-      supabaseProjectRef === databaseProjectRef,
-  }
+  return prisma.$transaction(
+    async (tx) => {
+      // Serialize concurrent requests for the same email so parallel repairs stay safe
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${email.toLowerCase()})::bigint)`
+
+      const current = await tx.user.findUnique({
+        where: { id: authUserId },
+        select: { id: true },
+      })
+      if (current) {
+        return { status: 'already_present' } as const
+      }
+
+      const matches = await tx.user.findMany({
+        where: { email: { equals: email, mode: 'insensitive' } },
+        select: { id: true },
+      })
+      if (matches.length !== 1) {
+        return {
+          status: 'refused',
+          reason: matches.length === 0 ? 'no_email_match' : 'multiple_email_matches',
+          oldUserIds: matches.map((m) => m.id),
+        } as const
+      }
+
+      const oldUserId = matches[0].id
+      const authRows = await tx.$queryRaw<Array<{ exists: boolean }>>`
+        SELECT EXISTS (
+          SELECT 1 FROM auth.users WHERE id::text = ${oldUserId}
+        ) AS "exists"
+      `
+      if (authRows[0]?.exists) {
+        return {
+          status: 'refused',
+          reason: 'old_id_exists_in_auth',
+          oldUserIds: [oldUserId],
+        } as const
+      }
+
+      // Every FK to users.id has ON UPDATE CASCADE; also update columns without FKs
+      await tx.user.update({
+        where: { id: oldUserId },
+        data: { id: authUserId },
+      })
+      await tx.travelNote.updateMany({ where: { userId: oldUserId }, data: { userId: authUserId } })
+      await tx.travelDocument.updateMany({ where: { userId: oldUserId }, data: { userId: authUserId } })
+      await tx.journalEntry.updateMany({ where: { userId: oldUserId }, data: { userId: authUserId } })
+      await tx.tripMember.updateMany({ where: { invitedById: oldUserId }, data: { invitedById: authUserId } })
+
+      return { status: 'repaired', oldUserId } as const
+    },
+    { maxWait: 10_000, timeout: 15_000 }
+  )
 }
 
 // ─── Core Auth Helper ─────────────────────────────────────────
@@ -129,37 +164,42 @@ export async function requireAuth(
         select: { suspendedAt: true },
       })
     } catch (createError: unknown) {
-      const isKnown = createError instanceof Prisma.PrismaClientKnownRequestError
-      const errorCode = isKnown
-        ? createError.code
-        : (createError as { code?: unknown } | null)?.code
-      const errorMeta = isKnown
-        ? createError.meta
-        : (createError as { meta?: unknown } | null)?.meta
+      const errorCode =
+        createError instanceof Prisma.PrismaClientKnownRequestError
+          ? createError.code
+          : (createError as { code?: unknown } | null)?.code
 
       if (errorCode === 'P2002') {
         // Parallel first-sign-in requests can race to create the same row
         row = await find()
         if (!row) {
-          const existingByEmail = await prisma.user.findFirst({
-            where: { email: { equals: email, mode: 'insensitive' } },
-            select: { id: true },
-          })
-          console.error('[requireAuth] Failed to create user row (P2002)', {
-            code: errorCode,
-            meta: errorMeta ?? null,
+          const outcome = await tryRepairOrphanedGoogleUser({
             authUserId: user.id,
-            emailUserId: existingByEmail?.id ?? null,
-            ...projectRefContext(),
+            email: user.email,
+            emailConfirmedAt: user.email_confirmed_at,
+            provider: user.app_metadata?.provider,
           })
-          throw new ApiError(409, 'This email is already used by another account. Please contact support.')
+          if (outcome.status === 'repaired') {
+            console.info('[requireAuth] Repaired orphaned user ID', {
+              oldUserId: outcome.oldUserId,
+              newAuthUserId: user.id,
+            })
+          }
+          // Re-read the row afterwards so suspended accounts stay suspended
+          row = await find()
+          if (!row) {
+            console.error('[requireAuth] User ID conflict could not be repaired', {
+              reason: outcome.status === 'refused' ? outcome.reason : 'row_missing_after_repair',
+              oldUserIds: outcome.status === 'refused' ? outcome.oldUserIds : [],
+              newAuthUserId: user.id,
+            })
+            throw new ApiError(409, 'This email is already used by another account. Please contact support.')
+          }
         }
       } else {
         console.error('[requireAuth] Unexpected error creating user row', {
           code: typeof errorCode === 'string' ? errorCode : null,
-          meta: errorMeta ?? null,
           authUserId: user.id,
-          ...projectRefContext(),
         })
         throw createError
       }
