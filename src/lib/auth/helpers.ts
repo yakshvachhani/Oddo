@@ -8,6 +8,7 @@
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import type { UserProfile } from '@/types'
@@ -29,6 +30,56 @@ export class ApiError extends Error {
 
 /** X-Error-Code sent with the 403 below, so the browser can show the "suspended" page */
 export const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED'
+
+// ─── Temporary Diagnostic Helpers ─────────────────────────────
+
+function supabaseProjectRefFromUrl(rawUrl: string | undefined): string | null {
+  if (!rawUrl) return null
+  try {
+    const { hostname } = new URL(rawUrl)
+    const match = hostname.match(/^([^.]+)\.supabase\.co$/i)
+    if (!match) return null
+    const ref = match[1]
+    return ref.toLowerCase() === 'db' || ref.toLowerCase() === 'pooler' ? null : ref
+  } catch {
+    return null
+  }
+}
+
+function databaseProjectRefFromUrl(rawUrl: string | undefined): string | null {
+  if (!rawUrl) return null
+  try {
+    const parsed = new URL(rawUrl)
+    const directMatch = parsed.hostname.match(/^db\.([^.]+)\.supabase\.co$/i)
+    if (directMatch) return directMatch[1]
+
+    if (
+      parsed.hostname.toLowerCase().endsWith('.pooler.supabase.com') ||
+      parsed.hostname.toLowerCase().endsWith('.pooler.supabase.co')
+    ) {
+      const dot = parsed.username.indexOf('.')
+      if (dot > 0 && dot < parsed.username.length - 1) {
+        return decodeURIComponent(parsed.username.slice(dot + 1))
+      }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function projectRefContext() {
+  const supabaseProjectRef = supabaseProjectRefFromUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const databaseProjectRef = databaseProjectRefFromUrl(process.env.DATABASE_URL)
+  return {
+    supabaseProjectRef,
+    databaseProjectRef,
+    projectRefsMatch:
+      supabaseProjectRef !== null &&
+      databaseProjectRef !== null &&
+      supabaseProjectRef === databaseProjectRef,
+  }
+}
 
 // ─── Core Auth Helper ─────────────────────────────────────────
 
@@ -62,23 +113,57 @@ export async function requireAuth(
   const find = () => prisma.user.findUnique({ where: { id: user.id }, select: { suspendedAt: true } })
   let row = await find()
   if (!row) {
-    // A first sign-in sends several requests at once; skipDuplicates lets all but one do nothing
-    await prisma.user.createMany({
-      data: {
-        id: user.id,
-        email: user.email ?? `${user.id}@placeholder.local`,
-        fullName:
-          (user.user_metadata?.full_name as string | undefined) ??
-          (user.user_metadata?.name as string | undefined) ??
-          user.email?.split('@')[0] ??
-          'Traveler',
-        avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
-      },
-      skipDuplicates: true,
-    })
-    row = await find()
-    // Still missing = the email belongs to another (older) account
-    if (!row) throw new ApiError(409, 'This email is already used by another account. Please contact support.')
+    const email = user.email ?? `${user.id}@placeholder.local`
+    try {
+      row = await prisma.user.create({
+        data: {
+          id: user.id,
+          email,
+          fullName:
+            (user.user_metadata?.full_name as string | undefined) ??
+            (user.user_metadata?.name as string | undefined) ??
+            user.email?.split('@')[0] ??
+            'Traveler',
+          avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
+        },
+        select: { suspendedAt: true },
+      })
+    } catch (createError: unknown) {
+      const isKnown = createError instanceof Prisma.PrismaClientKnownRequestError
+      const errorCode = isKnown
+        ? createError.code
+        : (createError as { code?: unknown } | null)?.code
+      const errorMeta = isKnown
+        ? createError.meta
+        : (createError as { meta?: unknown } | null)?.meta
+
+      if (errorCode === 'P2002') {
+        // Parallel first-sign-in requests can race to create the same row
+        row = await find()
+        if (!row) {
+          const existingByEmail = await prisma.user.findFirst({
+            where: { email: { equals: email, mode: 'insensitive' } },
+            select: { id: true },
+          })
+          console.error('[requireAuth] Failed to create user row (P2002)', {
+            code: errorCode,
+            meta: errorMeta ?? null,
+            authUserId: user.id,
+            emailUserId: existingByEmail?.id ?? null,
+            ...projectRefContext(),
+          })
+          throw new ApiError(409, 'This email is already used by another account. Please contact support.')
+        }
+      } else {
+        console.error('[requireAuth] Unexpected error creating user row', {
+          code: typeof errorCode === 'string' ? errorCode : null,
+          meta: errorMeta ?? null,
+          authUserId: user.id,
+          ...projectRefContext(),
+        })
+        throw createError
+      }
+    }
   }
   if (row.suspendedAt) {
     throw new ApiError(403, 'This account is suspended.', { 'X-Error-Code': ACCOUNT_SUSPENDED })
